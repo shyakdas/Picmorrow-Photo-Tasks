@@ -1,6 +1,5 @@
 package com.picmorrow.feature.camera
 
-import androidx.annotation.StringRes
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -11,10 +10,15 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import androidx.test.platform.app.InstrumentationRegistry
-import com.picmorrow.R
 import com.picmorrow.feature.camera.presentation.components.CameraTopBar
+import com.picmorrow.resources.Res
+import com.picmorrow.resources.camera_close_content_description
+import com.picmorrow.resources.camera_flash_off_content_description
+import com.picmorrow.resources.camera_flash_on_content_description
 import com.picmorrow.ui.theme.PicmorrowTheme
+import kotlinx.coroutines.runBlocking
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.getString
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -30,11 +34,11 @@ class CameraTopBarUiTest {
         setContent()
 
         composeRule
-            .onNodeWithContentDescription(string(R.string.camera_close_content_description))
+            .onNodeWithContentDescription(string(Res.string.camera_close_content_description))
             .assertIsDisplayed()
             .assertHasClickAction()
         composeRule
-            .onNodeWithContentDescription(string(R.string.camera_flash_off_content_description))
+            .onNodeWithContentDescription(string(Res.string.camera_flash_off_content_description))
             .assertIsDisplayed()
             .assertHasClickAction()
     }
@@ -44,11 +48,11 @@ class CameraTopBarUiTest {
         setContent()
 
         composeRule
-            .onNodeWithContentDescription(string(R.string.camera_flash_off_content_description))
+            .onNodeWithContentDescription(string(Res.string.camera_flash_off_content_description))
             .performClick()
 
         composeRule
-            .onNodeWithContentDescription(string(R.string.camera_flash_on_content_description))
+            .onNodeWithContentDescription(string(Res.string.camera_flash_on_content_description))
             .assertIsDisplayed()
     }
 
@@ -66,6 +70,5 @@ class CameraTopBarUiTest {
         }
     }
 
-    private fun string(@StringRes resId: Int): String =
-        InstrumentationRegistry.getInstrumentation().targetContext.getString(resId)
+    private fun string(resource: StringResource): String = runBlocking { getString(resource) }
 }

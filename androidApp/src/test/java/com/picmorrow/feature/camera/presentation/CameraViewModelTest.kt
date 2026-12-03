@@ -1,7 +1,9 @@
 package com.picmorrow.feature.camera.presentation
 
-import com.picmorrow.R
 import com.picmorrow.feature.phototasks.presentation.common.model.PhotoTaskCategory
+import com.picmorrow.resources.Res
+import com.picmorrow.resources.camera_photo_failed
+import com.picmorrow.resources.camera_photo_saved
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -41,10 +43,10 @@ class CameraViewModelTest {
     fun captureCallbacks_updateCaptureStatus() {
         viewModel.onPhotoCaptured()
 
-        assertEquals(R.string.camera_photo_saved, viewModel.uiState.value.captureStatusRes)
+        assertEquals(Res.string.camera_photo_saved, viewModel.uiState.value.captureStatusRes)
 
         viewModel.onPhotoCaptureFailed()
 
-        assertEquals(R.string.camera_photo_failed, viewModel.uiState.value.captureStatusRes)
+        assertEquals(Res.string.camera_photo_failed, viewModel.uiState.value.captureStatusRes)
     }
 }

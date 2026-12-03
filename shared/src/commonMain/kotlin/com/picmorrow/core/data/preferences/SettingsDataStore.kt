@@ -6,7 +6,7 @@ import androidx.datastore.preferences.core.Preferences
 import okio.Path.Companion.toPath
 
 /** File name used by the pre-KMP `preferencesDataStore(name = "settings")` delegate. */
-internal const val SettingsDataStoreFileName = "settings.preferences_pb"
+const val SettingsDataStoreFileName = "settings.preferences_pb"
 
-internal fun createSettingsDataStore(absolutePath: () -> String): DataStore<Preferences> =
+fun createSettingsDataStore(absolutePath: () -> String): DataStore<Preferences> =
     PreferenceDataStoreFactory.createWithPath(produceFile = { absolutePath().toPath() })

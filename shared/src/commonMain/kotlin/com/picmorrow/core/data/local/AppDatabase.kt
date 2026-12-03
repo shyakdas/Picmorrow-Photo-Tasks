@@ -29,4 +29,4 @@ expect object AppDatabaseConstructor : RoomDatabaseConstructor<AppDatabase> {
     override fun initialize(): AppDatabase
 }
 
-internal const val AppDatabaseFileName = "picmorrow.db"
+const val AppDatabaseFileName = "picmorrow.db"

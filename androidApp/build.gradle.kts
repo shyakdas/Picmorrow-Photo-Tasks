@@ -11,7 +11,12 @@ plugins {
 
 android {
     namespace = "com.picmorrow"
-    compileSdk = 36
+    // Compose Multiplatform 1.13 pulls AndroidX Compose 1.13, which needs Android API 37.1 to compile.
+    compileSdk {
+        version = release(37) {
+            minorApiLevel = 1
+        }
+    }
 
     defaultConfig {
         applicationId = "com.picmorrow"
@@ -68,6 +73,18 @@ android {
                 "OldTargetApi",
             )
     }
+}
+
+// Paparazzi renders without an Android context, so Compose resources are read from the test
+// classpath. Put the shared module's generated resource assets there.
+val sharedComposeAssets =
+    project(":shared").layout.buildDirectory
+        .dir("generated/assets/copyAndroidMainComposeResourcesToAndroidAssets")
+        .get()
+        .asFile
+android.sourceSets.getByName("test").resources.srcDir(sharedComposeAssets)
+tasks.matching { it.name == "processDebugUnitTestJavaRes" }.configureEach {
+    dependsOn(":shared:copyAndroidMainComposeResourcesToAndroidAssets")
 }
 
 jacoco {

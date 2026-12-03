@@ -1,21 +1,23 @@
 package com.picmorrow.feature.onboarding
 
+import androidx.compose.runtime.Composable
 import app.cash.paparazzi.DeviceConfig
 import app.cash.paparazzi.Paparazzi
-import androidx.compose.runtime.Composable
 import com.android.resources.Density
 import com.android.resources.ScreenOrientation
-import org.junit.Rule
-import org.junit.Test
-import com.picmorrow.R
 import com.picmorrow.feature.onboarding.presentation.model.WelcomeUiState
 import com.picmorrow.feature.onboarding.presentation.screen.WelcomeScreen
-import com.picmorrow.ui.theme.DarkSecondaryText
-import com.picmorrow.ui.theme.LightSecondaryText
-import com.picmorrow.ui.theme.PicmorrowTheme
+import com.picmorrow.resources.Res
+import com.picmorrow.resources.onboarding_hero_dark
+import com.picmorrow.resources.onboarding_hero_light
 import com.picmorrow.ui.adaptive.AdaptiveLayoutInfo
 import com.picmorrow.ui.adaptive.AdaptiveWidthClass
 import com.picmorrow.ui.adaptive.ProvideAdaptiveLayoutInfo
+import com.picmorrow.ui.theme.DarkSecondaryText
+import com.picmorrow.ui.theme.LightSecondaryText
+import com.picmorrow.ui.theme.PicmorrowTheme
+import org.junit.Rule
+import org.junit.Test
 
 class WelcomeScreenScreenshotTest {
 
@@ -70,12 +72,12 @@ private fun WelcomeSnapshotContent(darkTheme: Boolean) {
 private fun welcomeUiState(darkTheme: Boolean): WelcomeUiState =
     if (darkTheme) {
         WelcomeUiState(
-            heroRes = R.drawable.onboarding_hero_dark,
+            heroRes = Res.drawable.onboarding_hero_dark,
             secondaryTextColor = DarkSecondaryText,
         )
     } else {
         WelcomeUiState(
-            heroRes = R.drawable.onboarding_hero_light,
+            heroRes = Res.drawable.onboarding_hero_light,
             secondaryTextColor = LightSecondaryText,
         )
     }

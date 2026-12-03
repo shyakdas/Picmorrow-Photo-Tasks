@@ -22,8 +22,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.picmorrow.feature.phototasks.presentation.components.ReminderSheetContent
 import com.picmorrow.ui.theme.PicmorrowTheme
-import java.time.ZoneId
-import java.time.ZonedDateTime
+import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toInstant
 import org.junit.Rule
 import org.junit.Test
 
@@ -42,9 +43,10 @@ class ReminderSheetScreenshotTest {
     }
 }
 
+@OptIn(kotlin.time.ExperimentalTime::class)
 @Composable
 private fun ReminderSheetSnapshot(darkTheme: Boolean) {
-    val now = ZonedDateTime.of(2026, 9, 18, 9, 41, 0, 0, ZoneId.systemDefault())
+    val now = LocalDateTime(2026, 9, 18, 9, 41).toInstant(TimeZone.currentSystemDefault())
     PicmorrowTheme(darkTheme = darkTheme) {
         Box(
             modifier = Modifier
