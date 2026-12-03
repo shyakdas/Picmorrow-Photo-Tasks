@@ -17,3 +17,6 @@ ij_kotlin_allow_trailing_comma_on_call_site = true
 ktlint_standard_property-naming = disabled
 # Composable functions are PascalCase.
 ktlint_function_naming_ignore_when_annotated_with = Composable
+# Keep the project's one-parameter-per-line signatures instead of collapsing them.
+ktlint_standard_class-signature = disabled
+ktlint_standard_function-signature = disabled
