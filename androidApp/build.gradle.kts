@@ -75,6 +75,18 @@ android {
     }
 }
 
+// Paparazzi renders without an Android context, so Compose resources are read from the test
+// classpath. Put the shared module's generated resource assets there.
+val sharedComposeAssets =
+    project(":shared").layout.buildDirectory
+        .dir("generated/assets/copyAndroidMainComposeResourcesToAndroidAssets")
+        .get()
+        .asFile
+android.sourceSets.getByName("test").resources.srcDir(sharedComposeAssets)
+tasks.matching { it.name == "processDebugUnitTestJavaRes" }.configureEach {
+    dependsOn(":shared:copyAndroidMainComposeResourcesToAndroidAssets")
+}
+
 jacoco {
     toolVersion = "0.8.15"
 }

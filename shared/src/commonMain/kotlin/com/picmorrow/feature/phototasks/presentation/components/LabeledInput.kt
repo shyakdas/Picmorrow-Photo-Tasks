@@ -46,7 +46,7 @@ fun LabeledInput(
     colors: NewPhotoTaskColors,
     singleLine: Boolean = true,
 ) {
-    val count = value.codePointCount(0, value.length)
+    val count = value.codePointLength()
     val atLimit = count == maxLength
 
     FieldLabel(text = label, colors = colors)
@@ -56,7 +56,7 @@ fun LabeledInput(
     BasicTextField(
         value = value,
         onValueChange = { updatedValue ->
-            if (updatedValue.codePointCount(0, updatedValue.length) <= maxLength) {
+            if (updatedValue.codePointLength() <= maxLength) {
                 onValueChange(updatedValue)
             }
         },
@@ -170,3 +170,15 @@ private val INPUT_LINE_HEIGHT = 22.sp
 private val COUNTER_TOP_SPACING = 4.dp
 private val COUNTER_TEXT_SIZE = 12.sp
 private val COUNTER_LINE_HEIGHT = 16.sp
+
+/** Counts Unicode code points, so an emoji made of a surrogate pair counts as one character. */
+private fun String.codePointLength(): Int {
+    var count = 0
+    var index = 0
+    while (index < length) {
+        val isSurrogatePair = this[index].isHighSurrogate() && index + 1 < length && this[index + 1].isLowSurrogate()
+        index += if (isSurrogatePair) 2 else 1
+        count++
+    }
+    return count
+}

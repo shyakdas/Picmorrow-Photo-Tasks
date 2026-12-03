@@ -48,6 +48,7 @@ import com.picmorrow.ui.theme.PicmorrowTheme
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Clock
 import kotlin.time.ExperimentalTime
@@ -109,13 +110,7 @@ fun ReminderSheetContent(
     val secondaryColor = if (darkTheme) Color(0xFFA9A9A9) else Color(0xFF626262)
     val optionColor = if (darkTheme) DarkOptionBackground else Color.White
     val borderColor = if (darkTheme) DarkOptionBorder else LightOptionBorder
-    val eveningTime = reminderTime(now, timeZone, ReminderPreset.ThisEvening)
-    val eveningLabel =
-        if (eveningTime.toLocalDateTime(timeZone).date == now.toLocalDateTime(timeZone).date) {
-            Res.string.reminder_this_evening
-        } else {
-            Res.string.reminder_tomorrow_evening
-        }
+    val eveningLabel = eveningLabel(now, timeZone)
 
     Column(
         modifier = Modifier
@@ -295,3 +290,16 @@ private val DarkHandle = Color(0xFF3B3B3B)
 private val LightRemoveText = Color(0xFFBE3E37)
 private val DarkRemoveText = Color(0xFFFF6B61)
 private val SHEET_CORNER_RADIUS = 22.dp
+
+@OptIn(ExperimentalTime::class)
+private fun eveningLabel(
+    now: Instant,
+    timeZone: TimeZone,
+): StringResource {
+    val eveningTime = reminderTime(now, timeZone, ReminderPreset.ThisEvening)
+    return if (eveningTime.toLocalDateTime(timeZone).date == now.toLocalDateTime(timeZone).date) {
+        Res.string.reminder_this_evening
+    } else {
+        Res.string.reminder_tomorrow_evening
+    }
+}
