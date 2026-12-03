@@ -1,6 +1,7 @@
 package com.picmorrow.navigation
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
@@ -19,13 +20,21 @@ import com.picmorrow.feature.settings.presentation.screen.AboutScreen
 import com.picmorrow.feature.settings.presentation.screen.PrivacyPolicyScreen
 import com.picmorrow.feature.settings.presentation.screen.SettingsRoute
 import com.picmorrow.feature.taskdetails.presentation.screen.TaskDetailsRoute
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.emptyFlow
 
 @Composable
 fun PicmorrowNavHost(
     modifier: Modifier = Modifier,
     navController: NavHostController = rememberNavController(),
     startDestination: String = AppDestination.Welcome.route,
+    deepLinkRoutes: Flow<String> = emptyFlow(),
 ) {
+    // Routes that arrive while the app is open, e.g. tapping a reminder notification on iOS.
+    LaunchedEffect(navController, deepLinkRoutes) {
+        deepLinkRoutes.collect { route -> navController.navigate(route) { launchSingleTop = true } }
+    }
+
     NavHost(
         navController = navController,
         startDestination = startDestination,

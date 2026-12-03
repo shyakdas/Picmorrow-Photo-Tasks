@@ -7,7 +7,7 @@
 [![Dependabot](https://img.shields.io/badge/dependabot-enabled-brightgreen)](https://github.com/shyakdas/Picmorrow-Photo-Tasks/security/dependabot)
 [![Coverage](https://codecov.io/gh/shyakdas/Picmorrow-Photo-Tasks/branch/main/graph/badge.svg)](https://codecov.io/gh/shyakdas/Picmorrow-Photo-Tasks)
 
-Picmorrow is an open-source Android app for turning photos into clear, lightweight tasks.
+Picmorrow is an open-source Android and iOS app for turning photos into clear, lightweight tasks.
 
 - Brand name: `Picmorrow`
 - Play Store title: `Picmorrow: Photo Tasks`
@@ -17,43 +17,39 @@ Picmorrow is an open-source Android app for turning photos into clear, lightweig
 
 Picmorrow is for users who want:
 - a quick way to capture photo-based tasks
-- a clean Android experience built with Jetpack Compose
+- a clean Android and iOS experience built with Compose Multiplatform
 - local-first foundations that can grow into reminders, organization, and task workflows
 - an open-source codebase with clear contribution standards
 
 ## Tech Stack
 
-- Kotlin
-- Jetpack Compose
-- Material 3
+- Kotlin Multiplatform (Android + iOS)
+- Compose Multiplatform + Material 3
+- Room, DataStore, Koin, kotlinx-datetime
 - ktlint
 - detekt
 - Jacoco
 - Paparazzi
 - GitHub Actions
 
-Android configuration:
-- `compileSdk = 36`
-- `targetSdk = 36`
-- `minSdk = 30`
+Platform configuration:
+- Android: `compileSdk = 37.1`, `targetSdk = 36`, `minSdk = 30`
+- iOS: 16.0 or later
 
 ## Architecture
 
-Picmorrow currently starts as a single-module app:
-
 ```text
-com.picmorrow
-├── MainActivity
-└── ui
-    └── theme
+androidApp/   Android app shell (MainActivity, WorkManager reminders, MediaStore export)
+shared/       Kotlin Multiplatform module: domain, data, ViewModels and the Compose UI
+iosApp/       Xcode project hosting the shared UI (camera, notifications, photo library)
 ```
 
-Expected feature boundaries as the app grows:
+Each feature in `shared` is split into:
 - `presentation`: Compose UI, route wiring, ViewModels, UI state
 - `domain`: use cases and feature models
 - `data`: repositories, local persistence, integrations
 
-See [docs/architecture.md](/Users/apple/Documents/Android-Projects/Picmorrow/docs/architecture.md) for the MVVM Clean Architecture package structure and dependency rules.
+See [docs/architecture.md](docs/architecture.md) for the MVVM Clean Architecture package structure and dependency rules.
 
 ## Setup
 
@@ -61,7 +57,8 @@ See [docs/architecture.md](/Users/apple/Documents/Android-Projects/Picmorrow/doc
 
 - Android Studio latest stable
 - JDK 21 for CI parity
-- Android SDK 36
+- Android SDK 37.1 (Android Studio downloads it on first sync)
+- For iOS: macOS with Xcode 26 or later
 
 ### Clone
 
@@ -77,10 +74,17 @@ cd Picmorrow-Photo-Tasks
 3. Select the `debug` variant for local work
 4. Run the app on an emulator or device
 
+### Run on iOS
+
+1. Open `iosApp/iosApp.xcodeproj` in Xcode
+2. To run on a device, set `TEAM_ID` in `iosApp/Configuration/Config.xcconfig`
+3. Pick a simulator or device and press Run (the first build also compiles the shared Kotlin framework)
+
 ### Build from Terminal
 
 ```bash
 ./gradlew :androidApp:assembleDebug
+make ios   # macOS only: shared tests on the iOS simulator + simulator app build
 ```
 
 ## Running Tests
@@ -94,7 +98,8 @@ cd Picmorrow-Photo-Tasks
 ### Unit Tests
 
 ```bash
-./gradlew testDebugUnitTest
+./gradlew :shared:testAndroidHostTest testDebugUnitTest
+./gradlew :shared:iosSimulatorArm64Test   # macOS only
 ```
 
 ### UI Test Compilation

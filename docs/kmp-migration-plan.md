@@ -1,12 +1,24 @@
 # Picmorrow: Kotlin Multiplatform migration plan
 
-Status: proposal (no migration code written yet). Written 2026-12-03 against branch
-`feature/upgrade-codebase` (AGP 9.2.1, Kotlin 2.2.10, Koin 4.1.1, Room 2.8.5, Compose BOM 2026.02.01).
-Target: Android + iOS from one codebase with shared domain, data and Compose Multiplatform UI.
+Status: **done** for Android + iOS (no desktop). Written 2026-12-03 as a proposal; the sections
+below are kept as the original plan. What actually shipped:
 
-Each phase is one PR. The Android app must build, pass `make ci` + `verifyPaparazziDebug`, and be
-releasable after every phase. Check library versions again when a phase starts; the ones named here
-were current when this was written.
+| PR | Change |
+| --- | --- |
+| #38 | Split into `androidApp` + `shared` (KMP library) modules |
+| #39 | Domain, Room KMP, DataStore and repositories in `shared/commonMain`; `PhotoFileChecker` replaces `java.io.File` |
+| #40 | ViewModels, navigation, theme and all screens on Compose Multiplatform 1.13; Compose resources; expect/actual platform pieces |
+| #41 | `iosApp` Xcode project, AVFoundation camera, local-notification reminders, PHPhotoLibrary export |
+| #42 | iOS job in CI, shared host tests in CI, docs and skills refreshed |
+
+Differences from the plan:
+
+- Kotlin 2.4.21 (Compose Multiplatform 1.13 klibs need it) and compileSdk 37.1 (AndroidX Compose 1.13).
+- String routes stay, with a common `encodeRouteArgument` instead of `@Serializable` routes.
+- Photo previews use an `expect fun decodePhotoPreview` (ImageDecoder / Skia) instead of Coil.
+- `org.jetbrains.compose.material:material-icons-extended:1.7.3` is still used rather than copying icons.
+- ViewModel and Paparazzi tests stay in `androidApp/src/test`; repository, use case and delivery
+  tests run in `shared/src/commonTest` on both platforms.
 
 ## 1. Where the app stands
 

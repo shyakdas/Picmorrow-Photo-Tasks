@@ -11,7 +11,7 @@ feature and copy its shape (Settings is a small complete example: data + domain 
 ## Files to create
 
 ```
-androidApp/src/main/java/com/picmorrow/feature/<name>/
+shared/src/commonMain/kotlin/com/picmorrow/feature/<name>/
   domain/model/...            pure Kotlin models
   domain/repository/XRepository.kt
   domain/usecase/DoThingUseCase.kt      class with suspend operator fun invoke(...)
@@ -21,27 +21,34 @@ androidApp/src/main/java/com/picmorrow/feature/<name>/
   presentation/screen/XRoute.kt         koinViewModel(), collectAsStateWithLifecycle(), side effects
   presentation/screen/XScreen.kt        stateless: state + lambdas only
   presentation/components/...           small composables
+  platform/XController.kt               only if the screen needs an OS API: interface +
+                                        @Composable expect fun rememberXController()
+                                        (actuals in shared/src/androidMain and shared/src/iosMain)
 ```
 
 ## Rules
 
-1. Domain imports no `android.*`, `androidx.*`, Compose or Room. Platform work goes behind an
-   interface in `domain/` with an `Android*` implementation in `data/` (see `TaskPhotoStorage`).
+1. commonMain code uses no `android.*`, `java.*`, `R.*` or `System.currentTimeMillis()`. Domain also
+   imports no Compose or Room. Platform work goes behind an interface in `domain/` bound per platform
+   in Koin (see `TaskPhotoStorage`: `AndroidTaskPhotoStorage` in androidApp, `IosTaskPhotoStorage` in iosMain).
 2. ViewModel: constructor injection, `MutableStateFlow` + `asStateFlow()` or
    `stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), initial)`. Catch and rethrow
    `CancellationException` before any generic catch. Inject time as `() -> Long` when tests need it.
-3. Mark classes `internal` unless another package needs them.
-4. Strings in `androidApp/src/main/res/values/strings.xml`; colors from `ui/theme/Color.kt` or a
+3. Use `kotlin.time.Clock` / kotlinx-datetime for time and Kermit for logging.
+4. Strings in `shared/src/commonMain/composeResources/values/strings.xml` (`Res.string.x`, no `\'`
+   escapes), images in `composeResources/drawable`; colors from `ui/theme/Color.kt` or a
    `XColors(darkTheme)` helper like `HomeColors`; check dark mode with `isPicmorrowDarkTheme()`.
 5. Wide layouts: branch on `LocalAdaptiveLayoutInfo.current.useWideLayout`.
 
 ## Wire it up
 
-- `di/AppModule.kt`: `singleOf(::XRepositoryImpl)` + `single<XRepository> { get<XRepositoryImpl>() }`,
-  `factoryOf(::DoThingUseCase)`, `viewModelOf(::XViewModel)` (use
+- `shared/.../di/SharedDataModule.kt`: `singleOf(::XRepositoryImpl)` + `single<XRepository> { get<XRepositoryImpl>() }`,
+  `factoryOf(::DoThingUseCase)`.
+- `shared/.../di/SharedUiModule.kt`: `viewModelOf(::XViewModel)` (use
   `viewModel { (id: Long) -> XViewModel(id, get()) }` for ViewModels with nav arguments).
-  `AppModuleTest` verifies the graph, so run it.
-- `navigation/AppDestination.kt`: add `data object X : AppDestination("x")` (with a `route(arg)` helper
+  Platform bindings go in androidApp `di/AppModule.kt` and iosMain `app/PicmorrowIos.kt`.
+  `AppModuleTest` verifies the Android graph, so run it.
+- `shared/.../navigation/AppDestination.kt`: add `data object X : AppDestination("x")` (with a `route(arg)` helper
   for arguments) and a `composable(...)` entry in `PicmorrowNavHost.kt`. Update `AppDestinationTest`.
 
 ## Tests
