@@ -68,3 +68,10 @@ detekt {
         "src/iosMain/kotlin",
     )
 }
+
+ktlint {
+    filter {
+        // Room's KSP output (e.g. AppDatabase_AutoMigration_1_2_Impl) is not ours to format.
+        exclude { it.file.path.contains("${File.separator}build${File.separator}") }
+    }
+}
