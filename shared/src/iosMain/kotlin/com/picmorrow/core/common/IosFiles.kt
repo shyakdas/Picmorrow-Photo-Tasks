@@ -3,6 +3,8 @@ package com.picmorrow.core.common
 import kotlinx.cinterop.ExperimentalForeignApi
 import platform.Foundation.NSDocumentDirectory
 import platform.Foundation.NSFileManager
+import platform.Foundation.NSURL
+import platform.Foundation.NSURLIsExcludedFromBackupKey
 import platform.Foundation.NSUserDomainMask
 
 @OptIn(ExperimentalForeignApi::class)
@@ -42,3 +44,16 @@ internal fun resolvePhotoPath(storedPath: String): String {
     val relative = storedPath.substringAfter(DocumentsSegment, missingDelimiterValue = "")
     return if (relative.isEmpty()) storedPath else "${documentsDirectoryPath()}/$relative"
 }
+
+/**
+ * Keeps everything Picmorrow stores in Documents (photos, the task database and settings) out of
+ * iCloud and computer backups, matching Android's allowBackup=false and the privacy policy.
+ * The flag on the folder covers files created in it later. Returns false if iOS refused it.
+ */
+@OptIn(ExperimentalForeignApi::class)
+internal fun excludeDocumentsFromBackup(): Boolean =
+    NSURL.fileURLWithPath(documentsDirectoryPath()).setResourceValue(
+        true,
+        forKey = NSURLIsExcludedFromBackupKey,
+        error = null,
+    )
