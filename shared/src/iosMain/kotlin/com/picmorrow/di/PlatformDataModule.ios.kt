@@ -1,6 +1,7 @@
 package com.picmorrow.di
 
 import com.picmorrow.core.common.documentsDirectoryPath
+import com.picmorrow.core.common.resolvePhotoPath
 import com.picmorrow.core.data.local.createAppDatabase
 import com.picmorrow.core.data.preferences.SettingsDataStoreFileName
 import com.picmorrow.core.data.preferences.createSettingsDataStore
@@ -24,5 +25,5 @@ actual val platformDataModule: Module = module {
 @OptIn(ExperimentalForeignApi::class)
 private fun isRegularFile(path: String): Boolean = memScoped {
     val isDirectory = alloc<BooleanVar>()
-    NSFileManager.defaultManager.fileExistsAtPath(path, isDirectory.ptr) && !isDirectory.value
+    NSFileManager.defaultManager.fileExistsAtPath(resolvePhotoPath(path), isDirectory.ptr) && !isDirectory.value
 }

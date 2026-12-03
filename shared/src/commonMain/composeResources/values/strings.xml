@@ -126,5 +126,6 @@
     <string name="privacy_view_online">View policy online</string>
     <string name="privacy_contact">Privacy questions and support</string>
     <string name="reminder_picker_ok">OK</string>
+    <string name="reminder_notification_title">Task reminder</string>
     <string name="reminder_picker_cancel">Cancel</string>
 </resources>

@@ -1,23 +1,175 @@
 package com.picmorrow.feature.camera.platform
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.viewinterop.UIKitView
+import com.picmorrow.core.common.photosDirectoryPath
+import kotlinx.cinterop.ExperimentalForeignApi
+import kotlinx.cinterop.useContents
+import platform.AVFoundation.AVCaptureDevice
+import platform.AVFoundation.AVCaptureDeviceInput
+import platform.AVFoundation.AVCapturePhoto
+import platform.AVFoundation.AVCapturePhotoCaptureDelegateProtocol
+import platform.AVFoundation.AVCapturePhotoOutput
+import platform.AVFoundation.AVCapturePhotoSettings
+import platform.AVFoundation.AVCaptureSession
+import platform.AVFoundation.AVCaptureSessionPresetPhoto
+import platform.AVFoundation.AVCaptureTorchModeOff
+import platform.AVFoundation.AVCaptureTorchModeOn
+import platform.AVFoundation.AVCaptureVideoPreviewLayer
+import platform.AVFoundation.AVLayerVideoGravityResizeAspectFill
+import platform.AVFoundation.AVMediaTypeVideo
+import platform.AVFoundation.fileDataRepresentation
+import platform.AVFoundation.hasTorch
+import platform.AVFoundation.torchMode
+import platform.CoreGraphics.CGRectMake
+import platform.Foundation.NSData
+import platform.Foundation.NSDate
+import platform.Foundation.NSError
+import platform.Foundation.timeIntervalSince1970
+import platform.Foundation.writeToFile
+import platform.UIKit.UIGraphicsImageRenderer
+import platform.UIKit.UIGraphicsImageRendererFormat
+import platform.UIKit.UIImage
+import platform.UIKit.UIImageJPEGRepresentation
+import platform.UIKit.UIView
+import platform.darwin.NSObject
+import platform.darwin.dispatch_async
+import platform.darwin.dispatch_get_main_queue
+import platform.darwin.dispatch_queue_create
 
-// The AVFoundation camera arrives with the iOS app; until then capture reports an error and the
-// preview is a plain black surface so the shared screens compile and render on iOS.
-private object PendingIosCameraCaptureController : CameraCaptureController {
+private const val JpegQuality = 0.9
+private const val MillisPerSecond = 1000
+
+/** AVFoundation back camera. Session work runs on a private serial queue, callbacks on main. */
+@OptIn(ExperimentalForeignApi::class)
+private class IosCameraCaptureController : CameraCaptureController {
+    val session = AVCaptureSession().apply { sessionPreset = AVCaptureSessionPresetPhoto }
+    private val photoOutput = AVCapturePhotoOutput()
+    private val sessionQueue = dispatch_queue_create("com.picmorrow.camera", null)
+    private var device: AVCaptureDevice? = null
+    private var flashEnabled = false
+
+    // AVFoundation holds its capture delegate weakly, so keep the in-flight one alive here.
+    private var inFlightDelegate: PhotoCaptureDelegate? = null
+
+    fun start() {
+        dispatch_async(sessionQueue) {
+            if (device == null) configureSession()
+            if (!session.running) session.startRunning()
+            applyTorch()
+        }
+    }
+
+    fun stop() {
+        dispatch_async(sessionQueue) {
+            setTorch(on = false)
+            if (session.running) session.stopRunning()
+        }
+    }
+
+    fun updateFlash(enabled: Boolean) {
+        dispatch_async(sessionQueue) {
+            flashEnabled = enabled
+            applyTorch()
+        }
+    }
+
     override fun capturePhoto(
         onSaved: (photoPath: String) -> Unit,
         onError: () -> Unit,
-    ) = onError()
+    ) {
+        dispatch_async(sessionQueue) {
+            if (device == null || !session.running) {
+                dispatch_async(dispatch_get_main_queue()) { onError() }
+                return@dispatch_async
+            }
+            val delegate = PhotoCaptureDelegate { data ->
+                val savedPath = data?.let(::writeUprightJpeg)
+                dispatch_async(dispatch_get_main_queue()) {
+                    inFlightDelegate = null
+                    if (savedPath != null) onSaved(savedPath) else onError()
+                }
+            }
+            inFlightDelegate = delegate
+            photoOutput.capturePhotoWithSettings(AVCapturePhotoSettings.photoSettings(), delegate)
+        }
+    }
+
+    private fun configureSession() {
+        val camera = AVCaptureDevice.defaultDeviceWithMediaType(AVMediaTypeVideo) ?: return
+        val input = AVCaptureDeviceInput.deviceInputWithDevice(camera, null) ?: return
+        session.beginConfiguration()
+        if (session.canAddInput(input)) session.addInput(input)
+        if (session.canAddOutput(photoOutput)) session.addOutput(photoOutput)
+        session.commitConfiguration()
+        device = camera
+    }
+
+    private fun applyTorch() = setTorch(on = flashEnabled && session.running)
+
+    private fun setTorch(on: Boolean) {
+        val camera = device ?: return
+        if (!camera.hasTorch || !camera.lockForConfiguration(null)) return
+        camera.torchMode = if (on) AVCaptureTorchModeOn else AVCaptureTorchModeOff
+        camera.unlockForConfiguration()
+    }
+}
+
+private class PhotoCaptureDelegate(
+    private val onFinished: (NSData?) -> Unit,
+) : NSObject(),
+    AVCapturePhotoCaptureDelegateProtocol {
+    override fun captureOutput(
+        output: AVCapturePhotoOutput,
+        didFinishProcessingPhoto: AVCapturePhoto,
+        error: NSError?,
+    ) {
+        onFinished(if (error == null) didFinishProcessingPhoto.fileDataRepresentation() else null)
+    }
+}
+
+/**
+ * Camera data carries its rotation as EXIF metadata. Redraw it upright so every reader
+ * (Compose previews, the gallery) shows it the right way up, then save it as JPEG.
+ */
+@OptIn(ExperimentalForeignApi::class)
+private fun writeUprightJpeg(data: NSData): String? {
+    val image = UIImage.imageWithData(data) ?: return null
+    val (width, height) = image.size.useContents { width to height }
+    val format = UIGraphicsImageRendererFormat.defaultFormat().apply { scale = 1.0 }
+    val renderer = UIGraphicsImageRenderer(size = image.size, format = format)
+    val upright = renderer.imageWithActions { image.drawInRect(CGRectMake(0.0, 0.0, width, height)) }
+    val jpeg = UIImageJPEGRepresentation(upright, JpegQuality) ?: return null
+    val millis = (NSDate().timeIntervalSince1970 * MillisPerSecond).toLong()
+    val path = "${photosDirectoryPath()}/picmorrow-$millis.jpg"
+    return path.takeIf { jpeg.writeToFile(it, atomically = true) }
+}
+
+/** Hosts the preview layer and keeps it sized to the view. */
+@OptIn(ExperimentalForeignApi::class)
+private class CameraPreviewUIView(
+    session: AVCaptureSession,
+) : UIView(frame = CGRectMake(0.0, 0.0, 0.0, 0.0)) {
+    private val previewLayer = AVCaptureVideoPreviewLayer(session = session).apply {
+        videoGravity = AVLayerVideoGravityResizeAspectFill
+    }
+
+    init {
+        layer.addSublayer(previewLayer)
+    }
+
+    override fun layoutSubviews() {
+        super.layoutSubviews()
+        previewLayer.frame = bounds
+    }
 }
 
 @Composable
-actual fun rememberCameraCaptureController(): CameraCaptureController = remember { PendingIosCameraCaptureController }
+actual fun rememberCameraCaptureController(): CameraCaptureController = remember { IosCameraCaptureController() }
 
 @Composable
 actual fun CameraPreview(
@@ -25,5 +177,14 @@ actual fun CameraPreview(
     flashEnabled: Boolean,
     modifier: Modifier,
 ) {
-    Box(modifier = modifier.background(Color.Black))
+    val controller = captureController as IosCameraCaptureController
+    DisposableEffect(controller) {
+        controller.start()
+        onDispose { controller.stop() }
+    }
+    LaunchedEffect(controller, flashEnabled) { controller.updateFlash(flashEnabled) }
+    UIKitView(
+        factory = { CameraPreviewUIView(controller.session) },
+        modifier = modifier,
+    )
 }

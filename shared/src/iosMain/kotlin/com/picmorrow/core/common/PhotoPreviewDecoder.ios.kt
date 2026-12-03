@@ -19,7 +19,7 @@ actual fun decodePhotoPreview(
     path: String,
     maxSize: Int,
 ): ImageBitmap? {
-    val data = NSData.dataWithContentsOfFile(path)?.takeIf { it.length > 0u } ?: return null
+    val data = NSData.dataWithContentsOfFile(resolvePhotoPath(path))?.takeIf { it.length > 0u } ?: return null
     val bytes = ByteArray(data.length.toInt())
     bytes.usePinned { pinned -> memcpy(pinned.addressOf(0), data.bytes, data.length) }
     return runCatching { Image.makeFromEncoded(bytes).toComposeImageBitmap() }.getOrNull()

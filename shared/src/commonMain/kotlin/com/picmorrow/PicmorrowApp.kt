@@ -14,6 +14,8 @@ import com.picmorrow.navigation.AppDestination
 import com.picmorrow.navigation.PicmorrowNavHost
 import com.picmorrow.ui.adaptive.ProvideAdaptiveLayoutInfo
 import com.picmorrow.ui.theme.PicmorrowTheme
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.emptyFlow
 import org.koin.compose.viewmodel.koinViewModel
 
 /**
@@ -22,12 +24,14 @@ import org.koin.compose.viewmodel.koinViewModel
  *
  * @param startDestinationOverride route to open instead of Welcome/Home (shortcut or reminder tap).
  * @param onDarkThemeResolved lets the platform tint system bars to match the chosen theme.
+ * @param deepLinkRoutes routes to open while the app is running (reminder taps on iOS).
  */
 @Composable
 fun PicmorrowApp(
     appVersion: AppVersion,
     startDestinationOverride: String? = null,
     onDarkThemeResolved: (Boolean) -> Unit = {},
+    deepLinkRoutes: Flow<String> = emptyFlow(),
     mainViewModel: MainViewModel = koinViewModel(),
     themeViewModel: ThemeSettingsViewModel = koinViewModel(),
 ) {
@@ -47,9 +51,11 @@ fun PicmorrowApp(
                     MainUiState.Loading -> Unit
                     MainUiState.Introduction -> PicmorrowNavHost(
                         startDestination = startDestinationOverride ?: AppDestination.Welcome.route,
+                        deepLinkRoutes = deepLinkRoutes,
                     )
                     MainUiState.Home -> PicmorrowNavHost(
                         startDestination = startDestinationOverride ?: AppDestination.Home.route,
+                        deepLinkRoutes = deepLinkRoutes,
                     )
                 }
             }
