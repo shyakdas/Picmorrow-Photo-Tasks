@@ -3,6 +3,8 @@ import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 plugins {
     alias(libs.plugins.kotlin.multiplatform)
     alias(libs.plugins.android.kotlin.multiplatform.library)
+    alias(libs.plugins.kotlin.compose)
+    alias(libs.plugins.compose.multiplatform)
     alias(libs.plugins.ksp)
     alias(libs.plugins.androidx.room)
     alias(libs.plugins.ktlint)
@@ -18,6 +20,9 @@ kotlin {
             jvmTarget.set(JvmTarget.JVM_11)
         }
         withHostTest {}
+        androidResources {
+            enable = true
+        }
     }
 
     iosArm64()
@@ -34,9 +39,31 @@ kotlin {
             api(libs.kotlinx.coroutines.core)
             api(libs.koin.core)
             implementation(libs.okio)
+            api(libs.cmp.runtime)
+            api(libs.cmp.foundation)
+            api(libs.cmp.ui)
+            api(libs.cmp.material3)
+            api(libs.cmp.components.resources)
+            implementation(libs.cmp.ui.tooling.preview)
+            implementation(libs.cmp.material.icons.extended)
+            implementation(libs.cmp.material3.adaptive)
+            implementation(libs.jetbrains.window.core)
+            api(libs.jetbrains.lifecycle.viewmodel.compose)
+            api(libs.jetbrains.lifecycle.runtime.compose)
+            api(libs.jetbrains.navigation.compose)
+            api(libs.koin.compose)
+            api(libs.koin.compose.viewmodel)
+            api(libs.kotlinx.datetime)
+            implementation(libs.kermit)
         }
         androidMain.dependencies {
             implementation(libs.koin.android.versioned)
+            implementation(libs.androidx.activity.compose)
+            implementation(libs.androidx.core.ktx)
+            implementation(libs.androidx.camera.camera2)
+            implementation(libs.androidx.camera.core)
+            implementation(libs.androidx.camera.lifecycle)
+            implementation(libs.androidx.camera.view)
         }
         iosMain.dependencies {
             implementation(libs.androidx.sqlite.bundled)
@@ -46,6 +73,12 @@ kotlin {
             implementation(libs.kotlinx.coroutines.test)
         }
     }
+}
+
+compose.resources {
+    publicResClass = true
+    packageOfResClass = "com.picmorrow.resources"
+    generateResClass = always
 }
 
 room {

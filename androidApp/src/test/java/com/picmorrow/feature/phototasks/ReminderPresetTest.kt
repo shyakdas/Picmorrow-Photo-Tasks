@@ -2,41 +2,46 @@ package com.picmorrow.feature.phototasks
 
 import com.picmorrow.feature.phototasks.presentation.model.ReminderPreset
 import com.picmorrow.feature.phototasks.presentation.model.reminderTime
-import java.time.ZoneId
-import java.time.ZonedDateTime
+import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toInstant
 import org.junit.Assert.assertEquals
 import org.junit.Test
+import kotlin.time.ExperimentalTime
+import kotlin.time.Instant
 
+@OptIn(ExperimentalTime::class)
 class ReminderPresetTest {
-    private val zone = ZoneId.of("UTC")
+    private val zone = TimeZone.UTC
 
     @Test
     fun oneHourIsRelativeToSelectionTime() {
-        val now = ZonedDateTime.of(2026, 9, 18, 9, 41, 32, 0, zone)
+        val now = at(2026, 9, 18, 9, 41, 32)
 
-        assertEquals(
-            ZonedDateTime.of(2026, 9, 18, 10, 41, 32, 0, zone),
-            reminderTime(now, ReminderPreset.InOneHour),
-        )
+        assertEquals(at(2026, 9, 18, 10, 41, 32), reminderTime(now, zone, ReminderPreset.InOneHour))
     }
 
     @Test
     fun eveningRollsToTomorrowWhenAlreadyPast() {
-        val now = ZonedDateTime.of(2026, 9, 18, 20, 0, 0, 0, zone)
+        val now = at(2026, 9, 18, 20, 0)
 
-        assertEquals(
-            ZonedDateTime.of(2026, 9, 19, 19, 0, 0, 0, zone),
-            reminderTime(now, ReminderPreset.ThisEvening),
-        )
+        assertEquals(at(2026, 9, 19, 19, 0), reminderTime(now, zone, ReminderPreset.ThisEvening))
     }
 
     @Test
     fun tomorrowMorningUsesNineAm() {
-        val now = ZonedDateTime.of(2026, 9, 18, 9, 41, 0, 0, zone)
+        val now = at(2026, 9, 18, 9, 41)
 
-        assertEquals(
-            ZonedDateTime.of(2026, 9, 19, 9, 0, 0, 0, zone),
-            reminderTime(now, ReminderPreset.TomorrowMorning),
-        )
+        assertEquals(at(2026, 9, 19, 9, 0), reminderTime(now, zone, ReminderPreset.TomorrowMorning))
     }
+
+    @Suppress("LongParameterList")
+    private fun at(
+        year: Int,
+        month: Int,
+        day: Int,
+        hour: Int,
+        minute: Int,
+        second: Int = 0,
+    ): Instant = LocalDateTime(year, month, day, hour, minute, second).toInstant(zone)
 }

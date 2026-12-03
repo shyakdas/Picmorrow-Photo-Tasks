@@ -1,27 +1,41 @@
 package com.picmorrow.feature.home
 
-import androidx.annotation.StringRes
 import androidx.compose.ui.test.assertHasClickAction
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
-import androidx.compose.ui.test.onNodeWithContentDescription
-import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import androidx.test.platform.app.InstrumentationRegistry
 import com.picmorrow.core.common.AppDateFormat
 import com.picmorrow.core.common.formatDate
-import com.picmorrow.feature.phototasks.domain.model.PhotoTask
 import com.picmorrow.feature.home.presentation.model.HomeContentState
 import com.picmorrow.feature.home.presentation.screen.HomeScreen
+import com.picmorrow.feature.phototasks.domain.model.PhotoTask
+import com.picmorrow.resources.Res
+import com.picmorrow.resources.active_camera_content_description
+import com.picmorrow.resources.active_completed_tab
+import com.picmorrow.resources.active_empty_body
+import com.picmorrow.resources.active_empty_title
+import com.picmorrow.resources.active_settings_content_description
+import com.picmorrow.resources.active_take_photo
+import com.picmorrow.resources.active_title
+import com.picmorrow.resources.completed_empty_body
+import com.picmorrow.resources.completed_empty_storage_note
+import com.picmorrow.resources.completed_empty_title
+import com.picmorrow.resources.filter_all
+import com.picmorrow.resources.filter_buy
+import com.picmorrow.resources.filter_parking
 import com.picmorrow.ui.theme.PicmorrowTheme
+import kotlinx.coroutines.runBlocking
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.getString
+import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.junit.Assert.assertEquals
-import com.picmorrow.R
 import java.time.Instant
 
 @RunWith(AndroidJUnit4::class)
@@ -33,32 +47,32 @@ class HomeScreenUiTest {
     @Test
     fun homeScreen_showsHeaderFiltersAndActiveEmptyState() {
         showHome()
-        composeRule.onAllNodesWithText(string(R.string.active_title)).onFirst().assertIsDisplayed()
-        composeRule.onNodeWithText(string(R.string.filter_all)).assertIsDisplayed()
-        composeRule.onNodeWithText(string(R.string.filter_parking)).assertIsDisplayed()
-        composeRule.onNodeWithText(string(R.string.filter_buy)).assertIsDisplayed()
-        composeRule.onNodeWithText(string(R.string.active_empty_title)).assertIsDisplayed()
-        composeRule.onNodeWithText(string(R.string.active_empty_body)).assertIsDisplayed()
+        composeRule.onAllNodesWithText(string(Res.string.active_title)).onFirst().assertIsDisplayed()
+        composeRule.onNodeWithText(string(Res.string.filter_all)).assertIsDisplayed()
+        composeRule.onNodeWithText(string(Res.string.filter_parking)).assertIsDisplayed()
+        composeRule.onNodeWithText(string(Res.string.filter_buy)).assertIsDisplayed()
+        composeRule.onNodeWithText(string(Res.string.active_empty_title)).assertIsDisplayed()
+        composeRule.onNodeWithText(string(Res.string.active_empty_body)).assertIsDisplayed()
     }
 
     @Test
     fun homeScreen_showsBottomNavigationItems() {
         showHome()
-        composeRule.onAllNodesWithText(string(R.string.active_title)).onFirst().assertIsDisplayed()
-        composeRule.onNodeWithText(string(R.string.active_completed_tab)).assertIsDisplayed()
+        composeRule.onAllNodesWithText(string(Res.string.active_title)).onFirst().assertIsDisplayed()
+        composeRule.onNodeWithText(string(Res.string.active_completed_tab)).assertIsDisplayed()
     }
 
     @Test
     fun homeScreen_actionsAreClickable() {
         showHome()
         composeRule
-            .onNodeWithText(string(R.string.active_take_photo))
+            .onNodeWithText(string(Res.string.active_take_photo))
             .assertHasClickAction()
         composeRule
-            .onNodeWithContentDescription(string(R.string.active_camera_content_description))
+            .onNodeWithContentDescription(string(Res.string.active_camera_content_description))
             .assertHasClickAction()
         composeRule
-            .onNodeWithContentDescription(string(R.string.active_settings_content_description))
+            .onNodeWithContentDescription(string(Res.string.active_settings_content_description))
             .assertHasClickAction()
     }
 
@@ -90,28 +104,28 @@ class HomeScreenUiTest {
             ),
         )
 
-        composeRule.onAllNodesWithText(string(R.string.filter_buy)).onFirst().performClick()
+        composeRule.onAllNodesWithText(string(Res.string.filter_buy)).onFirst().performClick()
         composeRule.onNodeWithText("Buy milk").assertIsDisplayed()
         composeRule.onNodeWithText("Find car").assertDoesNotExist()
-        composeRule.onNodeWithText(string(R.string.filter_all)).performClick()
-        composeRule.onNodeWithText(string(R.string.active_completed_tab)).performClick()
+        composeRule.onNodeWithText(string(Res.string.filter_all)).performClick()
+        composeRule.onNodeWithText(string(Res.string.active_completed_tab)).performClick()
         composeRule.onNodeWithText("Pick up parcel").assertIsDisplayed()
         composeRule
             .onNodeWithText("Completed ${formatDate(completedAt, AppDateFormat.DayMonth)}")
             .assertIsDisplayed()
-        composeRule.onNodeWithText(string(R.string.filter_all)).assertDoesNotExist()
-        composeRule.onNodeWithContentDescription(string(R.string.active_camera_content_description)).assertDoesNotExist()
+        composeRule.onNodeWithText(string(Res.string.filter_all)).assertDoesNotExist()
+        composeRule.onNodeWithContentDescription(string(Res.string.active_camera_content_description)).assertDoesNotExist()
     }
 
     @Test
     fun homeScreen_showsCompletedEmptyState() {
         showHome()
 
-        composeRule.onNodeWithText(string(R.string.active_completed_tab)).performClick()
+        composeRule.onNodeWithText(string(Res.string.active_completed_tab)).performClick()
 
-        composeRule.onNodeWithText(string(R.string.completed_empty_title)).assertIsDisplayed()
-        composeRule.onNodeWithText(string(R.string.completed_empty_body)).assertIsDisplayed()
-        composeRule.onNodeWithText(string(R.string.completed_empty_storage_note)).assertIsDisplayed()
+        composeRule.onNodeWithText(string(Res.string.completed_empty_title)).assertIsDisplayed()
+        composeRule.onNodeWithText(string(Res.string.completed_empty_body)).assertIsDisplayed()
+        composeRule.onNodeWithText(string(Res.string.completed_empty_storage_note)).assertIsDisplayed()
     }
 
     private fun showHome(
@@ -135,6 +149,5 @@ class HomeScreenUiTest {
     private fun task(id: Long, category: String, title: String) =
         PhotoTask(id, "", category, title, "", null, null)
 
-    private fun string(@StringRes resId: Int): String =
-        InstrumentationRegistry.getInstrumentation().targetContext.getString(resId)
+    private fun string(resource: StringResource): String = runBlocking { getString(resource) }
 }

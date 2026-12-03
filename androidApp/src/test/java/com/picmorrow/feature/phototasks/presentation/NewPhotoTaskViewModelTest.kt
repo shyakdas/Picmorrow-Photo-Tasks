@@ -1,13 +1,14 @@
 package com.picmorrow.feature.phototasks.presentation
 
 import android.util.Log
-import com.picmorrow.R
 import com.picmorrow.feature.phototasks.domain.model.PhotoTaskDraft
 import com.picmorrow.feature.phototasks.domain.photo.PhotoFileChecker
 import com.picmorrow.feature.phototasks.domain.repository.PhotoTaskRepository
 import com.picmorrow.feature.phototasks.domain.usecase.SavePhotoTaskUseCase
 import com.picmorrow.feature.taskdetails.domain.TaskPhotoStorage
-import java.io.File
+import com.picmorrow.resources.Res
+import com.picmorrow.resources.new_photo_task_save_failed
+import com.picmorrow.resources.new_photo_task_title_required
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
@@ -29,6 +30,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import org.mockito.Mockito
+import java.io.File
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class NewPhotoTaskViewModelTest {
@@ -53,7 +55,7 @@ class NewPhotoTaskViewModelTest {
 
         viewModel.save(draft().copy(title = "  "))
 
-        assertEquals(R.string.new_photo_task_title_required, viewModel.uiState.value.errorMessageRes)
+        assertEquals(Res.string.new_photo_task_title_required, viewModel.uiState.value.errorMessageRes)
         assertFalse(viewModel.uiState.value.isSaving)
         assertEquals(null, repository.savedDraft)
 
@@ -93,7 +95,7 @@ class NewPhotoTaskViewModelTest {
 
             viewModel.save(draft)
             advanceUntilIdle()
-            assertEquals(R.string.new_photo_task_save_failed, viewModel.uiState.value.errorMessageRes)
+            assertEquals(Res.string.new_photo_task_save_failed, viewModel.uiState.value.errorMessageRes)
             assertFalse(viewModel.uiState.value.isSaving)
             assertFalse(viewModel.uiState.value.isSaved)
 

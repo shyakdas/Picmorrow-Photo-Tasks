@@ -10,9 +10,10 @@ import com.picmorrow.feature.phototasks.domain.photo.PhotoFileChecker
 import com.picmorrow.feature.phototasks.domain.reminder.TaskReminderScheduler
 import com.picmorrow.feature.phototasks.domain.usecase.SavePhotoTaskUseCase
 import com.picmorrow.feature.phototasks.presentation.NewPhotoTaskViewModel
-import com.picmorrow.R
 import com.picmorrow.feature.taskdetails.domain.TaskPhotoStorage
-import java.io.File
+import com.picmorrow.resources.Res
+import com.picmorrow.resources.new_photo_task_save_failed
+import com.picmorrow.resources.new_photo_task_title_required
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
@@ -20,6 +21,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
 import org.junit.runner.RunWith
+import java.io.File
 
 @RunWith(AndroidJUnit4::class)
 class PhotoTaskSaveIntegrationTest {
@@ -71,7 +73,7 @@ class PhotoTaskSaveIntegrationTest {
 
             InstrumentationRegistry.getInstrumentation().runOnMainSync { viewModel.save(draft) }
 
-            assertEquals(R.string.new_photo_task_title_required, viewModel.uiState.value.errorMessageRes)
+            assertEquals(Res.string.new_photo_task_title_required, viewModel.uiState.value.errorMessageRes)
             assertNull(database.photoTaskDao().findById(1))
         } finally {
             database.close()
@@ -96,7 +98,7 @@ class PhotoTaskSaveIntegrationTest {
             InstrumentationRegistry.getInstrumentation().runOnMainSync { viewModel.save(draft) }
             withTimeout(5_000) { viewModel.uiState.first { it.errorMessageRes != null } }
 
-            assertEquals(R.string.new_photo_task_save_failed, viewModel.uiState.value.errorMessageRes)
+            assertEquals(Res.string.new_photo_task_save_failed, viewModel.uiState.value.errorMessageRes)
             assertEquals(false, viewModel.uiState.value.isSaving)
             assertNull(database.photoTaskDao().findById(1))
         } finally {
