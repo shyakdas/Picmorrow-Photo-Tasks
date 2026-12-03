@@ -138,15 +138,18 @@ private class PhotoCaptureDelegate(
  */
 @OptIn(ExperimentalForeignApi::class)
 private fun writeUprightJpeg(data: NSData): String? {
-    val image = UIImage.imageWithData(data) ?: return null
+    val jpeg = UIImage.imageWithData(data)?.let(::redrawUpright)?.let { UIImageJPEGRepresentation(it, JpegQuality) }
+    val millis = (NSDate().timeIntervalSince1970 * MillisPerSecond).toLong()
+    val path = "${photosDirectoryPath()}/picmorrow-$millis.jpg"
+    return path.takeIf { jpeg?.writeToFile(it, atomically = true) == true }
+}
+
+@OptIn(ExperimentalForeignApi::class)
+private fun redrawUpright(image: UIImage): UIImage {
     val (width, height) = image.size.useContents { width to height }
     val format = UIGraphicsImageRendererFormat.defaultFormat().apply { scale = 1.0 }
     val renderer = UIGraphicsImageRenderer(size = image.size, format = format)
-    val upright = renderer.imageWithActions { image.drawInRect(CGRectMake(0.0, 0.0, width, height)) }
-    val jpeg = UIImageJPEGRepresentation(upright, JpegQuality) ?: return null
-    val millis = (NSDate().timeIntervalSince1970 * MillisPerSecond).toLong()
-    val path = "${photosDirectoryPath()}/picmorrow-$millis.jpg"
-    return path.takeIf { jpeg.writeToFile(it, atomically = true) }
+    return renderer.imageWithActions { image.drawInRect(CGRectMake(0.0, 0.0, width, height)) }
 }
 
 /** Hosts the preview layer and keeps it sized to the view. */

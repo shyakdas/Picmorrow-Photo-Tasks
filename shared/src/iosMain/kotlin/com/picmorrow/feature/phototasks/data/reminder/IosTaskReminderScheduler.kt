@@ -36,10 +36,10 @@ class IosTaskReminderScheduler(
             val task = dao.findById(taskId) ?: return@launch
             val notificationTitle = getString(Res.string.reminder_notification_title)
             val content = UNMutableNotificationContent().apply {
-                title = notificationTitle
-                body = task.title
-                sound = UNNotificationSound.defaultSound
-                userInfo = mapOf<Any?, Any?>(RouteKey to AppDestination.TaskDetails.route(taskId))
+                setTitle(notificationTitle)
+                setBody(task.title)
+                setSound(UNNotificationSound.defaultSound)
+                setUserInfo(mapOf<Any?, Any?>(RouteKey to AppDestination.TaskDetails.route(taskId)))
             }
             val delayMillis = reminderAtMillis - Clock.System.now().toEpochMilliseconds()
             val trigger = UNTimeIntervalNotificationTrigger.triggerWithTimeInterval(

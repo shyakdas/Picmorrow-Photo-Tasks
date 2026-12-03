@@ -26,6 +26,7 @@ import org.koin.compose.viewmodel.koinViewModel
  * @param onDarkThemeResolved lets the platform tint system bars to match the chosen theme.
  * @param deepLinkRoutes routes to open while the app is running (reminder taps on iOS).
  */
+@Suppress("LongParameterList") // The two ViewModels are defaults that tests and Android pass in.
 @Composable
 fun PicmorrowApp(
     appVersion: AppVersion,

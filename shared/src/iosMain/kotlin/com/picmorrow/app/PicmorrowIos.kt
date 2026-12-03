@@ -14,9 +14,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.receiveAsFlow
-import org.koin.core.context.GlobalContext
 import org.koin.core.context.startKoin
 import org.koin.dsl.module
+import org.koin.mp.KoinPlatform
 import platform.Foundation.NSBundle
 import platform.UIKit.UIViewController
 
@@ -33,7 +33,7 @@ object PicmorrowIos {
 
     /** Starts dependency injection. Call once from the app's init, before showing any UI. */
     fun start() {
-        if (GlobalContext.getOrNull() != null) return
+        if (KoinPlatform.getKoinOrNull() != null) return
         startKoin { modules(sharedDataModule, sharedUiModule, iosAppModule) }
     }
 
