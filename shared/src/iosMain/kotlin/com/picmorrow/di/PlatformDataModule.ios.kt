@@ -1,0 +1,28 @@
+package com.picmorrow.di
+
+import com.picmorrow.core.common.documentsDirectoryPath
+import com.picmorrow.core.data.local.createAppDatabase
+import com.picmorrow.core.data.preferences.SettingsDataStoreFileName
+import com.picmorrow.core.data.preferences.createSettingsDataStore
+import com.picmorrow.feature.phototasks.domain.photo.PhotoFileChecker
+import kotlinx.cinterop.BooleanVar
+import kotlinx.cinterop.ExperimentalForeignApi
+import kotlinx.cinterop.alloc
+import kotlinx.cinterop.memScoped
+import kotlinx.cinterop.ptr
+import kotlinx.cinterop.value
+import org.koin.core.module.Module
+import org.koin.dsl.module
+import platform.Foundation.NSFileManager
+
+actual val platformDataModule: Module = module {
+    single { createAppDatabase() }
+    single { createSettingsDataStore { "${documentsDirectoryPath()}/$SettingsDataStoreFileName" } }
+    single<PhotoFileChecker> { PhotoFileChecker(::isRegularFile) }
+}
+
+@OptIn(ExperimentalForeignApi::class)
+private fun isRegularFile(path: String): Boolean = memScoped {
+    val isDirectory = alloc<BooleanVar>()
+    NSFileManager.defaultManager.fileExistsAtPath(path, isDirectory.ptr) && !isDirectory.value
+}
