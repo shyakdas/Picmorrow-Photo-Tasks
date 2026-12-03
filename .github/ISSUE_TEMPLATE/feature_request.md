@@ -27,6 +27,8 @@ Please clarify which area this request affects:
 - [ ] Task reminders
 - [ ] Home screen
 - [ ] Settings
+- [ ] Android only
+- [ ] iOS only
 - [ ] Developer experience / CI
 - [ ] Documentation
 

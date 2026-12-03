@@ -23,7 +23,7 @@ You will receive an acknowledgment within 72 hours.
 
 - Keep user data local unless a feature explicitly requires otherwise
 - Avoid unnecessary third-party tracking
-- Request Android permissions only when needed for user-facing behavior
+- Request Android and iOS permissions (camera, notifications, photo library) only when needed for user-facing behavior
 - Prefer least-privilege access for files, photos, and notifications
 
 Thank you for helping keep Picmorrow secure.

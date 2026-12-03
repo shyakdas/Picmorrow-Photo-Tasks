@@ -12,10 +12,11 @@ Describe the bug clearly in one or two sentences.
 
 ## Environment
 
+- Platform: Android / iOS
 - App version or branch:
-- Build variant:
-- Device or emulator:
-- Android version:
+- Build variant (Android) or configuration (iOS):
+- Device, emulator or simulator:
+- Android or iOS version:
 
 ## Steps to Reproduce
 
