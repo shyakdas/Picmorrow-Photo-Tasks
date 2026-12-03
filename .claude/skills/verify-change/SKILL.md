@@ -12,12 +12,16 @@ Run only what the change can break, narrowest first. Commands run from the repo 
 | Changed | Run |
 | --- | --- |
 | Any Kotlin file | `./gradlew ktlintCheck detekt` (fix style with `./gradlew ktlintFormat`) |
-| ViewModel / use case / repository | `./gradlew testDebugUnitTest --tests '*<ClassName>Test'` |
+| ViewModel | `./gradlew testDebugUnitTest --tests '*<ClassName>Test'` |
+| Use case / repository / anything in commonTest | `./gradlew :shared:testAndroidHostTest` |
+| Anything in `shared/src/iosMain`, or new commonMain APIs | `./gradlew :shared:compileKotlinIosSimulatorArm64` (macOS only; Linux skips iOS tasks) |
+| `iosApp/` or iOS behaviour | `make ios` on macOS (simulator tests + `xcodebuild`) |
 | Composable in `screen/` or `components/` | `./gradlew verifyPaparazziDebug`; if the change is intended, `./gradlew recordPaparazziDebug` and commit the PNGs in `androidApp/src/test/snapshots/images/` |
-| Room entity / DAO | `./gradlew testDebugUnitTest --tests '*AppDatabaseTest'` and `:androidApp:compileDebugAndroidTestKotlin` |
+| Room entity / DAO | `./gradlew :shared:testAndroidHostTest testDebugUnitTest --tests '*AppDatabaseTest'` and `:androidApp:compileDebugAndroidTestKotlin` |
 | Resources, manifest, Gradle files | `./gradlew :androidApp:lintDebug :androidApp:assembleDebug` |
 | `androidTest` files | `./gradlew :androidApp:compileDebugAndroidTestKotlin` (running them needs a device: `connectedDebugAndroidTest`) |
-| Before a PR | `make ci` then `./gradlew verifyPaparazziDebug` (same as CI) |
+| Compose resources (strings, drawables) | `./gradlew verifyPaparazziDebug` (bad vector colors or escapes crash snapshots) |
+| Before a PR | `make ci` then `./gradlew verifyPaparazziDebug`, plus `make ios` on macOS (same as CI) |
 
 ## 2. Read failures
 

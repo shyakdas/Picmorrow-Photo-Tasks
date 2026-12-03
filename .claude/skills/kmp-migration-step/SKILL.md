@@ -5,16 +5,18 @@ description: Carry out one phase of the Picmorrow Kotlin Multiplatform migration
 
 # Run one KMP migration phase
 
-The plan lives in `docs/kmp-migration-plan.md`. Each phase is one PR that leaves the Android app
-building, tested and releasable.
+The migration in `docs/kmp-migration-plan.md` is complete (Android + iOS). Use this skill for
+follow-up multiplatform work: moving remaining Android-only code into `shared`, adding iOS
+implementations of platform interfaces, or upgrading Kotlin / Compose Multiplatform. Each change
+is one PR that leaves both apps building, tested and releasable.
 
 ## Before starting
 
-1. Read the phase section in the plan and its "Done when" list. Do not read the whole repo:
-   use `scripts/codemap.sh main <path>` and open only the files the phase names.
+1. Read `CLAUDE.md` and the "Differences from the plan" table in the plan. Do not read the whole repo:
+   use `scripts/codemap.sh main <path>` and open only the files the change needs.
 2. Check the phase's library versions on the web (Kotlin, Compose Multiplatform, Room, Koin,
    navigation, lifecycle, DataStore change often). Update `gradle/libs.versions.toml` only.
-3. Create a branch `refactor/kmp-phase-<n>-<topic>`.
+3. Create a branch `refactor/kmp-<topic>` from `main`.
 
 ## While working
 
@@ -33,8 +35,8 @@ building, tested and releasable.
 
 ## Done when
 
-- `./gradlew :androidApp:assembleDebug` (or `:app:assembleDebug` before the module split) passes.
+- `./gradlew :androidApp:assembleDebug` passes.
 - `make ci` and `verifyPaparazziDebug` pass (snapshot PNG paths may move with the tests; record again
   only if pixels changed on purpose).
-- For phases with iOS: `./gradlew :shared:linkDebugFrameworkIosSimulatorArm64` passes.
-- `CLAUDE.md` and `docs/architecture.md` describe the new module layout; tick the phase in the plan.
+- On macOS: `make ios` passes (iOS simulator tests and the `iosApp` build).
+- `CLAUDE.md` and `docs/architecture.md` still describe the layout.

@@ -2,27 +2,36 @@
 # Prints a compact map of the Kotlin sources: one line per file with its
 # top-level declarations. Use it instead of opening files one by one.
 #
-#   scripts/codemap.sh              # main sources
-#   scripts/codemap.sh test         # unit tests (src/test)
+#   scripts/codemap.sh              # app + shared sources (main, commonMain, androidMain, iosMain)
+#   scripts/codemap.sh test         # unit tests (androidApp src/test + shared commonTest)
 #   scripts/codemap.sh androidTest  # instrumented tests
+#   scripts/codemap.sh iosMain      # any single source set by name
 #   scripts/codemap.sh main home    # only paths containing "home"
 #
 # Works with the stock macOS (BSD) and Linux tools: bash, find, awk, sort.
 set -euo pipefail
 
 root="$(cd "$(dirname "$0")/.." && pwd)"
-source_set="${1:-main}"
 filter="${2:-}"
+case "${1:-main}" in
+  main) source_sets="main commonMain androidMain iosMain" ;;
+  test) source_sets="test commonTest" ;;
+  *) source_sets="$1" ;;
+esac
 
-# Every module's src/<set>/ dir (app today; shared/androidApp after KMP).
-dirs=$(find "$root" -type d -path "*/src/$source_set" -not -path "*/build/*" | sort)
-if [ -z "$dirs" ]; then
-  echo "No src/$source_set directories found." >&2
+# Every module's src/<set>/ dir (androidApp uses main/test, shared uses the KMP source sets).
+dirs=""
+for source_set in $source_sets; do
+  dirs="$dirs $(find "$root" -type d -path "*/src/$source_set" -not -path "*/build/*" | sort)"
+done
+if [ -z "${dirs// /}" ]; then
+  echo "No src/{$source_sets} directories found." >&2
   exit 1
 fi
 
 for dir in $dirs; do
   module="${dir#"$root"/}"
+  source_set="${module##*/src/}"
   module="${module%%/src/*}"
   echo "## $module/src/$source_set"
   find "$dir" -name '*.kt' -not -path '*/build/*' | sort | while read -r file; do
