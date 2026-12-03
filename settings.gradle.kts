@@ -23,4 +23,4 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = "Picmorrow"
-include(":app")
+include(":androidApp", ":shared")

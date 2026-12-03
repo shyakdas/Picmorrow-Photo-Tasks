@@ -1,7 +1,7 @@
 # Picmorrow Architecture
 
 Picmorrow follows MVVM with Clean Architecture and a feature-first package layout in a single
-`:app` module. For a file-by-file map run `scripts/codemap.sh`. For the short version and
+`:androidApp` module. For a file-by-file map run `scripts/codemap.sh`. For the short version and
 "where to change what", see `CLAUDE.md` at the repository root.
 
 ## Package layout (current)
@@ -81,7 +81,7 @@ Reminder notifications and the pinned camera shortcut pass a route in
 | Store | Where | Content |
 | --- | --- | --- |
 | Room `picmorrow.db` | `core/data/local/AppDatabase.kt` | `photo_tasks` (id, photoPath, category, title, notes, reminderAtMillis, completedAtMillis, capturedAtMillis, isSavedToGallery) |
-| Room schemas | `app/schemas/com.picmorrow.core.data.local.AppDatabase/1..4.json` | exported for auto-migrations |
+| Room schemas | `androidApp/schemas/com.picmorrow.core.data.local.AppDatabase/1..4.json` | exported for auto-migrations |
 | DataStore `settings` | `ThemePreferencesDataSource` | `theme_mode` |
 | SharedPreferences `camera_permission` | `CameraPermissionRequestTracker` | `has_requested` |
 | Files | `context.filesDir/photos/` | captured JPEGs, path stored in the task |

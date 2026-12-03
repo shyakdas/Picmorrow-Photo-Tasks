@@ -39,7 +39,7 @@ jobs:
           ./gradlew \
             ktlintCheck \
             detekt \
-            :app:lintDebug \
+            :androidApp:lintDebug \
             testDebugUnitTest \
             jacocoTestReport \
             verifyPaparazziDebug
@@ -50,18 +50,18 @@ jobs:
         with:
           name: nightly-test-failures
           path: |
-            app/build/paparazzi/failures
-            app/build/test-results/testDebugUnitTest
+            androidApp/build/paparazzi/failures
+            androidApp/build/test-results/testDebugUnitTest
           if-no-files-found: ignore
 
       - name: Upload coverage report
         uses: actions/upload-artifact@v7
         with:
           name: nightly-coverage-report
-          path: app/build/reports/jacoco/jacocoTestReport
+          path: androidApp/build/reports/jacoco/jacocoTestReport
 
       - name: Upload coverage to Codecov
         uses: codecov/codecov-action@v7
         with:
-          files: app/build/reports/jacoco/jacocoTestReport/jacocoTestReport.xml
+          files: androidApp/build/reports/jacoco/jacocoTestReport/jacocoTestReport.xml
           fail_ci_if_error: false

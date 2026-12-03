@@ -25,7 +25,7 @@ For larger features, open an issue or start a discussion first so direction is c
 ```bash
 git clone https://github.com/<your-username>/Picmorrow-Photo-Tasks.git
 cd Picmorrow-Photo-Tasks
-./gradlew :app:assembleDebug
+./gradlew :androidApp:assembleDebug
 ```
 
 ## Branch Naming
@@ -117,7 +117,7 @@ Do not:
 Run:
 
 ```bash
-./gradlew ktlintCheck detekt :app:lintDebug
+./gradlew ktlintCheck detekt :androidApp:lintDebug
 ```
 
 ## Testing Expectations
@@ -137,7 +137,7 @@ Run:
 Compile UI tests:
 
 ```bash
-./gradlew :app:compileDebugAndroidTestKotlin
+./gradlew :androidApp:compileDebugAndroidTestKotlin
 ```
 
 If UI visuals change, update or add Paparazzi coverage.
