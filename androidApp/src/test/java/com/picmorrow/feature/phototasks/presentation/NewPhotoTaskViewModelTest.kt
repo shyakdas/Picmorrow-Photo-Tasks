@@ -3,6 +3,7 @@ package com.picmorrow.feature.phototasks.presentation
 import android.util.Log
 import com.picmorrow.R
 import com.picmorrow.feature.phototasks.domain.model.PhotoTaskDraft
+import com.picmorrow.feature.phototasks.domain.photo.PhotoFileChecker
 import com.picmorrow.feature.phototasks.domain.repository.PhotoTaskRepository
 import com.picmorrow.feature.phototasks.domain.usecase.SavePhotoTaskUseCase
 import com.picmorrow.feature.taskdetails.domain.TaskPhotoStorage
@@ -121,7 +122,7 @@ class NewPhotoTaskViewModelTest {
 
     @Test
     fun viewModelStartsUnsaved() {
-        val useCase = SavePhotoTaskUseCase(RecordingRepository())
+        val useCase = SavePhotoTaskUseCase(RecordingRepository(), FilePhotoChecker)
 
         val viewModel = NewPhotoTaskViewModel(useCase, RecordingPhotoStorage())
 
@@ -179,7 +180,7 @@ class NewPhotoTaskViewModelTest {
     private fun newViewModel(
         repository: PhotoTaskRepository,
         photoStorage: TaskPhotoStorage = RecordingPhotoStorage(),
-    ) = NewPhotoTaskViewModel(SavePhotoTaskUseCase(repository), photoStorage)
+    ) = NewPhotoTaskViewModel(SavePhotoTaskUseCase(repository, FilePhotoChecker), photoStorage)
 
     private fun draft(): PhotoTaskDraft {
         val photo = File(temporaryFolder.root, "capture.jpg").apply { writeBytes(byteArrayOf(1)) }
@@ -213,3 +214,5 @@ class NewPhotoTaskViewModelTest {
         }
     }
 }
+
+private val FilePhotoChecker = PhotoFileChecker { path -> File(path).isFile }

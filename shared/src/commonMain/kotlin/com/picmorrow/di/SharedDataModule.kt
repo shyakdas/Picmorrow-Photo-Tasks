@@ -1,0 +1,46 @@
+package com.picmorrow.di
+
+import com.picmorrow.core.data.local.AppDatabase
+import com.picmorrow.feature.phototasks.data.repository.PhotoTaskRepositoryImpl
+import com.picmorrow.feature.phototasks.domain.repository.PhotoTaskDetailsRepository
+import com.picmorrow.feature.phototasks.domain.repository.PhotoTaskListingRepository
+import com.picmorrow.feature.phototasks.domain.repository.PhotoTaskRepository
+import com.picmorrow.feature.phototasks.domain.repository.PhotoTaskStatusRepository
+import com.picmorrow.feature.phototasks.domain.usecase.HasPhotoTasksUseCase
+import com.picmorrow.feature.phototasks.domain.usecase.SavePhotoTaskUseCase
+import com.picmorrow.feature.settings.data.local.ThemePreferencesDataSource
+import com.picmorrow.feature.settings.data.repository.ThemePreferenceRepositoryImpl
+import com.picmorrow.feature.settings.domain.repository.ThemePreferenceRepository
+import com.picmorrow.feature.settings.domain.usecase.ObserveThemeModeUseCase
+import com.picmorrow.feature.settings.domain.usecase.SetThemeModeUseCase
+import org.koin.core.module.Module
+import org.koin.core.module.dsl.factoryOf
+import org.koin.core.module.dsl.singleOf
+import org.koin.dsl.module
+
+/**
+ * Repositories and use cases shared by every platform. [platformDataModule] provides the
+ * database, settings store and file checks they depend on.
+ */
+val sharedDataModule = module {
+    includes(platformDataModule)
+
+    single { get<AppDatabase>().photoTaskDao() }
+    singleOf(::PhotoTaskRepositoryImpl)
+    single<PhotoTaskRepository> { get<PhotoTaskRepositoryImpl>() }
+    single<PhotoTaskListingRepository> { get<PhotoTaskRepositoryImpl>() }
+    single<PhotoTaskStatusRepository> { get<PhotoTaskRepositoryImpl>() }
+    single<PhotoTaskDetailsRepository> { get<PhotoTaskRepositoryImpl>() }
+
+    singleOf(::ThemePreferencesDataSource)
+    singleOf(::ThemePreferenceRepositoryImpl)
+    single<ThemePreferenceRepository> { get<ThemePreferenceRepositoryImpl>() }
+
+    factoryOf(::HasPhotoTasksUseCase)
+    factoryOf(::SavePhotoTaskUseCase)
+    factoryOf(::ObserveThemeModeUseCase)
+    factoryOf(::SetThemeModeUseCase)
+}
+
+/** Database, settings DataStore and [com.picmorrow.feature.phototasks.domain.photo.PhotoFileChecker]. */
+expect val platformDataModule: Module
