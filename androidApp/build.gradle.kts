@@ -11,7 +11,12 @@ plugins {
 
 android {
     namespace = "com.picmorrow"
-    compileSdk = 36
+    // Compose Multiplatform 1.13 pulls AndroidX Compose 1.13, which needs Android API 37.1 to compile.
+    compileSdk {
+        version = release(37) {
+            minorApiLevel = 1
+        }
+    }
 
     defaultConfig {
         applicationId = "com.picmorrow"

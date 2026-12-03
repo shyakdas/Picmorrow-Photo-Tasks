@@ -29,6 +29,7 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.LocalTime
 import kotlinx.datetime.TimeZone
+import kotlinx.datetime.atStartOfDayIn
 import kotlinx.datetime.toInstant
 import kotlinx.datetime.toLocalDateTime
 import org.jetbrains.compose.resources.stringResource
@@ -62,71 +63,105 @@ fun ReminderDateTimePicker(
 
     val date = selectedDate
     if (date == null) {
-        val datePickerState = rememberDatePickerState(
-            initialSelectedDateMillis = initialDateTime.date.utcStartMillis(),
-            selectableDates = object : SelectableDates {
-                override fun isSelectableDate(utcTimeMillis: Long): Boolean = utcTimeMillis >= today.utcStartMillis()
-
-                override fun isSelectableYear(year: Int): Boolean = year >= today.year
-            },
+        ReminderDatePickerDialog(
+            initialDate = initialDateTime.date,
+            today = today,
+            onDateSelected = { selectedDate = it },
+            onDismiss = onDismiss,
         )
-        DatePickerDialog(
-            onDismissRequest = onDismiss,
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        datePickerState.selectedDateMillis?.let { millis ->
-                            selectedDate = Instant.fromEpochMilliseconds(millis).toLocalDateTime(TimeZone.UTC).date
-                        }
-                    },
-                ) { Text(stringResource(Res.string.reminder_picker_ok)) }
-            },
-            dismissButton = {
-                TextButton(onClick = onDismiss) { Text(stringResource(Res.string.reminder_picker_cancel)) }
-            },
-        ) {
-            DatePicker(state = datePickerState)
-        }
     } else {
-        val timePickerState = rememberTimePickerState(
-            initialHour = initialDateTime.hour,
-            initialMinute = initialDateTime.minute,
-            is24Hour = rememberIs24HourClock(),
-        )
-        var showPastTimeError by remember { mutableStateOf(false) }
-        AlertDialog(
-            onDismissRequest = onDismiss,
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        val selected = LocalDateTime(date, LocalTime(timePickerState.hour, timePickerState.minute))
-                            .toInstant(timeZone)
-                        if (selected > Clock.System.now()) {
-                            onSelected(selected.toEpochMilliseconds())
-                        } else {
-                            showPastTimeError = true
-                        }
-                    },
-                ) { Text(stringResource(Res.string.reminder_picker_ok)) }
-            },
-            dismissButton = {
-                TextButton(onClick = onDismiss) { Text(stringResource(Res.string.reminder_picker_cancel)) }
-            },
-            text = {
-                Column {
-                    TimePicker(state = timePickerState)
-                    if (showPastTimeError) {
-                        Text(
-                            text = stringResource(Res.string.reminder_choose_future_time),
-                            color = MaterialTheme.colorScheme.error,
-                            modifier = Modifier.padding(top = 8.dp),
-                        )
-                    }
-                }
-            },
+        ReminderTimePickerDialog(
+            date = date,
+            initialTime = initialDateTime.time,
+            timeZone = timeZone,
+            onSelected = onSelected,
+            onDismiss = onDismiss,
         )
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalTime::class)
+@Composable
+private fun ReminderDatePickerDialog(
+    initialDate: LocalDate,
+    today: LocalDate,
+    onDateSelected: (LocalDate) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    val datePickerState = rememberDatePickerState(
+        initialSelectedDateMillis = initialDate.utcStartMillis(),
+        selectableDates = object : SelectableDates {
+            override fun isSelectableDate(utcTimeMillis: Long): Boolean = utcTimeMillis >= today.utcStartMillis()
+
+            override fun isSelectableYear(year: Int): Boolean = year >= today.year
+        },
+    )
+    DatePickerDialog(
+        onDismissRequest = onDismiss,
+        confirmButton = {
+            TextButton(
+                onClick = {
+                    datePickerState.selectedDateMillis?.let { millis ->
+                        onDateSelected(Instant.fromEpochMilliseconds(millis).toLocalDateTime(TimeZone.UTC).date)
+                    }
+                },
+            ) { Text(stringResource(Res.string.reminder_picker_ok)) }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text(stringResource(Res.string.reminder_picker_cancel)) }
+        },
+    ) {
+        DatePicker(state = datePickerState)
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalTime::class)
+@Composable
+private fun ReminderTimePickerDialog(
+    date: LocalDate,
+    initialTime: LocalTime,
+    timeZone: TimeZone,
+    onSelected: (Long) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    val timePickerState = rememberTimePickerState(
+        initialHour = initialTime.hour,
+        initialMinute = initialTime.minute,
+        is24Hour = rememberIs24HourClock(),
+    )
+    var showPastTimeError by remember { mutableStateOf(false) }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        confirmButton = {
+            TextButton(
+                onClick = {
+                    val selected = LocalDateTime(date, LocalTime(timePickerState.hour, timePickerState.minute))
+                        .toInstant(timeZone)
+                    if (selected > Clock.System.now()) {
+                        onSelected(selected.toEpochMilliseconds())
+                    } else {
+                        showPastTimeError = true
+                    }
+                },
+            ) { Text(stringResource(Res.string.reminder_picker_ok)) }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text(stringResource(Res.string.reminder_picker_cancel)) }
+        },
+        text = {
+            Column {
+                TimePicker(state = timePickerState)
+                if (showPastTimeError) {
+                    Text(
+                        text = stringResource(Res.string.reminder_choose_future_time),
+                        color = MaterialTheme.colorScheme.error,
+                        modifier = Modifier.padding(top = 8.dp),
+                    )
+                }
+            }
+        },
+    )
+}
+
 @OptIn(ExperimentalTime::class)
-private fun LocalDate.utcStartMillis(): Long = LocalDateTime(this, LocalTime(0, 0)).toInstant(TimeZone.UTC).toEpochMilliseconds()
+private fun LocalDate.utcStartMillis(): Long = atStartOfDayIn(TimeZone.UTC).toEpochMilliseconds()

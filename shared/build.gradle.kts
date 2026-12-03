@@ -14,7 +14,11 @@ plugins {
 kotlin {
     android {
         namespace = "com.picmorrow.shared"
-        compileSdk = 36
+        compileSdk {
+            version = release(37) {
+                minorApiLevel = 1
+            }
+        }
         minSdk = 30
         compilerOptions {
             jvmTarget.set(JvmTarget.JVM_11)

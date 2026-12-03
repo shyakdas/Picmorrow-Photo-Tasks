@@ -49,14 +49,13 @@ fun CameraTopBar(
         CameraIconButton(
             onClick = onFlashClick,
             iconRes = if (flashEnabled) Res.drawable.ic_camera_flash_on else Res.drawable.ic_camera_flash_off,
-            contentDescription =
-                stringResource(
-                    if (flashEnabled) {
-                        Res.string.camera_flash_on_content_description
-                    } else {
-                        Res.string.camera_flash_off_content_description
-                    },
-                ),
+            contentDescription = stringResource(
+                if (flashEnabled) {
+                    Res.string.camera_flash_on_content_description
+                } else {
+                    Res.string.camera_flash_off_content_description
+                },
+            ),
         )
     }
 }

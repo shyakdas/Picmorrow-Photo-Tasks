@@ -7,7 +7,6 @@ import kotlinx.cinterop.addressOf
 import kotlinx.cinterop.usePinned
 import org.jetbrains.skia.Image
 import platform.Foundation.NSData
-import platform.Foundation.NSFileManager
 import platform.Foundation.dataWithContentsOfFile
 import platform.posix.memcpy
 
@@ -20,11 +19,8 @@ actual fun decodePhotoPreview(
     path: String,
     maxSize: Int,
 ): ImageBitmap? {
-    if (!NSFileManager.defaultManager.fileExistsAtPath(path)) return null
-    val data = NSData.dataWithContentsOfFile(path) ?: return null
+    val data = NSData.dataWithContentsOfFile(path)?.takeIf { it.length > 0u } ?: return null
     val bytes = ByteArray(data.length.toInt())
-    if (bytes.isNotEmpty()) {
-        bytes.usePinned { pinned -> memcpy(pinned.addressOf(0), data.bytes, data.length) }
-    }
-    return Image.makeFromEncoded(bytes).toComposeImageBitmap()
+    bytes.usePinned { pinned -> memcpy(pinned.addressOf(0), data.bytes, data.length) }
+    return runCatching { Image.makeFromEncoded(bytes).toComposeImageBitmap() }.getOrNull()
 }

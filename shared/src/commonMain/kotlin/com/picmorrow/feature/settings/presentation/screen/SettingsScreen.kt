@@ -130,58 +130,58 @@ fun SettingsScreen(
                         onClick = { showThemeSheet = true },
                     )
 
-                Spacer(Modifier.height(26.dp))
-                SettingsSectionLabel(Res.string.settings_reminders, colors.secondaryText)
-                Spacer(Modifier.height(10.dp))
-                SettingsRow(
-                    title = stringResource(Res.string.settings_permission_status),
-                    value = stringResource(
-                        if (notificationsAllowed) Res.string.settings_allowed else Res.string.settings_not_allowed,
-                    ),
-                    showStatusDot = notificationsAllowed,
-                    colors = colors,
-                    onClick = onNotificationClick,
-                )
-
-                if (showCameraShortcut) {
                     Spacer(Modifier.height(26.dp))
-                    SettingsSectionLabel(Res.string.settings_camera_shortcut, colors.secondaryText)
+                    SettingsSectionLabel(Res.string.settings_reminders, colors.secondaryText)
                     Spacer(Modifier.height(10.dp))
                     SettingsRow(
-                        title = stringResource(Res.string.settings_add_to_home_screen),
-                        subtitle = stringResource(Res.string.settings_camera_shortcut_body),
-                        showStatusDot = isCameraShortcutPinned,
+                        title = stringResource(Res.string.settings_permission_status),
+                        value = stringResource(
+                            if (notificationsAllowed) Res.string.settings_allowed else Res.string.settings_not_allowed,
+                        ),
+                        showStatusDot = notificationsAllowed,
                         colors = colors,
-                        onClick = onAddCameraShortcutClick,
+                        onClick = onNotificationClick,
                     )
-                }
 
-                Spacer(Modifier.height(26.dp))
-                SettingsSectionLabel(Res.string.settings_storage, colors.secondaryText)
-                Spacer(Modifier.height(12.dp))
-                Text(
-                    text = stringResource(Res.string.settings_storage_body),
-                    color = colors.secondaryText,
-                    fontSize = 14.sp,
-                    lineHeight = 20.sp,
-                )
-                Spacer(Modifier.height(12.dp))
-                StorageNotice(colors)
+                    if (showCameraShortcut) {
+                        Spacer(Modifier.height(26.dp))
+                        SettingsSectionLabel(Res.string.settings_camera_shortcut, colors.secondaryText)
+                        Spacer(Modifier.height(10.dp))
+                        SettingsRow(
+                            title = stringResource(Res.string.settings_add_to_home_screen),
+                            subtitle = stringResource(Res.string.settings_camera_shortcut_body),
+                            showStatusDot = isCameraShortcutPinned,
+                            colors = colors,
+                            onClick = onAddCameraShortcutClick,
+                        )
+                    }
 
-                Spacer(Modifier.height(26.dp))
-                SettingsSectionLabel(Res.string.settings_about, colors.secondaryText)
-                Spacer(Modifier.height(10.dp))
-                SettingsRow(
-                    title = stringResource(Res.string.settings_about_picmorrow),
-                    colors = colors,
-                    onClick = onAboutClick,
-                )
-                Spacer(Modifier.height(10.dp))
-                SettingsRow(
-                    title = stringResource(Res.string.settings_privacy_policy),
-                    colors = colors,
-                    onClick = onPrivacyPolicyClick,
-                )
+                    Spacer(Modifier.height(26.dp))
+                    SettingsSectionLabel(Res.string.settings_storage, colors.secondaryText)
+                    Spacer(Modifier.height(12.dp))
+                    Text(
+                        text = stringResource(Res.string.settings_storage_body),
+                        color = colors.secondaryText,
+                        fontSize = 14.sp,
+                        lineHeight = 20.sp,
+                    )
+                    Spacer(Modifier.height(12.dp))
+                    StorageNotice(colors)
+
+                    Spacer(Modifier.height(26.dp))
+                    SettingsSectionLabel(Res.string.settings_about, colors.secondaryText)
+                    Spacer(Modifier.height(10.dp))
+                    SettingsRow(
+                        title = stringResource(Res.string.settings_about_picmorrow),
+                        colors = colors,
+                        onClick = onAboutClick,
+                    )
+                    Spacer(Modifier.height(10.dp))
+                    SettingsRow(
+                        title = stringResource(Res.string.settings_privacy_policy),
+                        colors = colors,
+                        onClick = onPrivacyPolicyClick,
+                    )
                     Spacer(Modifier.height(28.dp))
                 }
             }

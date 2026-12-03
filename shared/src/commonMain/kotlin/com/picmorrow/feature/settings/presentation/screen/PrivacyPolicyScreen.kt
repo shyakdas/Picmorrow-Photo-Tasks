@@ -86,35 +86,35 @@ fun PrivacyPolicyScreen(
                         .verticalScroll(rememberScrollState())
                         .padding(horizontal = 24.dp),
                 ) {
-                Text(
-                    text = stringResource(Res.string.privacy_effective_date),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    fontSize = 13.sp,
-                )
-                Spacer(Modifier.height(18.dp))
-                Text(
-                    text = stringResource(Res.string.privacy_intro),
-                    fontSize = 15.sp,
-                    lineHeight = 23.sp,
-                )
-                PrivacySection(Res.string.privacy_local_title, Res.string.privacy_local_body)
-                PrivacySection(Res.string.privacy_permissions_title, Res.string.privacy_permissions_body)
-                PrivacySection(Res.string.privacy_collection_title, Res.string.privacy_collection_body)
-                PrivacySection(Res.string.privacy_export_title, Res.string.privacy_export_body)
-                PrivacySection(Res.string.privacy_retention_title, Res.string.privacy_retention_body)
-                PrivacySection(Res.string.privacy_security_title, Res.string.privacy_security_body)
-                PrivacySection(Res.string.privacy_children_title, Res.string.privacy_children_body)
-                PrivacySection(Res.string.privacy_changes_title, Res.string.privacy_changes_body)
-                PrivacyLinkRow(
-                    title = stringResource(Res.string.privacy_view_online),
-                    icon = Icons.AutoMirrored.Filled.OpenInNew,
-                    onClick = { uriHandler.openUri(AppLinks.PrivacyPolicy) },
-                )
-                PrivacyLinkRow(
-                    title = stringResource(Res.string.privacy_contact),
-                    icon = Icons.Outlined.SupportAgent,
-                    onClick = { uriHandler.openUri(AppLinks.Support) },
-                )
+                    Text(
+                        text = stringResource(Res.string.privacy_effective_date),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        fontSize = 13.sp,
+                    )
+                    Spacer(Modifier.height(18.dp))
+                    Text(
+                        text = stringResource(Res.string.privacy_intro),
+                        fontSize = 15.sp,
+                        lineHeight = 23.sp,
+                    )
+                    PrivacySection(Res.string.privacy_local_title, Res.string.privacy_local_body)
+                    PrivacySection(Res.string.privacy_permissions_title, Res.string.privacy_permissions_body)
+                    PrivacySection(Res.string.privacy_collection_title, Res.string.privacy_collection_body)
+                    PrivacySection(Res.string.privacy_export_title, Res.string.privacy_export_body)
+                    PrivacySection(Res.string.privacy_retention_title, Res.string.privacy_retention_body)
+                    PrivacySection(Res.string.privacy_security_title, Res.string.privacy_security_body)
+                    PrivacySection(Res.string.privacy_children_title, Res.string.privacy_children_body)
+                    PrivacySection(Res.string.privacy_changes_title, Res.string.privacy_changes_body)
+                    PrivacyLinkRow(
+                        title = stringResource(Res.string.privacy_view_online),
+                        icon = Icons.AutoMirrored.Filled.OpenInNew,
+                        onClick = { uriHandler.openUri(AppLinks.PrivacyPolicy) },
+                    )
+                    PrivacyLinkRow(
+                        title = stringResource(Res.string.privacy_contact),
+                        icon = Icons.Outlined.SupportAgent,
+                        onClick = { uriHandler.openUri(AppLinks.Support) },
+                    )
                     Spacer(Modifier.height(32.dp))
                 }
             }

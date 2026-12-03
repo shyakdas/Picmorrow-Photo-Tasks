@@ -214,7 +214,7 @@ private fun CameraPreviewFrame(
                 width = PREVIEW_FRAME_BORDER_WIDTH,
                 color = PreviewFrameBorder,
                 shape = RoundedCornerShape(PREVIEW_FRAME_CORNER_RADIUS),
-            )
+            ),
     ) {
         Box(
             modifier = Modifier

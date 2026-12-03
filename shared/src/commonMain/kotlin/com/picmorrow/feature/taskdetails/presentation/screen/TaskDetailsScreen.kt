@@ -214,54 +214,54 @@ private fun TaskDetailsContent(
                         .aspectRatio(1.1f)
                         .clip(RoundedCornerShape(16.dp)),
                 )
-            Spacer(Modifier.height(20.dp))
-            PhotoTaskCategory.entries.firstOrNull { it.name == task.category }?.let {
-                CategoryBadge(category = it, darkTheme = darkTheme)
-                Spacer(Modifier.height(18.dp))
-            }
-            Text(task.title, fontSize = 28.sp, lineHeight = 34.sp, fontWeight = FontWeight.Bold)
-            if (task.capturedAtMillis > 0) {
-                Spacer(Modifier.height(8.dp))
-                Text(
-                    stringResource(
-                        Res.string.task_details_captured,
-                        formatDate(task.capturedAtMillis, AppDateFormat.DayMonthYear),
-                    ),
-                    color = secondary,
-                    fontSize = 15.sp,
-                )
-            }
-            if (task.notes.isNotBlank()) {
                 Spacer(Modifier.height(20.dp))
-                Surface(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(14.dp),
-                    color = cardBackground,
-                    border = BorderStroke(1.dp, border),
-                ) {
-                    Column(Modifier.padding(18.dp)) {
-                        Text(
-                            stringResource(Res.string.task_details_notes),
-                            color = secondary,
-                            fontSize = 13.sp,
-                            fontWeight = FontWeight.Bold,
-                        )
-                        Spacer(Modifier.height(12.dp))
-                        Text(task.notes, fontSize = 17.sp, lineHeight = 24.sp)
+                PhotoTaskCategory.entries.firstOrNull { it.name == task.category }?.let {
+                    CategoryBadge(category = it, darkTheme = darkTheme)
+                    Spacer(Modifier.height(18.dp))
+                }
+                Text(task.title, fontSize = 28.sp, lineHeight = 34.sp, fontWeight = FontWeight.Bold)
+                if (task.capturedAtMillis > 0) {
+                    Spacer(Modifier.height(8.dp))
+                    Text(
+                        stringResource(
+                            Res.string.task_details_captured,
+                            formatDate(task.capturedAtMillis, AppDateFormat.DayMonthYear),
+                        ),
+                        color = secondary,
+                        fontSize = 15.sp,
+                    )
+                }
+                if (task.notes.isNotBlank()) {
+                    Spacer(Modifier.height(20.dp))
+                    Surface(
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(14.dp),
+                        color = cardBackground,
+                        border = BorderStroke(1.dp, border),
+                    ) {
+                        Column(Modifier.padding(18.dp)) {
+                            Text(
+                                stringResource(Res.string.task_details_notes),
+                                color = secondary,
+                                fontSize = 13.sp,
+                                fontWeight = FontWeight.Bold,
+                            )
+                            Spacer(Modifier.height(12.dp))
+                            Text(task.notes, fontSize = 17.sp, lineHeight = 24.sp)
+                        }
                     }
                 }
-            }
-            task.completedAtMillis?.let {
-                Spacer(Modifier.height(16.dp))
-                Text(
-                    stringResource(
-                        Res.string.task_details_completed,
-                        formatDate(it, AppDateFormat.DayMonthYear),
-                    ),
-                    color = secondary,
-                    fontSize = 15.sp,
-                )
-            }
+                task.completedAtMillis?.let {
+                    Spacer(Modifier.height(16.dp))
+                    Text(
+                        stringResource(
+                            Res.string.task_details_completed,
+                            formatDate(it, AppDateFormat.DayMonthYear),
+                        ),
+                        color = secondary,
+                        fontSize = 15.sp,
+                    )
+                }
                 Spacer(Modifier.height(24.dp))
             }
             if (active) {
@@ -278,8 +278,11 @@ private fun TaskDetailsContent(
                     colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
                 ) {
                     Text(
-                        if (isCompleting) stringResource(Res.string.task_details_completing)
-                        else stringResource(Res.string.task_details_mark_done),
+                        if (isCompleting) {
+                            stringResource(Res.string.task_details_completing)
+                        } else {
+                            stringResource(Res.string.task_details_mark_done)
+                        },
                         fontSize = 18.sp,
                         fontWeight = FontWeight.Bold,
                     )

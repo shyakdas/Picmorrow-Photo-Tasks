@@ -92,75 +92,75 @@ fun NewPhotoTaskScreen(
                 ) {
                     Spacer(modifier = Modifier.height(TOP_SPACING))
 
-                NewPhotoTaskTopBar(
-                    colors = colors,
-                    onCancelClick = onCancelClick,
-                )
+                    NewPhotoTaskTopBar(
+                        colors = colors,
+                        onCancelClick = onCancelClick,
+                    )
 
-                Spacer(modifier = Modifier.height(PHOTO_TOP_SPACING))
+                    Spacer(modifier = Modifier.height(PHOTO_TOP_SPACING))
 
-                CapturedPhotoCard(
-                    photoPath = photoPath,
-                    colors = colors,
-                    onRetakeClick = onRetakeClick,
-                )
+                    CapturedPhotoCard(
+                        photoPath = photoPath,
+                        colors = colors,
+                        onRetakeClick = onRetakeClick,
+                    )
 
-                Spacer(modifier = Modifier.height(SECTION_TOP_SPACING))
+                    Spacer(modifier = Modifier.height(SECTION_TOP_SPACING))
 
-                FieldLabel(
-                    text = stringResource(Res.string.new_photo_task_category_label),
-                    colors = colors,
-                )
+                    FieldLabel(
+                        text = stringResource(Res.string.new_photo_task_category_label),
+                        colors = colors,
+                    )
 
-                Spacer(modifier = Modifier.height(CATEGORY_LABEL_BOTTOM_SPACING))
+                    Spacer(modifier = Modifier.height(CATEGORY_LABEL_BOTTOM_SPACING))
 
-                CategorySelector(
-                    selectedCategory = currentCategory,
-                    colors = colors,
-                    onCategorySelected = {
-                        currentCategory = it
-                        onFormChanged()
-                    },
-                )
+                    CategorySelector(
+                        selectedCategory = currentCategory,
+                        colors = colors,
+                        onCategorySelected = {
+                            currentCategory = it
+                            onFormChanged()
+                        },
+                    )
 
-                Spacer(modifier = Modifier.height(FIELD_TOP_SPACING))
+                    Spacer(modifier = Modifier.height(FIELD_TOP_SPACING))
 
-                LabeledInput(
-                    label = stringResource(Res.string.new_photo_task_title_label),
-                    value = title,
-                    onValueChange = {
-                        title = it
-                        onFormChanged()
-                    },
-                    placeholder = stringResource(Res.string.new_photo_task_title_placeholder),
-                    minHeight = TITLE_INPUT_HEIGHT,
-                    maxLength = TITLE_MAX_LENGTH,
-                    colors = colors,
-                )
+                    LabeledInput(
+                        label = stringResource(Res.string.new_photo_task_title_label),
+                        value = title,
+                        onValueChange = {
+                            title = it
+                            onFormChanged()
+                        },
+                        placeholder = stringResource(Res.string.new_photo_task_title_placeholder),
+                        minHeight = TITLE_INPUT_HEIGHT,
+                        maxLength = TITLE_MAX_LENGTH,
+                        colors = colors,
+                    )
 
-                Spacer(modifier = Modifier.height(FIELD_TOP_SPACING))
+                    Spacer(modifier = Modifier.height(FIELD_TOP_SPACING))
 
-                LabeledInput(
-                    label = stringResource(Res.string.new_photo_task_notes_label),
-                    value = notes,
-                    onValueChange = {
-                        notes = it
-                        onFormChanged()
-                    },
-                    placeholder = stringResource(Res.string.new_photo_task_notes_placeholder),
-                    minHeight = NOTES_INPUT_HEIGHT,
-                    maxLength = NOTES_MAX_LENGTH,
-                    colors = colors,
-                    singleLine = false,
-                )
+                    LabeledInput(
+                        label = stringResource(Res.string.new_photo_task_notes_label),
+                        value = notes,
+                        onValueChange = {
+                            notes = it
+                            onFormChanged()
+                        },
+                        placeholder = stringResource(Res.string.new_photo_task_notes_placeholder),
+                        minHeight = NOTES_INPUT_HEIGHT,
+                        maxLength = NOTES_MAX_LENGTH,
+                        colors = colors,
+                        singleLine = false,
+                    )
 
-                Spacer(modifier = Modifier.height(REMINDER_TOP_SPACING))
+                    Spacer(modifier = Modifier.height(REMINDER_TOP_SPACING))
 
-                ReminderRow(
-                    colors = colors,
-                    reminderAtMillis = reminderAtMillis,
-                    onClick = { showReminderSheet = true },
-                )
+                    ReminderRow(
+                        colors = colors,
+                        reminderAtMillis = reminderAtMillis,
+                        onClick = { showReminderSheet = true },
+                    )
 
                     Spacer(modifier = Modifier.height(BOTTOM_SPACING))
                 }

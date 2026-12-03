@@ -102,8 +102,8 @@ fun ReminderSheetContent(
     onPresetSelected: (ReminderPreset) -> Unit,
     onChooseCustom: () -> Unit,
     onRemove: () -> Unit,
-    timeZone: TimeZone = TimeZone.currentSystemDefault(),
 ) {
+    val timeZone = remember { TimeZone.currentSystemDefault() }
     val formatTime = rememberTimeFormatter()
     val textColor = if (darkTheme) Color.White else Color(0xFF222222)
     val secondaryColor = if (darkTheme) Color(0xFFA9A9A9) else Color(0xFF626262)

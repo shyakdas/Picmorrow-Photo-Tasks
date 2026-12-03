@@ -86,83 +86,83 @@ fun AboutScreen(
                         .padding(horizontal = 24.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
-                Spacer(Modifier.height(12.dp))
-                Surface(
-                    modifier = Modifier.size(76.dp),
-                    shape = RoundedCornerShape(18.dp),
-                    color = MaterialTheme.colorScheme.primary,
-                ) {
-                    Box(contentAlignment = Alignment.Center) {
-                        Icon(
-                            imageVector = Icons.Filled.PhotoCamera,
-                            contentDescription = null,
-                            modifier = Modifier.size(38.dp),
-                            tint = MaterialTheme.colorScheme.onPrimary,
-                        )
+                    Spacer(Modifier.height(12.dp))
+                    Surface(
+                        modifier = Modifier.size(76.dp),
+                        shape = RoundedCornerShape(18.dp),
+                        color = MaterialTheme.colorScheme.primary,
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Icon(
+                                imageVector = Icons.Filled.PhotoCamera,
+                                contentDescription = null,
+                                modifier = Modifier.size(38.dp),
+                                tint = MaterialTheme.colorScheme.onPrimary,
+                            )
+                        }
                     }
-                }
-                Spacer(Modifier.height(18.dp))
-                Text(
-                    text = stringResource(Res.string.app_name),
-                    fontSize = 28.sp,
-                    lineHeight = 34.sp,
-                    fontWeight = FontWeight.Bold,
-                )
-                Spacer(Modifier.height(4.dp))
-                Text(
-                    text = stringResource(
-                        Res.string.about_version,
-                        LocalAppVersion.current.name,
-                        LocalAppVersion.current.code,
-                    ),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    fontSize = 14.sp,
-                )
-                Spacer(Modifier.height(18.dp))
-                Text(
-                    text = stringResource(Res.string.about_description),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    fontSize = 15.sp,
-                    lineHeight = 22.sp,
-                    textAlign = TextAlign.Center,
-                )
-                Spacer(Modifier.height(28.dp))
-                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                AboutLinkRow(
-                    title = stringResource(Res.string.settings_privacy_policy),
-                    icon = Icons.Outlined.PrivacyTip,
-                    onClick = onPrivacyPolicyClick,
-                )
-                AboutLinkRow(
-                    title = stringResource(Res.string.about_support),
-                    icon = Icons.Outlined.SupportAgent,
-                    onClick = { uriHandler.openUri(AppLinks.Support) },
-                )
-                AboutLinkRow(
-                    title = stringResource(Res.string.about_source_code),
-                    icon = Icons.Outlined.Code,
-                    onClick = { uriHandler.openUri(AppLinks.SourceCode) },
-                )
-                AboutLinkRow(
-                    title = stringResource(Res.string.about_license),
-                    icon = Icons.Outlined.Description,
-                    onClick = { uriHandler.openUri(AppLinks.License) },
-                )
-                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                Spacer(Modifier.height(24.dp))
-                Text(
-                    text = stringResource(Res.string.about_privacy_summary),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    fontSize = 13.sp,
-                    lineHeight = 19.sp,
-                    textAlign = TextAlign.Center,
-                )
-                Spacer(Modifier.height(18.dp))
-                Text(
-                    text = stringResource(Res.string.about_copyright),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    fontSize = 12.sp,
-                )
+                    Spacer(Modifier.height(18.dp))
+                    Text(
+                        text = stringResource(Res.string.app_name),
+                        fontSize = 28.sp,
+                        lineHeight = 34.sp,
+                        fontWeight = FontWeight.Bold,
+                    )
+                    Spacer(Modifier.height(4.dp))
+                    Text(
+                        text = stringResource(
+                            Res.string.about_version,
+                            LocalAppVersion.current.name,
+                            LocalAppVersion.current.code,
+                        ),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        fontSize = 14.sp,
+                    )
+                    Spacer(Modifier.height(18.dp))
+                    Text(
+                        text = stringResource(Res.string.about_description),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        fontSize = 15.sp,
+                        lineHeight = 22.sp,
+                        textAlign = TextAlign.Center,
+                    )
+                    Spacer(Modifier.height(28.dp))
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                    AboutLinkRow(
+                        title = stringResource(Res.string.settings_privacy_policy),
+                        icon = Icons.Outlined.PrivacyTip,
+                        onClick = onPrivacyPolicyClick,
+                    )
+                    AboutLinkRow(
+                        title = stringResource(Res.string.about_support),
+                        icon = Icons.Outlined.SupportAgent,
+                        onClick = { uriHandler.openUri(AppLinks.Support) },
+                    )
+                    AboutLinkRow(
+                        title = stringResource(Res.string.about_source_code),
+                        icon = Icons.Outlined.Code,
+                        onClick = { uriHandler.openUri(AppLinks.SourceCode) },
+                    )
+                    AboutLinkRow(
+                        title = stringResource(Res.string.about_license),
+                        icon = Icons.Outlined.Description,
+                        onClick = { uriHandler.openUri(AppLinks.License) },
+                    )
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                    Spacer(Modifier.height(24.dp))
+                    Text(
+                        text = stringResource(Res.string.about_privacy_summary),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        fontSize = 13.sp,
+                        lineHeight = 19.sp,
+                        textAlign = TextAlign.Center,
+                    )
+                    Spacer(Modifier.height(18.dp))
+                    Text(
+                        text = stringResource(Res.string.about_copyright),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        fontSize = 12.sp,
+                    )
                     Spacer(Modifier.height(28.dp))
                 }
             }

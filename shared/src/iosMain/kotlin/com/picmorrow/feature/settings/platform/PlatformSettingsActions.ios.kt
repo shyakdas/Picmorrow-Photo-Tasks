@@ -20,8 +20,8 @@ private class IosPlatformSettingsActions : PlatformSettingsActions {
 
     override suspend fun areNotificationsAllowed(): Boolean =
         suspendCancellableCoroutine { continuation ->
-            UNUserNotificationCenter.currentNotificationCenter().getNotificationSettingsWithCompletionHandler {
-                    settings ->
+            val center = UNUserNotificationCenter.currentNotificationCenter()
+            center.getNotificationSettingsWithCompletionHandler { settings ->
                 val status = settings?.authorizationStatus
                 continuation.resume(
                     status == UNAuthorizationStatusAuthorized || status == UNAuthorizationStatusProvisional,

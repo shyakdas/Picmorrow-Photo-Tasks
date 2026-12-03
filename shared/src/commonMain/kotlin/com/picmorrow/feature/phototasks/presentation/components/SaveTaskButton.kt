@@ -36,7 +36,9 @@ fun SaveTaskButton(
     ) {
         Box(contentAlignment = Alignment.Center) {
             Text(
-                text = stringResource(if (isSaving) Res.string.new_photo_task_saving else Res.string.new_photo_task_save),
+                text = stringResource(
+                    if (isSaving) Res.string.new_photo_task_saving else Res.string.new_photo_task_save,
+                ),
                 color = Color.White,
                 fontSize = SAVE_BUTTON_TEXT_SIZE,
                 lineHeight = SAVE_BUTTON_LINE_HEIGHT,
