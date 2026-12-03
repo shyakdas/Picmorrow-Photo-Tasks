@@ -1,7 +1,7 @@
 # Picmorrow: guide for Claude
 
 Picmorrow turns a photo into a lightweight task ("where I parked", "buy this", "collect that")
-with an optional reminder. Android only today, single `:app` module, Jetpack Compose + Material 3.
+with an optional reminder. Android only today, single `:androidApp` module, Jetpack Compose + Material 3.
 A Kotlin Multiplatform migration is planned in `docs/kmp-migration-plan.md`.
 
 **Read this file first and do not re-read the whole tree.** Find files with
@@ -16,12 +16,12 @@ compileSdk/targetSdk 36, minSdk 30. Package/namespace `com.picmorrow`.
 
 | Goal | Command |
 | --- | --- |
-| Build debug APK | `./gradlew :app:assembleDebug` |
-| Lint + static analysis | `make lint` = `./gradlew ktlintCheck detekt :app:lintDebug` |
+| Build debug APK | `./gradlew :androidApp:assembleDebug` |
+| Lint + static analysis | `make lint` = `./gradlew ktlintCheck detekt :androidApp:lintDebug` |
 | Unit tests | `make test` = `./gradlew testDebugUnitTest` |
 | One test class | `./gradlew testDebugUnitTest --tests '*HomeViewModelTest'` |
 | Snapshot verify / record | `./gradlew verifyPaparazziDebug` / `recordPaparazziDebug` |
-| Instrumented tests compile | `./gradlew :app:compileDebugAndroidTestKotlin` |
+| Instrumented tests compile | `./gradlew :androidApp:compileDebugAndroidTestKotlin` |
 | Coverage | `make coverage` (Jacoco, excludes screens/components/theme) |
 | Everything CI runs | `make ci` plus `verifyPaparazziDebug` |
 
@@ -31,7 +31,7 @@ Detekt config: `config/detekt/detekt.yml` (MagicNumber on, LongMethod 60, Compos
 ## Layout (one module, feature-first, MVVM + Clean)
 
 ```
-app/src/main/java/com/picmorrow/
+androidApp/src/main/java/com/picmorrow/
   MainActivity.kt          splash, edge-to-edge, theme, picks start destination
   MainViewModel.kt         Loading -> Introduction (no tasks) | Home
   PicmorrowApplication.kt  startKoin { workManagerFactory(); modules(appModule) }
@@ -81,10 +81,10 @@ Home, Completed and Camera (PhotoTaskCard, PhotoTaskList, empty state, `PhotoTas
 | Task | Touch |
 | --- | --- |
 | New screen | `feature/<x>/presentation/{screen,model,components}`, add `AppDestination` + `composable()` in `PicmorrowNavHost`, `viewModelOf(::XViewModel)` in `di/AppModule.kt` |
-| New DB column/table | Entity + DAO, bump `version` in `AppDatabase`, add `AutoMigration(from, to)`, build once so `app/schemas/.../<n>.json` is generated and commit it, update `AppDatabaseTest` / `PhotoTaskDatabaseTest` |
+| New DB column/table | Entity + DAO, bump `version` in `AppDatabase`, add `AutoMigration(from, to)`, build once so `androidApp/schemas/.../<n>.json` is generated and commit it, update `AppDatabaseTest` / `PhotoTaskDatabaseTest` |
 | New repository method | domain interface in `phototasks/domain/repository`, impl in `PhotoTaskRepositoryImpl` |
 | New use case | `feature/<x>/domain/usecase`, register with `factoryOf(::X)` |
-| Strings | `app/src/main/res/values/strings.xml` (129 strings, English only) |
+| Strings | `androidApp/src/main/res/values/strings.xml` (129 strings, English only) |
 | Colors / typography | `ui/theme/Color.kt`, `Type.kt`; per-screen palettes in `*Colors.kt` (e.g. `HomeColors`, `NewPhotoTaskColors`) |
 | Reminder behaviour | `phototasks/data/reminder/*` |
 | Gallery export | `taskdetails/data/AndroidTaskPhotoStorage.kt` |
@@ -107,11 +107,11 @@ Home, Completed and Camera (PhotoTaskCard, PhotoTaskList, empty state, `PhotoTas
 
 ## Tests
 
-- `app/src/test` (30 files): ViewModel tests with fakes + `kotlinx-coroutines-test`, repository tests,
+- `androidApp/src/test` (30 files): ViewModel tests with fakes + `kotlinx-coroutines-test`, repository tests,
   `AppDatabaseTest`, Paparazzi screenshot tests `*ScreenshotTest.kt` (Pixel 5, light + dark).
-  Golden images in `app/src/test/snapshots/images/`. Any UI change needs `recordPaparazziDebug` and
+  Golden images in `androidApp/src/test/snapshots/images/`. Any UI change needs `recordPaparazziDebug` and
   committing the new PNGs.
-- `app/src/androidTest` (9 files): Compose UI tests per screen, `PhotoTaskDatabaseTest`,
+- `androidApp/src/androidTest` (9 files): Compose UI tests per screen, `PhotoTaskDatabaseTest`,
   `PhotoTaskSaveIntegrationTest`.
 - Mockito only in `AndroidTaskPhotoStorageTest`; elsewhere hand-written fakes.
 

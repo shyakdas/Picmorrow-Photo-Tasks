@@ -33,7 +33,7 @@ jobs:
           key: gradle-${{ runner.os }}-${{ hashFiles('**/*.gradle*', '**/*.toml') }}
 
       - run: chmod +x ./gradlew
-      - run: ./gradlew ktlintCheck detekt :app:lintDebug
+      - run: ./gradlew ktlintCheck detekt :androidApp:lintDebug
 
   tests:
     name: Unit Tests & Coverage
@@ -70,26 +70,26 @@ jobs:
         with:
           name: unit-test-failures
           path: |
-            app/build/paparazzi/failures
-            app/build/test-results/testDebugUnitTest
+            androidApp/build/paparazzi/failures
+            androidApp/build/test-results/testDebugUnitTest
           if-no-files-found: ignore
 
       - name: Upload coverage report
         uses: actions/upload-artifact@v7
         with:
           name: coverage-report
-          path: app/build/reports/jacoco/jacocoTestReport
+          path: androidApp/build/reports/jacoco/jacocoTestReport
 
       - name: Upload coverage to Codecov
         uses: codecov/codecov-action@v7
         with:
-          files: app/build/reports/jacoco/jacocoTestReport/jacocoTestReport.xml
+          files: androidApp/build/reports/jacoco/jacocoTestReport/jacocoTestReport.xml
           fail_ci_if_error: false
 
       - name: Print coverage summary
         run: |
           grep -A 5 "<counter type=\"INSTRUCTION\"" \
-          app/build/reports/jacoco/jacocoTestReport/jacocoTestReport.xml || true
+          androidApp/build/reports/jacoco/jacocoTestReport/jacocoTestReport.xml || true
 
   snapshots:
     name: Snapshot Tests
@@ -126,6 +126,6 @@ jobs:
         with:
           name: snapshot-failures
           path: |
-            app/build/paparazzi/failures
-            app/build/test-results/testDebugUnitTest
+            androidApp/build/paparazzi/failures
+            androidApp/build/test-results/testDebugUnitTest
           if-no-files-found: ignore

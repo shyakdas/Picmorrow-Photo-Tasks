@@ -11,7 +11,7 @@ feature and copy its shape (Settings is a small complete example: data + domain 
 ## Files to create
 
 ```
-app/src/main/java/com/picmorrow/feature/<name>/
+androidApp/src/main/java/com/picmorrow/feature/<name>/
   domain/model/...            pure Kotlin models
   domain/repository/XRepository.kt
   domain/usecase/DoThingUseCase.kt      class with suspend operator fun invoke(...)
@@ -31,7 +31,7 @@ app/src/main/java/com/picmorrow/feature/<name>/
    `stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), initial)`. Catch and rethrow
    `CancellationException` before any generic catch. Inject time as `() -> Long` when tests need it.
 3. Mark classes `internal` unless another package needs them.
-4. Strings in `app/src/main/res/values/strings.xml`; colors from `ui/theme/Color.kt` or a
+4. Strings in `androidApp/src/main/res/values/strings.xml`; colors from `ui/theme/Color.kt` or a
    `XColors(darkTheme)` helper like `HomeColors`; check dark mode with `isPicmorrowDarkTheme()`.
 5. Wide layouts: branch on `LocalAdaptiveLayoutInfo.current.useWideLayout`.
 
@@ -46,9 +46,9 @@ app/src/main/java/com/picmorrow/feature/<name>/
 
 ## Tests
 
-- `app/src/test/.../presentation/XViewModelTest.kt` with fake repositories and `runTest`.
-- `app/src/test/.../feature/<name>/XScreenScreenshotTest.kt` with Paparazzi (`DeviceConfig.PIXEL_5`),
+- `androidApp/src/test/.../presentation/XViewModelTest.kt` with fake repositories and `runTest`.
+- `androidApp/src/test/.../feature/<name>/XScreenScreenshotTest.kt` with Paparazzi (`DeviceConfig.PIXEL_5`),
   light and dark, then `./gradlew recordPaparazziDebug` and commit the PNGs.
-- Optional Compose UI test in `app/src/androidTest/.../feature/<name>/`.
+- Optional Compose UI test in `androidApp/src/androidTest/.../feature/<name>/`.
 
 Finish with the `verify-change` skill.

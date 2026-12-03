@@ -80,7 +80,7 @@ cd Picmorrow-Photo-Tasks
 ### Build from Terminal
 
 ```bash
-./gradlew :app:assembleDebug
+./gradlew :androidApp:assembleDebug
 ```
 
 ## Running Tests
@@ -88,7 +88,7 @@ cd Picmorrow-Photo-Tasks
 ### Static Analysis
 
 ```bash
-./gradlew ktlintCheck detekt :app:lintDebug
+./gradlew ktlintCheck detekt :androidApp:lintDebug
 ```
 
 ### Unit Tests
@@ -100,7 +100,7 @@ cd Picmorrow-Photo-Tasks
 ### UI Test Compilation
 
 ```bash
-./gradlew :app:compileDebugAndroidTestKotlin
+./gradlew :androidApp:compileDebugAndroidTestKotlin
 ```
 
 ### Screenshot Tests

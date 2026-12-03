@@ -75,15 +75,15 @@ jobs:
           RELEASE_KEYSTORE_PASSWORD: ${{ secrets.RELEASE_KEYSTORE_PASSWORD }}
           RELEASE_KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
           RELEASE_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
-        run: ./gradlew :app:bundleRelease -x test -x connectedAndroidTest
+        run: ./gradlew :androidApp:bundleRelease -x test -x connectedAndroidTest
 
       - name: Bundle unsigned release AAB
         if: steps.signing.outputs.available != 'true'
-        run: ./gradlew :app:bundleRelease -x test -x connectedAndroidTest
+        run: ./gradlew :androidApp:bundleRelease -x test -x connectedAndroidTest
 
       - name: Upload release AAB
         uses: actions/upload-artifact@v7
         with:
           name: picmorrow-${{ steps.signing.outputs.available == 'true' && 'signed' || 'unsigned' }}-release-aab
-          path: app/build/outputs/bundle/release/app-release.aab
+          path: androidApp/build/outputs/bundle/release/androidApp-release.aab
           if-no-files-found: error
