@@ -9,6 +9,11 @@ plugins {
     alias(libs.plugins.androidx.room)
     alias(libs.plugins.ktlint)
     alias(libs.plugins.detekt)
+    jacoco
+}
+
+jacoco {
+    toolVersion = "0.8.15"
 }
 
 kotlin {
