@@ -7,6 +7,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
+import com.picmorrow.core.common.openIosAppSettings
 import com.picmorrow.feature.camera.presentation.model.CameraPermissionState
 import platform.AVFoundation.AVAuthorizationStatusAuthorized
 import platform.AVFoundation.AVAuthorizationStatusNotDetermined
@@ -14,9 +15,6 @@ import platform.AVFoundation.AVCaptureDevice
 import platform.AVFoundation.AVMediaTypeVideo
 import platform.AVFoundation.authorizationStatusForMediaType
 import platform.AVFoundation.requestAccessForMediaType
-import platform.Foundation.NSURL
-import platform.UIKit.UIApplication
-import platform.UIKit.UIApplicationOpenSettingsURLString
 import platform.darwin.dispatch_async
 import platform.darwin.dispatch_get_main_queue
 
@@ -49,10 +47,7 @@ actual fun rememberCameraPermissionController(): CameraPermissionController {
                 }
             }
 
-            override fun openAppSettings() {
-                val url = NSURL.URLWithString(UIApplicationOpenSettingsURLString) ?: return
-                UIApplication.sharedApplication.openURL(url, options = emptyMap<Any?, Any>(), completionHandler = null)
-            }
+            override fun openAppSettings() = openIosAppSettings()
         }
     }
 }

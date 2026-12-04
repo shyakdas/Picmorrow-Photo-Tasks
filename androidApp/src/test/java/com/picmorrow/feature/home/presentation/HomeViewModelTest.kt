@@ -1,6 +1,7 @@
 package com.picmorrow.feature.home.presentation
 
 import com.picmorrow.feature.phototasks.domain.model.PhotoTask
+import com.picmorrow.feature.phototasks.domain.model.TaskCategory
 import com.picmorrow.feature.phototasks.domain.repository.PhotoTaskListingRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -53,7 +54,7 @@ class HomeViewModelTest {
         val repository = FakeListingRepository()
         val viewModel = HomeViewModel(repository)
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.contentState.collect {} }
-        val task = PhotoTask(7, "/photo.jpg", "Parking", "Find car", "B2", null, null)
+        val task = PhotoTask(7, "/photo.jpg", TaskCategory.Parking, "Find car", "B2", null, null)
 
         repository.active.value = listOf(task)
         advanceUntilIdle()

@@ -30,6 +30,7 @@ import androidx.compose.ui.unit.sp
 import com.picmorrow.core.common.AppDateFormat
 import com.picmorrow.core.common.formatDate
 import com.picmorrow.feature.phototasks.domain.model.PhotoTask
+import com.picmorrow.feature.phototasks.domain.model.TaskCategory
 import com.picmorrow.feature.phototasks.presentation.common.model.PhotoTaskCategory
 import com.picmorrow.feature.phototasks.presentation.common.model.PhotoTaskListColors
 import com.picmorrow.feature.phototasks.presentation.common.model.photoTaskListColors
@@ -57,7 +58,7 @@ fun PhotoTaskCard(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val category = PhotoTaskCategory.entries.firstOrNull { it.name == task.category }
+    val category = PhotoTaskCategory.of(task.category)
     Surface(
         onClick = onClick,
         modifier = modifier.fillMaxWidth(),
@@ -107,7 +108,7 @@ fun PhotoTaskCard(
 @Composable
 private fun PhotoTaskCardDetails(
     task: PhotoTask,
-    category: PhotoTaskCategory?,
+    category: PhotoTaskCategory,
     colors: PhotoTaskListColors,
     darkTheme: Boolean,
     modifier: Modifier = Modifier,
@@ -122,28 +123,26 @@ private fun PhotoTaskCardDetails(
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
         )
-        if (category != null || task.completedAtMillis != null) {
-            Row(
-                modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                if (category != null) CategoryBadge(category = category, darkTheme = darkTheme)
-                task.completedAtMillis?.let { completedAt ->
-                    if (category != null) Spacer(Modifier.width(6.dp))
-                    Text(
-                        text = stringResource(
-                            Res.string.task_completed_on,
-                            formatDate(completedAt, AppDateFormat.DayMonth),
-                        ),
-                        color = colors.secondaryText,
-                        modifier = Modifier.weight(1f),
-                        fontSize = 11.sp,
-                        lineHeight = 14.sp,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        softWrap = false,
-                    )
-                }
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            CategoryBadge(category = category, darkTheme = darkTheme)
+            task.completedAtMillis?.let { completedAt ->
+                Spacer(Modifier.width(6.dp))
+                Text(
+                    text = stringResource(
+                        Res.string.task_completed_on,
+                        formatDate(completedAt, AppDateFormat.DayMonth),
+                    ),
+                    color = colors.secondaryText,
+                    modifier = Modifier.weight(1f),
+                    fontSize = 11.sp,
+                    lineHeight = 14.sp,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    softWrap = false,
+                )
             }
         }
         if (task.isSavedToGallery) {
@@ -200,7 +199,7 @@ private fun PhotoTaskCardPreview() {
     val darkTheme = isSystemInDarkTheme()
     PicmorrowTheme(darkTheme = darkTheme) {
         PhotoTaskCard(
-            task = PhotoTask(1, "", "Parking", "Car - B2, pillar C14", "", null, null),
+            task = PhotoTask(1, "", TaskCategory.Parking, "Car - B2, pillar C14", "", null, null),
             colors = photoTaskListColors(darkTheme),
             darkTheme = darkTheme,
             onCompleteClick = {},

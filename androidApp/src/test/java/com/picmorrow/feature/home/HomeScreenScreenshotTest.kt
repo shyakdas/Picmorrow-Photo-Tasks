@@ -1,19 +1,20 @@
 package com.picmorrow.feature.home
 
+import androidx.compose.runtime.Composable
 import app.cash.paparazzi.DeviceConfig
 import app.cash.paparazzi.Paparazzi
-import androidx.compose.runtime.Composable
 import com.android.resources.Density
 import com.android.resources.ScreenOrientation
-import org.junit.Rule
-import org.junit.Test
+import com.picmorrow.feature.home.presentation.model.HomeContentState
 import com.picmorrow.feature.home.presentation.screen.HomeScreen
 import com.picmorrow.feature.phototasks.domain.model.PhotoTask
-import com.picmorrow.feature.home.presentation.model.HomeContentState
-import com.picmorrow.ui.theme.PicmorrowTheme
+import com.picmorrow.feature.phototasks.domain.model.TaskCategory
 import com.picmorrow.ui.adaptive.AdaptiveLayoutInfo
 import com.picmorrow.ui.adaptive.AdaptiveWidthClass
 import com.picmorrow.ui.adaptive.ProvideAdaptiveLayoutInfo
+import com.picmorrow.ui.theme.PicmorrowTheme
+import org.junit.Rule
+import org.junit.Test
 
 class HomeScreenScreenshotTest {
 
@@ -96,8 +97,8 @@ private fun HomeSnapshotContent(darkTheme: Boolean, populated: Boolean = false) 
             contentState = if (populated) {
                 HomeContentState(
                     activeTasks = listOf(
-                        PhotoTask(1, "", "Parking", "Car - B2, pillar C14", "", null, null),
-                        PhotoTask(2, "", "Buy", "Check this bulb size", "", null, null),
+                        PhotoTask(1, "", TaskCategory.Parking, "Car - B2, pillar C14", "", null, null),
+                        PhotoTask(2, "", TaskCategory.Buy, "Check this bulb size", "", null, null),
                     ),
                 )
             } else {

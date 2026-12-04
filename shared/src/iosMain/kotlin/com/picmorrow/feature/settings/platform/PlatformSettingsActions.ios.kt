@@ -2,10 +2,8 @@ package com.picmorrow.feature.settings.platform
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import com.picmorrow.core.common.openIosAppSettings
 import kotlinx.coroutines.suspendCancellableCoroutine
-import platform.Foundation.NSURL
-import platform.UIKit.UIApplication
-import platform.UIKit.UIApplicationOpenSettingsURLString
 import platform.UserNotifications.UNAuthorizationStatusAuthorized
 import platform.UserNotifications.UNAuthorizationStatusProvisional
 import platform.UserNotifications.UNUserNotificationCenter
@@ -29,10 +27,7 @@ private class IosPlatformSettingsActions : PlatformSettingsActions {
             }
         }
 
-    override fun openNotificationSettings() {
-        val url = NSURL.URLWithString(UIApplicationOpenSettingsURLString) ?: return
-        UIApplication.sharedApplication.openURL(url, options = emptyMap<Any?, Any>(), completionHandler = null)
-    }
+    override fun openNotificationSettings() = openIosAppSettings()
 
     override fun isCameraShortcutPinned(): Boolean = false
 

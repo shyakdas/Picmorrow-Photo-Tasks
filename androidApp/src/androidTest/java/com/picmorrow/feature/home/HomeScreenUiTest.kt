@@ -14,6 +14,7 @@ import com.picmorrow.core.common.formatDate
 import com.picmorrow.feature.home.presentation.model.HomeContentState
 import com.picmorrow.feature.home.presentation.screen.HomeScreen
 import com.picmorrow.feature.phototasks.domain.model.PhotoTask
+import com.picmorrow.feature.phototasks.domain.model.TaskCategory
 import com.picmorrow.resources.Res
 import com.picmorrow.resources.active_camera_content_description
 import com.picmorrow.resources.active_completed_tab
@@ -29,6 +30,7 @@ import com.picmorrow.resources.filter_all
 import com.picmorrow.resources.filter_buy
 import com.picmorrow.resources.filter_parking
 import com.picmorrow.ui.theme.PicmorrowTheme
+import java.time.Instant
 import kotlinx.coroutines.runBlocking
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.getString
@@ -36,7 +38,6 @@ import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import java.time.Instant
 
 @RunWith(AndroidJUnit4::class)
 class HomeScreenUiTest {
@@ -81,7 +82,7 @@ class HomeScreenUiTest {
         var completedId: Long? = null
         var openedId: Long? = null
         showHome(
-            HomeContentState(activeTasks = listOf(task(7, "Parking", "Car - B2, pillar C14"), task(8, "Buy", "Check this bulb size"))),
+            HomeContentState(activeTasks = listOf(task(7, TaskCategory.Parking, "Car - B2, pillar C14"), task(8, TaskCategory.Buy, "Check this bulb size"))),
             onCompleteClick = { completedId = it },
             onTaskClick = { openedId = it },
         )
@@ -99,8 +100,8 @@ class HomeScreenUiTest {
         val completedAt = Instant.parse("2026-09-07T12:00:00Z").toEpochMilli()
         showHome(
             HomeContentState(
-                activeTasks = listOf(task(7, "Parking", "Find car"), task(8, "Buy", "Buy milk")),
-                completedTasks = listOf(task(9, "Collect", "Pick up parcel").copy(completedAtMillis = completedAt)),
+                activeTasks = listOf(task(7, TaskCategory.Parking, "Find car"), task(8, TaskCategory.Buy, "Buy milk")),
+                completedTasks = listOf(task(9, TaskCategory.Collect, "Pick up parcel").copy(completedAtMillis = completedAt)),
             ),
         )
 
@@ -146,7 +147,7 @@ class HomeScreenUiTest {
         }
     }
 
-    private fun task(id: Long, category: String, title: String) =
+    private fun task(id: Long, category: TaskCategory, title: String) =
         PhotoTask(id, "", category, title, "", null, null)
 
     private fun string(resource: StringResource): String = runBlocking { getString(resource) }

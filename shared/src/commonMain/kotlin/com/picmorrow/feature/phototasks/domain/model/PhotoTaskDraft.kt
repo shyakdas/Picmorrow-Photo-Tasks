@@ -6,7 +6,7 @@ import kotlin.time.ExperimentalTime
 @OptIn(ExperimentalTime::class)
 data class PhotoTaskDraft(
     val photoPath: String,
-    val category: String,
+    val category: TaskCategory,
     val title: String,
     val notes: String,
     val reminderAtMillis: Long?,

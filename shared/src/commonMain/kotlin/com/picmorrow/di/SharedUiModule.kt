@@ -3,7 +3,6 @@ package com.picmorrow.di
 import com.picmorrow.MainViewModel
 import com.picmorrow.feature.camera.presentation.CameraViewModel
 import com.picmorrow.feature.home.presentation.HomeViewModel
-import com.picmorrow.feature.onboarding.presentation.WelcomeViewModel
 import com.picmorrow.feature.phototasks.presentation.NewPhotoTaskViewModel
 import com.picmorrow.feature.settings.presentation.ThemeSettingsViewModel
 import com.picmorrow.feature.taskdetails.presentation.TaskDetailsViewModel
@@ -18,6 +17,5 @@ val sharedUiModule = module {
     viewModelOf(::NewPhotoTaskViewModel)
     viewModelOf(::ThemeSettingsViewModel)
     viewModelOf(::CameraViewModel)
-    viewModelOf(::WelcomeViewModel)
     viewModel { (taskId: Long) -> TaskDetailsViewModel(taskId, get(), get()) }
 }

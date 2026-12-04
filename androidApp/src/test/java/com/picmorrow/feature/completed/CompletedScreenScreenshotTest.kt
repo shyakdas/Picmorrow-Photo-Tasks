@@ -1,12 +1,13 @@
 package com.picmorrow.feature.completed
 
+import androidx.compose.runtime.Composable
 import app.cash.paparazzi.DeviceConfig
 import app.cash.paparazzi.Paparazzi
-import androidx.compose.runtime.Composable
 import com.picmorrow.feature.home.presentation.model.HomeContentState
 import com.picmorrow.feature.home.presentation.model.HomeTab
 import com.picmorrow.feature.home.presentation.screen.HomeScreen
 import com.picmorrow.feature.phototasks.domain.model.PhotoTask
+import com.picmorrow.feature.phototasks.domain.model.TaskCategory
 import com.picmorrow.ui.theme.PicmorrowTheme
 import java.time.Instant
 import org.junit.Rule
@@ -48,12 +49,12 @@ private fun CompletedSnapshotContent(darkTheme: Boolean, populated: Boolean = fa
             contentState = if (populated) {
                 HomeContentState(
                     completedTasks = listOf(
-                        completedTask(1, "Parking", "Car - B2, pillar C14", "2026-09-07T12:00:00Z"),
-                        completedTask(2, "Buy", "Check this bulb size", "2026-09-06T12:00:00Z"),
-                        completedTask(3, "Buy", "Find this coffee again", "2026-09-05T12:00:00Z"),
+                        completedTask(1, TaskCategory.Parking, "Car - B2, pillar C14", "2026-09-07T12:00:00Z"),
+                        completedTask(2, TaskCategory.Buy, "Check this bulb size", "2026-09-06T12:00:00Z"),
+                        completedTask(3, TaskCategory.Buy, "Find this coffee again", "2026-09-05T12:00:00Z"),
                         completedTask(
                             4,
-                            "Remember",
+                            TaskCategory.Remember,
                             "Router cable position",
                             "2026-09-03T12:00:00Z",
                             isSavedToGallery = true,
@@ -69,7 +70,7 @@ private fun CompletedSnapshotContent(darkTheme: Boolean, populated: Boolean = fa
 
 private fun completedTask(
     id: Long,
-    category: String,
+    category: TaskCategory,
     title: String,
     iso: String,
     isSavedToGallery: Boolean = false,
