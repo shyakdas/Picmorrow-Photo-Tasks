@@ -26,14 +26,25 @@ actual fun decodePhotoPreview(
     path: String,
     maxSize: Int,
 ): ImageBitmap? {
-    val image = UIImage.imageWithContentsOfFile(resolvePhotoPath(path)) ?: return null
-    val (width, height) = image.size.useContents { width to height }
-    if (width <= 0.0 || height <= 0.0) return null
+    val jpeg = UIImage.imageWithContentsOfFile(resolvePhotoPath(path))
+        ?.let { image -> downsampled(image, maxSize) }
+        ?.let { thumbnail -> UIImageJPEGRepresentation(thumbnail, PreviewJpegQuality) }
+    return jpeg?.let { data ->
+        runCatching { Image.makeFromEncoded(data.toByteArray()).toComposeImageBitmap() }.getOrNull()
+    }
+}
 
-    val scale = minOf(1.0, maxSize / maxOf(width, height))
-    val thumbnail = image.imageByPreparingThumbnailOfSize(CGSizeMake(width * scale, height * scale)) ?: return null
-    val jpeg = UIImageJPEGRepresentation(thumbnail, PreviewJpegQuality) ?: return null
-    return runCatching { Image.makeFromEncoded(jpeg.toByteArray()).toComposeImageBitmap() }.getOrNull()
+/** Decodes [image] straight to a size whose longest side is at most [maxSize] pixels. */
+@OptIn(ExperimentalForeignApi::class)
+private fun downsampled(
+    image: UIImage,
+    maxSize: Int,
+): UIImage? {
+    val (width, height) = image.size.useContents { width to height }
+    val longestSide = maxOf(width, height)
+    if (longestSide <= 0.0) return null
+    val scale = minOf(1.0, maxSize / longestSide)
+    return image.imageByPreparingThumbnailOfSize(CGSizeMake(width * scale, height * scale))
 }
 
 @OptIn(ExperimentalForeignApi::class)
