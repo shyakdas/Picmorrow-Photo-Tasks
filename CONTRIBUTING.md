@@ -3,7 +3,7 @@
 # Contributing to Picmorrow
 
 Thanks for taking the time to contribute.
-Picmorrow is being built as an open-source Android app with a strong focus on clean architecture, maintainable UI, and reliable test coverage.
+Picmorrow is an open-source Kotlin Multiplatform app for Android and iOS with a strong focus on clean architecture, maintainable UI, and reliable test coverage. Most code, including the Compose UI, lives in the `shared` module.
 
 ## Before You Start
 
@@ -18,7 +18,7 @@ For larger features, open an issue or start a discussion first so direction is c
 
 1. Fork the repository
 2. Clone your fork
-3. Open the project in Android Studio
+3. Open the project in Android Studio (JDK 21; it downloads Android SDK 37.1 on first sync)
 4. Use the `debug` variant for local development
 5. Make sure the project builds before starting work
 
@@ -27,6 +27,23 @@ git clone https://github.com/<your-username>/Picmorrow-Photo-Tasks.git
 cd Picmorrow-Photo-Tasks
 ./gradlew :androidApp:assembleDebug
 ```
+
+For iOS work you need macOS with Xcode 26 or later:
+
+1. Open `iosApp/iosApp.xcodeproj` in Xcode and run on a simulator
+2. To run on a device, set `TEAM_ID` in `iosApp/Configuration/Config.xcconfig` (do not commit your team ID)
+3. `make ios` runs the shared tests on the iOS simulator and builds the app
+
+## Where Code Goes
+
+- Shared screens, ViewModels, domain and data: `shared/src/commonMain`
+- Strings and images: `shared/src/commonMain/composeResources` (use `Res.string.*` / `Res.drawable.*`)
+- Android-only code: `shared/src/androidMain` or `androidApp`
+- iOS-only code: `shared/src/iosMain` (Kotlin) or `iosApp` (Swift shell)
+- When a feature needs an OS API, add an interface in `commonMain` and implement it for both platforms
+
+Code in `commonMain` must not use `android.*`, `java.*` or `R.*`. See
+[docs/architecture.md](docs/architecture.md) for the layer rules.
 
 ## Branch Naming
 
@@ -101,7 +118,7 @@ feat(tasks): add photo task capture
 
 ## Code Style Rules
 
-- Use Kotlin and Compose best practices
+- Use Kotlin, Kotlin Multiplatform and Compose best practices
 - Keep code readable and explicit
 - Prefer small, focused functions
 - Avoid unused code, dead resources, and commented-out blocks
@@ -131,7 +148,8 @@ Add unit tests for:
 Run:
 
 ```bash
-./gradlew testDebugUnitTest
+./gradlew :shared:testAndroidHostTest testDebugUnitTest
+./gradlew :shared:iosSimulatorArm64Test   # macOS only
 ```
 
 Compile UI tests:

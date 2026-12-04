@@ -21,11 +21,28 @@ Picmorrow is for users who want:
 - local-first foundations that can grow into reminders, organization, and task workflows
 - an open-source codebase with clear contribution standards
 
+### Features
+
+- Capture a photo and turn it into a task with a category (Parking, Buy, Collect), title and notes
+- Optional reminders: quick presets or a custom date and time, delivered as a notification that opens the task
+- Active and Completed lists with category filters
+- Complete a task and optionally save its photo to the device gallery
+- Light, dark or system theme
+- Layouts that adapt to tablets and foldables
+- Android only: a home-screen shortcut that opens the camera directly
+
+Everything stays on the device: no account, no network access, no analytics.
+
 ## Tech Stack
 
-- Kotlin Multiplatform (Android + iOS)
-- Compose Multiplatform + Material 3
-- Room, DataStore, Koin, kotlinx-datetime
+- Kotlin Multiplatform (Android + iOS), Kotlin 2.4
+- Compose Multiplatform 1.13 + Material 3, Compose resources
+- JetBrains Navigation Compose and lifecycle ViewModel
+- Room (KMP) and DataStore for local storage
+- Koin for dependency injection
+- kotlinx-coroutines, kotlinx-datetime, Kermit logging
+- Android: CameraX, WorkManager, MediaStore
+- iOS: AVFoundation, UserNotifications, Photos (SwiftUI host app)
 - ktlint
 - detekt
 - Jacoco
@@ -38,18 +55,32 @@ Platform configuration:
 
 ## Architecture
 
+MVVM with Clean Architecture and a feature-first layout. Nearly all code is shared:
+
 ```text
-androidApp/   Android app shell (MainActivity, WorkManager reminders, MediaStore export)
-shared/       Kotlin Multiplatform module: domain, data, ViewModels and the Compose UI
-iosApp/       Xcode project hosting the shared UI (camera, notifications, photo library)
+androidApp/        Android app shell
+  src/main/        MainActivity, PicmorrowApplication, Koin AppModule,
+                   WorkManager reminders, MediaStore gallery export, launcher icon and splash
+shared/            Kotlin Multiplatform module
+  src/commonMain/  domain, Room database, DataStore, repositories, ViewModels,
+                   Compose screens, navigation, theme, Compose resources (strings, images)
+  src/androidMain/ CameraX preview, Android permissions and intents, date formatting
+  src/iosMain/     AVFoundation camera, local-notification reminders, photo library export
+  src/commonTest/  shared tests (run on Android host and the iOS simulator)
+  schemas/         exported Room schemas
+iosApp/            Xcode project (SwiftUI shell that hosts the shared Compose UI)
 ```
 
-Each feature in `shared` is split into:
+Each feature in `shared` (onboarding, home, completed, camera, phototasks, taskdetails, settings)
+is split into:
 - `presentation`: Compose UI, route wiring, ViewModels, UI state
-- `domain`: use cases and feature models
+- `domain`: use cases and feature models (pure Kotlin)
 - `data`: repositories, local persistence, integrations
+- `platform`: interfaces with Android and iOS implementations, where the OS differs
 
-See [docs/architecture.md](docs/architecture.md) for the MVVM Clean Architecture package structure and dependency rules.
+See [docs/architecture.md](docs/architecture.md) for package structure, dependency rules,
+navigation and persistence, and [docs/kmp-migration-plan.md](docs/kmp-migration-plan.md) for how
+the app moved from Android-only to Kotlin Multiplatform.
 
 ## Setup
 
@@ -128,13 +159,24 @@ Verify snapshots:
 ./gradlew jacocoTestReport
 ```
 
+### Make shortcuts
+
+| Command | Runs |
+| --- | --- |
+| `make lint` | ktlint, detekt, Android lint |
+| `make test` | shared tests on the Android host + Android unit tests |
+| `make coverage` | Android unit tests + Jacoco report |
+| `make ci` | lint + tests + coverage (what the Ubuntu CI jobs run, except snapshots) |
+| `make ios` | macOS only: shared tests on the iOS simulator + simulator build of `iosApp` |
+
 ## CI
 
 GitHub Actions in this repository run:
-- PR quality checks
+- PR quality checks: lint and static analysis, unit tests with coverage, Paparazzi snapshots
+  (Ubuntu), and iOS simulator tests plus an `iosApp` build (macOS)
 - PR title and description validation
 - nightly validation
-- signed APK build on `main`
+- signed Android App Bundle build on `main`
 - Dependabot dependency update checks
 
 Workflows:
@@ -166,6 +208,7 @@ Recommended required checks:
 - `Lint & Static Analysis`
 - `Unit Tests & Coverage`
 - `Snapshot Tests`
+- `iOS Build & Tests`
 
 ## Contributing
 
@@ -175,6 +218,7 @@ Before opening a PR:
 - keep architecture boundaries intact
 - add or update tests for behavior changes
 - keep lint, detekt, and snapshot verification green
+- check that shared code still compiles for iOS (`make ios` on a Mac, or let CI run it)
 - include screenshots for visible UI changes
 
 Project contribution docs:
