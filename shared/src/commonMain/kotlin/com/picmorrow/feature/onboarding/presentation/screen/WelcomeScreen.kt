@@ -15,10 +15,10 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.picmorrow.feature.onboarding.presentation.WelcomeViewModel
 import com.picmorrow.feature.onboarding.presentation.components.WelcomeActions
 import com.picmorrow.feature.onboarding.presentation.components.WelcomeCopy
 import com.picmorrow.feature.onboarding.presentation.components.WelcomeHero
@@ -29,7 +29,6 @@ import com.picmorrow.resources.onboarding_hero_light
 import com.picmorrow.ui.adaptive.LocalAdaptiveLayoutInfo
 import com.picmorrow.ui.theme.PicmorrowTheme
 import com.picmorrow.ui.theme.isPicmorrowDarkTheme
-import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
 fun WelcomeRoute(
@@ -37,10 +36,9 @@ fun WelcomeRoute(
     onExploreFirstClick: () -> Unit,
     modifier: Modifier = Modifier,
     darkTheme: Boolean = isPicmorrowDarkTheme(),
-    viewModel: WelcomeViewModel = koinViewModel(),
 ) {
     WelcomeScreen(
-        uiState = viewModel.uiState(darkTheme),
+        uiState = remember(darkTheme) { WelcomeUiState.forTheme(darkTheme) },
         onTakeFirstPhotoClick = onTakeFirstPhotoClick,
         onExploreFirstClick = onExploreFirstClick,
         modifier = modifier,

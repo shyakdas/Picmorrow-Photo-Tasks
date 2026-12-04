@@ -1,6 +1,7 @@
 package com.picmorrow.di
 
-import com.picmorrow.core.common.documentsDirectoryPath
+import com.picmorrow.core.common.applicationSupportDirectoryPath
+import com.picmorrow.core.common.moveLegacyDocumentsFile
 import com.picmorrow.core.common.resolvePhotoPath
 import com.picmorrow.core.data.local.createAppDatabase
 import com.picmorrow.core.data.preferences.SettingsDataStoreFileName
@@ -18,7 +19,10 @@ import platform.Foundation.NSFileManager
 
 actual val platformDataModule: Module = module {
     single { createAppDatabase() }
-    single { createSettingsDataStore { "${documentsDirectoryPath()}/$SettingsDataStoreFileName" } }
+    single {
+        moveLegacyDocumentsFile(SettingsDataStoreFileName)
+        createSettingsDataStore { "${applicationSupportDirectoryPath()}/$SettingsDataStoreFileName" }
+    }
     single<PhotoFileChecker> { PhotoFileChecker(::isRegularFile) }
 }
 

@@ -101,7 +101,7 @@ which feeds the `deepLinkRoutes` flow that `PicmorrowNavHost` navigates to.
 | --- | --- | --- |
 | Room `picmorrow.db` | `core/data/local/AppDatabase.kt` | `photo_tasks` (id, photoPath, category, title, notes, reminderAtMillis, completedAtMillis, capturedAtMillis, isSavedToGallery) |
 | Room schemas | `shared/schemas/com.picmorrow.core.data.local.AppDatabase/1..4.json` | exported for auto-migrations |
-| DataStore `settings` | `ThemePreferencesDataSource` (Android `filesDir/datastore`, iOS Documents) | `theme_mode` |
+| DataStore `settings` | `ThemePreferencesDataSource` (Android `filesDir/datastore`, iOS Application Support) | `theme_mode` |
 | SharedPreferences `camera_permission` | `CameraPermissionRequestTracker` (Android only) | `has_requested` |
 | NSUserDefaults | `IosTaskPhotoStorage` (iOS only) | file names already exported to Photos |
-| Files | Android `filesDir/photos/`, iOS `Documents/photos/` | captured JPEGs, path stored in the task |
+| Files | Android `filesDir/photos/`, iOS `Documents/photos/` | captured JPEGs; Android stores the absolute path, iOS `photos/<name>` relative to Documents |

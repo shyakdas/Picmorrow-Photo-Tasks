@@ -72,10 +72,11 @@ New Task form, shared list UI), taskdetails, settings. Inside a feature: `data/`
 
 - **Task storage**: `PhotoTaskEntity` (`photo_tasks`) -> `PhotoTaskDao` -> `PhotoTaskRepositoryImpl`
   (4 narrow interfaces: save, listing, status, details). Android builds the DB with
-  `Room.databaseBuilder`; iOS uses `BundledSQLiteDriver` in Documents.
-- **Photos**: Android writes `filesDir/photos/picmorrow-<millis>.jpg`, iOS `Documents/photos/...`
-  (redrawn upright). The path travels in `new-photo-task?photoPath=&category=`. iOS re-roots stale
-  container paths with `resolvePhotoPath`. `TaskPhotoStorage` exports to the gallery (MediaStore
+  `Room.databaseBuilder`; iOS uses `BundledSQLiteDriver` in Application Support (DataStore too).
+- **Photos**: Android writes `filesDir/photos/picmorrow-<millis>.jpg` (absolute path stored), iOS
+  `Documents/photos/...` (redrawn upright, stored relative to Documents as `photos/<name>`). The path
+  travels in `new-photo-task?photoPath=&category=`. iOS resolves it with `resolvePhotoPath`, which also
+  re-roots older absolute paths after a container move. `TaskPhotoStorage` exports to the gallery (MediaStore
   `Pictures/Picmorrow` / PHPhotoLibrary add-only) and deletes local files.
 - **Reminders**: `TaskReminderScheduler` (domain). Android: unique WorkManager work
   `photo-task-reminder-<id>` -> `TaskReminderWorker` -> `TaskReminderDelivery` -> notifier

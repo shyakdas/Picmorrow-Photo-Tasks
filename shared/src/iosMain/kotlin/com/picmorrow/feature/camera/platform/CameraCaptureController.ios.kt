@@ -7,6 +7,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.viewinterop.UIKitView
 import com.picmorrow.core.common.photosDirectoryPath
+import com.picmorrow.core.common.storedPhotoPath
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.useContents
 import platform.AVFoundation.AVCaptureDevice
@@ -140,8 +141,9 @@ private class PhotoCaptureDelegate(
 private fun writeUprightJpeg(data: NSData): String? {
     val jpeg = UIImage.imageWithData(data)?.let(::redrawUpright)?.let { UIImageJPEGRepresentation(it, JpegQuality) }
     val millis = (NSDate().timeIntervalSince1970 * MillisPerSecond).toLong()
-    val path = "${photosDirectoryPath()}/picmorrow-$millis.jpg"
-    return path.takeIf { jpeg?.writeToFile(it, atomically = true) == true }
+    val fileName = "picmorrow-$millis.jpg"
+    val written = jpeg?.writeToFile("${photosDirectoryPath()}/$fileName", atomically = true) == true
+    return if (written) storedPhotoPath(fileName) else null
 }
 
 @OptIn(ExperimentalForeignApi::class)
