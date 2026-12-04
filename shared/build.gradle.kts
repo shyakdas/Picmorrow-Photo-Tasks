@@ -48,7 +48,7 @@ kotlin {
     sourceSets {
         commonMain.dependencies {
             api(libs.androidx.room.runtime)
-            api(libs.androidx.datastore.preferences.core)
+            implementation(libs.androidx.datastore.preferences.core)
             api(libs.kotlinx.coroutines.core)
             api(libs.koin.core)
             implementation(libs.okio)
@@ -62,10 +62,10 @@ kotlin {
             implementation(libs.cmp.material3.adaptive)
             implementation(libs.jetbrains.window.core)
             api(libs.jetbrains.lifecycle.viewmodel.compose)
-            api(libs.jetbrains.lifecycle.runtime.compose)
-            api(libs.jetbrains.navigation.compose)
-            api(libs.koin.compose)
-            api(libs.koin.compose.viewmodel)
+            implementation(libs.jetbrains.lifecycle.runtime.compose)
+            implementation(libs.jetbrains.navigation.compose)
+            implementation(libs.koin.compose)
+            implementation(libs.koin.compose.viewmodel)
             api(libs.kotlinx.datetime)
             implementation(libs.kermit)
         }
