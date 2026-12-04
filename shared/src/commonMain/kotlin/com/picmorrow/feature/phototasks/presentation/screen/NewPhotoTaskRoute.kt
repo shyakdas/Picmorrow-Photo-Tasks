@@ -3,13 +3,16 @@ package com.picmorrow.feature.phototasks.presentation.screen
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.ExperimentalComposeUiApi
+import androidx.compose.ui.backhandler.BackHandler
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.picmorrow.feature.phototasks.presentation.NewPhotoTaskExitAction
 import com.picmorrow.feature.phototasks.presentation.NewPhotoTaskViewModel
 import com.picmorrow.feature.phototasks.presentation.common.model.PhotoTaskCategory
-import kotlinx.coroutines.flow.collect
 import org.koin.compose.viewmodel.koinViewModel
 
+@OptIn(ExperimentalComposeUiApi::class)
+@Suppress("DEPRECATION") // BackHandler: its navigationevent replacement is not on every target yet.
 @Composable
 fun NewPhotoTaskRoute(
     photoPath: String,
@@ -32,6 +35,12 @@ fun NewPhotoTaskRoute(
                 NewPhotoTaskExitAction.Retake -> onRetakeClick()
             }
         }
+    }
+
+    // System back (Android back, iOS swipe) must discard the capture like Cancel does, or the
+    // photo file would stay in private storage with no task pointing at it.
+    BackHandler(enabled = !saveState.isSaving && !saveState.isSaved) {
+        viewModel.discardCapture(photoPath, NewPhotoTaskExitAction.Cancel)
     }
 
     NewPhotoTaskScreen(
