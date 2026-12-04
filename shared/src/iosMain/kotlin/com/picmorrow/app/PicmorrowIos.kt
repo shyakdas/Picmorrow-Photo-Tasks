@@ -1,8 +1,10 @@
 package com.picmorrow.app
 
 import androidx.compose.ui.window.ComposeUIViewController
+import co.touchlab.kermit.Logger
 import com.picmorrow.PicmorrowApp
 import com.picmorrow.core.common.AppVersion
+import com.picmorrow.core.common.excludeDocumentsFromBackup
 import com.picmorrow.di.sharedDataModule
 import com.picmorrow.di.sharedUiModule
 import com.picmorrow.feature.phototasks.data.reminder.IosTaskReminderScheduler
@@ -22,6 +24,7 @@ import platform.UIKit.UIViewController
 
 /** Entry points the Swift app calls: `PicmorrowIos.shared.start()` and friends. */
 object PicmorrowIos {
+    private const val LogTag = "PicmorrowIos"
     private val pendingRoutes = Channel<String>(Channel.BUFFERED)
     private val deepLinkRoutes = pendingRoutes.receiveAsFlow()
 
@@ -34,6 +37,9 @@ object PicmorrowIos {
     /** Starts dependency injection. Call once from the app's init, before showing any UI. */
     fun start() {
         if (KoinPlatform.getKoinOrNull() != null) return
+        if (!excludeDocumentsFromBackup()) {
+            Logger.withTag(LogTag).w { "Could not exclude app data from iCloud backup" }
+        }
         startKoin { modules(sharedDataModule, sharedUiModule, iosAppModule) }
     }
 
