@@ -10,8 +10,8 @@ import com.picmorrow.ui.theme.LightEmptyIconBackground
 import com.picmorrow.ui.theme.LightNavigationBar
 import com.picmorrow.ui.theme.LightSecondaryText
 import com.picmorrow.ui.theme.LightText
-import org.junit.Assert.assertEquals
-import org.junit.Test
+import kotlin.test.Test
+import kotlin.test.assertEquals
 
 class PhotoTaskListColorsTest {
     @Test

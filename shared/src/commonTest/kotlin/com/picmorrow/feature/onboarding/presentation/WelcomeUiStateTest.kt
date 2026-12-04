@@ -6,8 +6,8 @@ import com.picmorrow.resources.onboarding_hero_dark
 import com.picmorrow.resources.onboarding_hero_light
 import com.picmorrow.ui.theme.DarkSecondaryText
 import com.picmorrow.ui.theme.LightSecondaryText
-import org.junit.Assert.assertEquals
-import org.junit.Test
+import kotlin.test.Test
+import kotlin.test.assertEquals
 
 class WelcomeUiStateTest {
     @Test

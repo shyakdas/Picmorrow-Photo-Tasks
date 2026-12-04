@@ -1,9 +1,9 @@
 package com.picmorrow.feature.phototasks.presentation.common.model
 
 import com.picmorrow.feature.phototasks.domain.model.TaskCategory
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNull
-import org.junit.Test
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNull
 
 class PhotoTaskCategoryTest {
     @Test
