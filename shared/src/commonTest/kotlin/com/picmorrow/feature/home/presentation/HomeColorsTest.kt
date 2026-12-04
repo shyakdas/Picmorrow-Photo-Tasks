@@ -12,8 +12,8 @@ import com.picmorrow.ui.theme.LightNavigationBar
 import com.picmorrow.ui.theme.LightNavigationBarBorder
 import com.picmorrow.ui.theme.LightSelectedChipBorder
 import com.picmorrow.ui.theme.LightSelectedChipContent
-import org.junit.Assert.assertEquals
-import org.junit.Test
+import kotlin.test.Test
+import kotlin.test.assertEquals
 
 class HomeColorsTest {
     @Test

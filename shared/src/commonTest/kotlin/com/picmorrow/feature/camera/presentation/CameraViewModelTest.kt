@@ -4,10 +4,10 @@ import com.picmorrow.feature.phototasks.presentation.common.model.PhotoTaskCateg
 import com.picmorrow.resources.Res
 import com.picmorrow.resources.camera_photo_failed
 import com.picmorrow.resources.camera_photo_saved
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertTrue
-import org.junit.Test
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 
 class CameraViewModelTest {
     private val viewModel = CameraViewModel()

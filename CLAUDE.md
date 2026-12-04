@@ -121,9 +121,12 @@ New Task form, shared list UI), taskdetails, settings. Inside a feature: `data/`
 
 ## Tests
 
-- `shared/src/commonTest`: repository, use case, reminder delivery and model tests; run on the
-  Android host (`:shared:testAndroidHostTest`) and the iOS simulator (`:shared:iosSimulatorArm64Test`).
-- `androidApp/src/test`: ViewModel tests with fakes, `AppModuleTest` (Koin graph), database tests and
+- `shared/src/commonTest`: ViewModel tests with fakes (`kotlin.test`, `Dispatchers.setMain`), repository,
+  use case, reminder delivery and model tests; run on the Android host (`:shared:testAndroidHostTest`)
+  and the iOS simulator (`:shared:iosSimulatorArm64Test`).
+- `shared/src/iosTest`: iOS-only logic (photo path resolution, reminder timing); simulator only.
+- `androidApp/src/test`: JVM/Android tests (`NewPhotoTaskViewModelTest` with real files, workers,
+  MediaStore storage), `AppModuleTest` (Koin graph), database tests and
   Paparazzi `*ScreenshotTest.kt` (Pixel 5, light + dark). Goldens in `androidApp/src/test/snapshots/images/`;
   any UI change needs `recordPaparazziDebug` and committing the PNGs. Paparazzi reads Compose resources
   from the shared module's generated assets (wired in `androidApp/build.gradle.kts`).

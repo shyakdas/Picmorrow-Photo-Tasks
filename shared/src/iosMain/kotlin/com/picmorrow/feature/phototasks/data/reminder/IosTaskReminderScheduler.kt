@@ -81,23 +81,20 @@ class IosTaskReminderScheduler(
                 setSound(UNNotificationSound.defaultSound)
                 setUserInfo(mapOf<Any?, Any?>(RouteKey to AppDestination.TaskDetails.route(taskId)))
             }
-            val delayMillis = reminderAtMillis - Clock.System.now().toEpochMilliseconds()
             val trigger = UNTimeIntervalNotificationTrigger.triggerWithTimeInterval(
-                timeInterval = maxOf(MinimumDelaySeconds, delayMillis / MillisPerSecond),
+                timeInterval = reminderDelaySeconds(reminderAtMillis, Clock.System.now().toEpochMilliseconds()),
                 repeats = false,
             )
-            val request = UNNotificationRequest.requestWithIdentifier(identifier(taskId), content, trigger)
+            val request = UNNotificationRequest.requestWithIdentifier(reminderIdentifier(taskId), content, trigger)
             center.addNotificationRequest(request, withCompletionHandler = null)
         }
     }
 
     private fun removeNotification(taskId: Long) {
-        val identifiers = listOf(identifier(taskId))
+        val identifiers = listOf(reminderIdentifier(taskId))
         center.removePendingNotificationRequestsWithIdentifiers(identifiers)
         center.removeDeliveredNotificationsWithIdentifiers(identifiers)
     }
-
-    private fun identifier(taskId: Long): String = "photo-task-reminder-$taskId"
 
     private sealed interface ReminderRequest {
         data class Schedule(val taskId: Long, val reminderAtMillis: Long) : ReminderRequest
@@ -108,7 +105,17 @@ class IosTaskReminderScheduler(
     companion object {
         /** userInfo key holding the route a tap on the notification should open. */
         const val RouteKey = "route"
-        private const val MinimumDelaySeconds = 1.0
-        private const val MillisPerSecond = 1000.0
     }
 }
+
+private const val MinimumDelaySeconds = 1.0
+private const val MillisPerSecond = 1000.0
+
+/** Notification id for a task; matches Android's unique work name so both platforms read alike. */
+internal fun reminderIdentifier(taskId: Long): String = "photo-task-reminder-$taskId"
+
+/** Seconds until [reminderAtMillis]. iOS needs a positive interval, so past times fire after 1 s. */
+internal fun reminderDelaySeconds(
+    reminderAtMillis: Long,
+    nowMillis: Long,
+): Double = maxOf(MinimumDelaySeconds, (reminderAtMillis - nowMillis) / MillisPerSecond)

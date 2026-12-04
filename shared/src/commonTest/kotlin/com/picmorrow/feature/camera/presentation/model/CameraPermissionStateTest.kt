@@ -1,7 +1,7 @@
 package com.picmorrow.feature.camera.presentation.model
 
-import org.junit.Assert.assertEquals
-import org.junit.Test
+import kotlin.test.Test
+import kotlin.test.assertEquals
 
 class CameraPermissionStateTest {
     @Test
