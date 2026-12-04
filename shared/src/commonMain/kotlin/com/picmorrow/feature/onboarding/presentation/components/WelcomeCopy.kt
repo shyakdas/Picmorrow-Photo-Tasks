@@ -12,6 +12,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.picmorrow.resources.Res
@@ -30,17 +31,18 @@ fun WelcomeCopy(
     Column(modifier = modifier.fillMaxWidth()) {
         Text(
             text = stringResource(Res.string.welcome_title),
-            style = MaterialTheme.typography.headlineLarge,
             color = MaterialTheme.colorScheme.onBackground,
             fontWeight = FontWeight.Black,
             lineHeight = MaterialTheme.typography.headlineLarge.lineHeight,
+            // Balanced wrapping instead of hardcoded breaks, so the title reads well at any width.
+            style = MaterialTheme.typography.headlineLarge.copy(lineBreak = LineBreak.Heading),
         )
 
         Spacer(modifier = Modifier.height(COPY_SPACING))
 
         Text(
             text = stringResource(Res.string.welcome_body),
-            style = MaterialTheme.typography.bodyLarge,
+            style = MaterialTheme.typography.bodyLarge.copy(lineBreak = LineBreak.Paragraph),
             color = secondaryTextColor,
             lineHeight = MaterialTheme.typography.bodyLarge.lineHeight,
         )

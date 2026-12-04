@@ -1,21 +1,21 @@
 <resources>
     <string name="app_name">Picmorrow</string>
-    <string name="welcome_title">Photos for things\nyou need to do.</string>
-    <string name="welcome_body">Keep everyday reminders together, then clear\nthem when you're done. No accounts, no\ncloud, fully local.</string>
+    <string name="welcome_title">Photos for things you need to do.</string>
+    <string name="welcome_body">Keep everyday reminders together, then clear them when you're done. No accounts, no cloud, fully local.</string>
     <string name="welcome_take_first_photo">Take my first photo</string>
     <string name="welcome_explore_first">Explore first</string>
     <string name="active_title">Active</string>
     <string name="filter_all">All</string>
     <string name="filter_parking">Parking</string>
     <string name="filter_buy">Buy</string>
-    <string name="active_empty_title">Your next reminder can be a\nphoto</string>
+    <string name="active_empty_title">Your next reminder can be a photo</string>
     <string name="active_empty_body">A parking spot, a shopping label, a collection slip.</string>
     <string name="active_take_photo">Take photo</string>
     <string name="active_completed_tab">Completed</string>
     <string name="task_completed_on">Completed %1$s</string>
     <string name="task_saved_to_gallery">Saved to gallery</string>
-    <string name="completed_empty_title">Finished tasks will appear\nhere</string>
-    <string name="completed_empty_body">Review their photos before keeping or deleting\nthem.</string>
+    <string name="completed_empty_title">Finished tasks will appear here</string>
+    <string name="completed_empty_body">Review their photos before keeping or deleting them.</string>
     <string name="completed_empty_storage_note">Completed photos still use app storage.</string>
     <string name="active_settings_content_description">Settings</string>
     <string name="active_camera_content_description">Camera</string>
@@ -96,7 +96,7 @@
     <string name="settings_storage">STORAGE</string>
     <string name="settings_storage_body">Photos stay in this app unless you save a copy to your gallery.</string>
     <string name="settings_storage_notice_title">Important local data notice</string>
-    <string name="settings_storage_notice_body">Uninstalling Picmorrow may remove app-held photos.\nExport anything important first.</string>
+    <string name="settings_storage_notice_body">Uninstalling Picmorrow may remove app-held photos. Export anything important first.</string>
     <string name="settings_about">ABOUT</string>
     <string name="settings_about_picmorrow">About Picmorrow</string>
     <string name="settings_privacy_policy">Privacy policy</string>
