@@ -5,6 +5,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.picmorrow.core.common.AppVersion
 import com.picmorrow.core.common.LocalAppVersion
@@ -16,13 +17,15 @@ import com.picmorrow.ui.adaptive.ProvideAdaptiveLayoutInfo
 import com.picmorrow.ui.theme.PicmorrowTheme
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.flow.onStart
 import org.koin.compose.viewmodel.koinViewModel
 
 /**
  * Root of the app on every platform: picks the theme, waits for [MainViewModel] to decide the
  * first screen and hosts the navigation graph.
  *
- * @param startDestinationOverride route to open instead of Welcome/Home (shortcut or reminder tap).
+ * @param startDestinationOverride route to open on top of Welcome/Home (shortcut or reminder tap), so
+ *   back from it returns into the app instead of leaving it. Pass it only on a fresh launch.
  * @param onDarkThemeResolved lets the platform tint system bars to match the chosen theme.
  * @param deepLinkRoutes routes to open while the app is running (reminder taps on iOS).
  */
@@ -45,18 +48,27 @@ fun PicmorrowApp(
     }
     SideEffect { onDarkThemeResolved(darkTheme) }
 
+    // Launch routes and in-app deep links share one path: they are pushed onto the normal stack.
+    val routesToOpen = remember(startDestinationOverride, deepLinkRoutes) {
+        if (startDestinationOverride == null) {
+            deepLinkRoutes
+        } else {
+            deepLinkRoutes.onStart { emit(startDestinationOverride) }
+        }
+    }
+
     CompositionLocalProvider(LocalAppVersion provides appVersion) {
         PicmorrowTheme(darkTheme = darkTheme) {
             ProvideAdaptiveLayoutInfo {
                 when (uiState) {
                     MainUiState.Loading -> Unit
                     MainUiState.Introduction -> PicmorrowNavHost(
-                        startDestination = startDestinationOverride ?: AppDestination.Welcome.route,
-                        deepLinkRoutes = deepLinkRoutes,
+                        startDestination = AppDestination.Welcome.route,
+                        deepLinkRoutes = routesToOpen,
                     )
                     MainUiState.Home -> PicmorrowNavHost(
-                        startDestination = startDestinationOverride ?: AppDestination.Home.route,
-                        deepLinkRoutes = deepLinkRoutes,
+                        startDestination = AppDestination.Home.route,
+                        deepLinkRoutes = routesToOpen,
                     )
                 }
             }
