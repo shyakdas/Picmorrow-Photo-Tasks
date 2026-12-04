@@ -30,6 +30,7 @@ import androidx.compose.ui.unit.sp
 import com.picmorrow.core.common.AppDateFormat
 import com.picmorrow.core.common.formatDate
 import com.picmorrow.feature.phototasks.domain.model.PhotoTask
+import com.picmorrow.feature.phototasks.domain.model.TaskCategory
 import com.picmorrow.feature.phototasks.presentation.common.model.PhotoTaskCategory
 import com.picmorrow.feature.phototasks.presentation.common.model.PhotoTaskListColors
 import com.picmorrow.feature.phototasks.presentation.common.model.photoTaskListColors
@@ -198,7 +199,7 @@ private fun PhotoTaskCardPreview() {
     val darkTheme = isSystemInDarkTheme()
     PicmorrowTheme(darkTheme = darkTheme) {
         PhotoTaskCard(
-            task = PhotoTask(1, "", "Parking", "Car - B2, pillar C14", "", null, null),
+            task = PhotoTask(1, "", TaskCategory.Parking, "Car - B2, pillar C14", "", null, null),
             colors = photoTaskListColors(darkTheme),
             darkTheme = darkTheme,
             onCompleteClick = {},
