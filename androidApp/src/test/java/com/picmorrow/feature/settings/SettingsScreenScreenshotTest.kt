@@ -1,7 +1,5 @@
 package com.picmorrow.feature.settings
 
-import app.cash.paparazzi.DeviceConfig
-import app.cash.paparazzi.Paparazzi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -18,11 +16,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import app.cash.paparazzi.DeviceConfig
+import app.cash.paparazzi.Paparazzi
 import com.android.resources.NightMode
 import com.picmorrow.feature.settings.domain.model.AppThemeMode
+import com.picmorrow.feature.settings.presentation.components.ThemeSheetContent
 import com.picmorrow.feature.settings.presentation.model.ThemeSettingsUiState
 import com.picmorrow.feature.settings.presentation.screen.SettingsScreen
-import com.picmorrow.feature.settings.presentation.screen.ThemeSheetContent
 import com.picmorrow.ui.theme.PicmorrowTheme
 import org.junit.Rule
 import org.junit.Test
