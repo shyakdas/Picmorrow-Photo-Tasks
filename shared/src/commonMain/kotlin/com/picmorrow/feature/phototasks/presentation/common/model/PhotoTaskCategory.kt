@@ -14,6 +14,9 @@ import com.picmorrow.resources.ic_camera_shopping_bag
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.StringResource
 
+/**
+ * @property chipWidth minimum camera chip width; chips grow past it for larger text sizes.
+ */
 enum class PhotoTaskCategory(
     val labelRes: StringResource,
     val iconRes: DrawableResource,
