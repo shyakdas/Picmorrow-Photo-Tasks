@@ -92,7 +92,7 @@ jacoco {
 }
 
 tasks.register<JacocoReport>("jacocoTestReport") {
-    dependsOn("testDebugUnitTest")
+    dependsOn("testDebugUnitTest", ":shared:testAndroidHostTest")
 
     reports {
         xml.required.set(true)
@@ -114,6 +114,10 @@ tasks.register<JacocoReport>("jacocoTestReport") {
             "**/presentation/common/components/**",
             "**/presentation/screen/**",
             "**/ui/theme/**",
+            "**/PicmorrowAppKt*.*",
+            // Generated code: Compose resource accessors and Room implementations.
+            "**/com/picmorrow/resources/**",
+            "**/*_Impl*.*",
         )
 
     val debugTree =
@@ -132,14 +136,33 @@ tasks.register<JacocoReport>("jacocoTestReport") {
             exclude(fileFilter)
         }
 
-    classDirectories.setFrom(files(debugTree, kotlinDebugTree))
-    sourceDirectories.setFrom(files("src/main/java", "src/main/kotlin"))
+    // Most of the app lives in :shared, so its Android classes are measured too. Both the
+    // androidApp unit tests (ViewModels, Paparazzi) and the shared host tests exercise them.
+    val sharedProjectDir = project(":shared").projectDir
+    val sharedBuildDir = project(":shared").layout.buildDirectory
+    val sharedClassesTree =
+        fileTree(sharedBuildDir.dir("classes/kotlin/android/main")) {
+            exclude(fileFilter)
+        }
+
+    classDirectories.setFrom(files(debugTree, kotlinDebugTree, sharedClassesTree))
+    sourceDirectories.setFrom(
+        files(
+            "src/main/java",
+            "src/main/kotlin",
+            "$sharedProjectDir/src/commonMain/kotlin",
+            "$sharedProjectDir/src/androidMain/kotlin",
+        ),
+    )
     executionData.setFrom(
         fileTree(layout.buildDirectory) {
             include(
                 "jacoco/testDebugUnitTest.exec",
                 "outputs/unit_test_code_coverage/debugUnitTest/testDebugUnitTest.exec",
             )
+        },
+        fileTree(sharedBuildDir) {
+            include("jacoco/testAndroidHostTest.exec")
         },
     )
 }
