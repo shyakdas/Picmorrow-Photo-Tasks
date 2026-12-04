@@ -72,7 +72,20 @@ class HomeViewModelTest {
         assertEquals(task.id, viewModel.contentState.value.completedTasks.single().id)
     }
 
-    private class FakeListingRepository : PhotoTaskListingRepository {
+    @Test
+    fun completionFailureDoesNotCrash() = runTest(dispatcher) {
+        val repository = FakeListingRepository(completionError = IllegalStateException("Database unavailable"))
+        val viewModel = HomeViewModel(repository)
+
+        viewModel.complete(7)
+        advanceUntilIdle()
+
+        assertEquals(null, repository.completedId)
+    }
+
+    private class FakeListingRepository(
+        private val completionError: Throwable? = null,
+    ) : PhotoTaskListingRepository {
         val active = MutableStateFlow<List<PhotoTask>>(emptyList())
         val completed = MutableStateFlow<List<PhotoTask>>(emptyList())
         var completedId: Long? = null
@@ -83,6 +96,7 @@ class HomeViewModelTest {
         override fun observeCompleted(): Flow<List<PhotoTask>> = completed
 
         override suspend fun complete(id: Long, completedAtMillis: Long) {
+            completionError?.let { throw it }
             completedId = id
             this.completedAtMillis = completedAtMillis
         }

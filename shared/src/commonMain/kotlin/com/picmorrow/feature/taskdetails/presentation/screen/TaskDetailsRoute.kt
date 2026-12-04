@@ -29,5 +29,6 @@ fun TaskDetailsRoute(
         onSaveToGalleryClick = viewModel::saveToGalleryAndComplete,
         onDeletePhotoAndTaskClick = viewModel::deletePhotoAndTask,
         onReviewLaterClick = viewModel::completeForReview,
+        onErrorShown = viewModel::clearError,
     )
 }
