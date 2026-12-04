@@ -20,7 +20,8 @@ class MainActivity : ComponentActivity() {
         splashScreen.setKeepOnScreenCondition { viewModel.uiState.value == MainUiState.Loading }
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        val startDestination = intent.getStringExtra(EXTRA_START_DESTINATION)
+        // Only on a fresh launch: after recreation the restored back stack already contains it.
+        val startDestination = intent.getStringExtra(EXTRA_START_DESTINATION).takeIf { savedInstanceState == null }
         setContent {
             PicmorrowApp(
                 appVersion = AppVersion(name = BuildConfig.VERSION_NAME, code = BuildConfig.VERSION_CODE),
