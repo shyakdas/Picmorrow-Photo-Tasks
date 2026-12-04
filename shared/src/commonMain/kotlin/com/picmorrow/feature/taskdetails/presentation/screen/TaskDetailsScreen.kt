@@ -21,11 +21,15 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -71,25 +75,33 @@ fun TaskDetailsScreen(
     onDeletePhotoAndTaskClick: () -> Unit,
     onReviewLaterClick: () -> Unit,
     modifier: Modifier = Modifier,
+    onErrorShown: () -> Unit = {},
     darkTheme: Boolean = isPicmorrowDarkTheme(),
 ) {
     var showCompletionSheet by rememberSaveable { mutableStateOf(false) }
+    val snackbarHostState = remember { SnackbarHostState() }
+    val errorMessageRes = (uiState as? TaskDetailsUiState.Content)?.errorMessageRes
+    val errorMessage = errorMessageRes?.let { stringResource(it) }
+
+    LaunchedEffect(errorMessage) {
+        if (errorMessage != null) {
+            // The sheet is a separate window, so close it or it would hide the message.
+            showCompletionSheet = false
+            snackbarHostState.showSnackbar(errorMessage)
+            onErrorShown()
+        }
+    }
 
     Surface(modifier = modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-        when (uiState) {
-            TaskDetailsUiState.Loading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                CircularProgressIndicator()
-            }
-            TaskDetailsUiState.NotFound -> TaskNotFound(onBackClick)
-            TaskDetailsUiState.Deleted -> Unit
-            is TaskDetailsUiState.Content -> TaskDetailsContent(
-                task = uiState.task,
-                isCompleting = uiState.isCompleting,
-                onBackClick = onBackClick,
-                onDeleteClick = onDeletePhotoAndTaskClick,
-                onMarkDoneClick = { showCompletionSheet = true },
-                darkTheme = darkTheme,
-            )
+        TaskDetailsBody(
+            uiState = uiState,
+            onBackClick = onBackClick,
+            onDeleteClick = onDeletePhotoAndTaskClick,
+            onMarkDoneClick = { showCompletionSheet = true },
+            darkTheme = darkTheme,
+        )
+        Box(modifier = Modifier.fillMaxSize().navigationBarsPadding(), contentAlignment = Alignment.BottomCenter) {
+            SnackbarHost(hostState = snackbarHostState)
         }
     }
 
@@ -102,6 +114,31 @@ fun TaskDetailsScreen(
             onSaveToGallery = onSaveToGalleryClick,
             onDeletePhotoAndTask = onDeletePhotoAndTaskClick,
             onReviewLater = onReviewLaterClick,
+        )
+    }
+}
+
+@Composable
+private fun TaskDetailsBody(
+    uiState: TaskDetailsUiState,
+    onBackClick: () -> Unit,
+    onDeleteClick: () -> Unit,
+    onMarkDoneClick: () -> Unit,
+    darkTheme: Boolean,
+) {
+    when (uiState) {
+        TaskDetailsUiState.Loading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            CircularProgressIndicator()
+        }
+        TaskDetailsUiState.NotFound -> TaskNotFound(onBackClick)
+        TaskDetailsUiState.Deleted -> Unit
+        is TaskDetailsUiState.Content -> TaskDetailsContent(
+            task = uiState.task,
+            isCompleting = uiState.isCompleting,
+            onBackClick = onBackClick,
+            onDeleteClick = onDeleteClick,
+            onMarkDoneClick = onMarkDoneClick,
+            darkTheme = darkTheme,
         )
     }
 }

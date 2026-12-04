@@ -10,7 +10,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
@@ -49,7 +49,7 @@ fun CameraCategoryChip(
     ) {
         Row(
             modifier = Modifier
-                .width(category.chipWidth)
+                .widthIn(min = category.chipWidth)
                 .padding(
                     horizontal = CATEGORY_CHIP_HORIZONTAL_PADDING,
                     vertical = CATEGORY_CHIP_VERTICAL_PADDING,

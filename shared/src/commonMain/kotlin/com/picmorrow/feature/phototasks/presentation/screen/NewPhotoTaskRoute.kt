@@ -4,10 +4,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.navigationevent.NavigationEventInfo
+import androidx.navigationevent.compose.NavigationBackHandler
+import androidx.navigationevent.compose.rememberNavigationEventState
 import com.picmorrow.feature.phototasks.presentation.NewPhotoTaskExitAction
 import com.picmorrow.feature.phototasks.presentation.NewPhotoTaskViewModel
 import com.picmorrow.feature.phototasks.presentation.common.model.PhotoTaskCategory
-import kotlinx.coroutines.flow.collect
 import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
@@ -33,6 +35,14 @@ fun NewPhotoTaskRoute(
             }
         }
     }
+
+    // System back (Android back, iOS swipe) must discard the capture like Cancel does, or the
+    // photo file would stay in private storage with no task pointing at it.
+    NavigationBackHandler(
+        state = rememberNavigationEventState(currentInfo = NavigationEventInfo.None),
+        isBackEnabled = !saveState.isSaving && !saveState.isSaved,
+        onBackCompleted = { viewModel.discardCapture(photoPath, NewPhotoTaskExitAction.Cancel) },
+    )
 
     NewPhotoTaskScreen(
         photoPath = photoPath,

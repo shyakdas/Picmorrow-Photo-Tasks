@@ -2,13 +2,22 @@ package com.picmorrow.feature.taskdetails.presentation
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import co.touchlab.kermit.Logger
 import com.picmorrow.feature.phototasks.domain.repository.PhotoTaskDetailsRepository
+import com.picmorrow.feature.taskdetails.domain.GalleryAccessDeniedException
 import com.picmorrow.feature.taskdetails.domain.TaskPhotoStorage
 import com.picmorrow.feature.taskdetails.presentation.model.TaskDetailsUiState
+import com.picmorrow.resources.Res
+import com.picmorrow.resources.task_details_complete_failed
+import com.picmorrow.resources.task_details_delete_failed
+import com.picmorrow.resources.task_details_gallery_access_denied
+import com.picmorrow.resources.task_details_save_to_gallery_failed
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.StringResource
 import kotlin.time.Clock
 import kotlin.time.ExperimentalTime
 
@@ -33,35 +42,47 @@ class TaskDetailsViewModel(
 
     fun completeForReview() = complete(saveToGallery = false)
 
+    /** Call once the error message has been shown to the user. */
+    fun clearError() {
+        _uiState.update { state ->
+            if (state is TaskDetailsUiState.Content) state.copy(errorMessageRes = null) else state
+        }
+    }
+
+    @Suppress("TooGenericExceptionCaught")
     fun deletePhotoAndTask() {
         val content = _uiState.value as? TaskDetailsUiState.Content ?: return
         if (content.isCompleting) return
 
-        _uiState.value = content.copy(isCompleting = true)
+        _uiState.value = content.copy(isCompleting = true, errorMessageRes = null)
         viewModelScope.launch {
             try {
                 repository.delete(taskId)
-                try {
-                    photoStorage.deleteLocalPhoto(content.task.photoPath)
-                } catch (exception: CancellationException) {
-                    throw exception
-                } catch (_: Exception) {
-                    // The task is already removed; an orphaned private file must not restore it.
-                }
-                _uiState.value = TaskDetailsUiState.Deleted
             } catch (exception: CancellationException) {
                 throw exception
-            } catch (_: Exception) {
-                _uiState.value = content
+            } catch (exception: Exception) {
+                logger.e(exception) { "Failed to delete task $taskId" }
+                _uiState.value = content.copy(errorMessageRes = Res.string.task_details_delete_failed)
+                return@launch
             }
+            try {
+                photoStorage.deleteLocalPhoto(content.task.photoPath)
+            } catch (exception: CancellationException) {
+                throw exception
+            } catch (exception: Exception) {
+                // The task is already removed; an orphaned private file must not restore it.
+                logger.w(exception) { "Task $taskId deleted but its photo could not be removed" }
+            }
+            _uiState.value = TaskDetailsUiState.Deleted
         }
     }
 
+    @Suppress("TooGenericExceptionCaught")
     private fun complete(saveToGallery: Boolean) {
         val content = _uiState.value as? TaskDetailsUiState.Content ?: return
         if (content.task.completedAtMillis != null || content.isCompleting) return
 
-        _uiState.value = content.copy(isCompleting = true)
+        _uiState.value = content.copy(isCompleting = true, errorMessageRes = null)
         viewModelScope.launch {
             val completedAtMillis = currentTimeMillis()
             try {
@@ -75,10 +96,25 @@ class TaskDetailsViewModel(
                 )
             } catch (exception: CancellationException) {
                 throw exception
-            } catch (_: Exception) {
-                _uiState.value = content
+            } catch (exception: Exception) {
+                logger.e(exception) { "Failed to complete task $taskId (saveToGallery=$saveToGallery)" }
+                _uiState.value = content.copy(errorMessageRes = completionErrorMessage(exception, saveToGallery))
             }
         }
+    }
+
+    private fun completionErrorMessage(
+        exception: Exception,
+        saveToGallery: Boolean,
+    ): StringResource =
+        when {
+            exception is GalleryAccessDeniedException -> Res.string.task_details_gallery_access_denied
+            saveToGallery -> Res.string.task_details_save_to_gallery_failed
+            else -> Res.string.task_details_complete_failed
+        }
+
+    private companion object {
+        val logger = Logger.withTag("TaskDetailsViewModel")
     }
 }
 
