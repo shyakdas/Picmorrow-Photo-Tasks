@@ -3,6 +3,7 @@ package com.picmorrow.feature.taskdetails
 import app.cash.paparazzi.DeviceConfig
 import app.cash.paparazzi.Paparazzi
 import com.picmorrow.feature.phototasks.domain.model.PhotoTask
+import com.picmorrow.feature.phototasks.domain.model.TaskCategory
 import com.picmorrow.feature.taskdetails.presentation.model.TaskDetailsUiState
 import com.picmorrow.feature.taskdetails.presentation.screen.TaskDetailsScreen
 import com.picmorrow.ui.theme.PicmorrowTheme
@@ -26,7 +27,7 @@ class TaskDetailsScreenScreenshotTest {
         val task = PhotoTask(
             id = 1,
             photoPath = "",
-            category = "Parking",
+            category = TaskCategory.Parking,
             title = "Car - B2, pillar C14",
             notes = "Near the lift",
             reminderAtMillis = null,

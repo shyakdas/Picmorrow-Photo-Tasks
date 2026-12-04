@@ -1,6 +1,7 @@
 package com.picmorrow.feature.phototasks.domain.usecase
 
 import com.picmorrow.feature.phototasks.domain.model.PhotoTaskDraft
+import com.picmorrow.feature.phototasks.domain.model.TaskCategory
 import com.picmorrow.feature.phototasks.domain.photo.PhotoFileChecker
 import com.picmorrow.feature.phototasks.domain.repository.PhotoTaskRepository
 import kotlinx.coroutines.test.runTest
@@ -16,7 +17,7 @@ class SavePhotoTaskUseCaseTest {
     @Test
     fun savesPhotoMetadataAndTrimsText() = runTest {
         val repository = FakePhotoTaskRepository()
-        val draft = PhotoTaskDraft(photoPath, "Parking", "  Find car  ", "  Level 2  ", 1234L)
+        val draft = PhotoTaskDraft(photoPath, TaskCategory.Parking, "  Find car  ", "  Level 2  ", 1234L)
 
         val id = SavePhotoTaskUseCase(repository, existingPhoto)(draft)
 
@@ -27,7 +28,7 @@ class SavePhotoTaskUseCaseTest {
     @Test
     fun rejectsBlankTitleWithoutWriting() = runTest {
         val repository = FakePhotoTaskRepository()
-        val draft = PhotoTaskDraft(photoPath, "Buy", "   ", "", null)
+        val draft = PhotoTaskDraft(photoPath, TaskCategory.Buy, "   ", "", null)
 
         assertFailsWith<IllegalArgumentException> {
             SavePhotoTaskUseCase(repository, existingPhoto)(draft)
@@ -38,7 +39,7 @@ class SavePhotoTaskUseCaseTest {
     @Test
     fun rejectsMissingPhotoWithoutWriting() = runTest {
         val repository = FakePhotoTaskRepository()
-        val draft = PhotoTaskDraft("/missing/photo.jpg", "Remember", "Remember code", "", null)
+        val draft = PhotoTaskDraft("/missing/photo.jpg", TaskCategory.Remember, "Remember code", "", null)
 
         assertFailsWith<IllegalArgumentException> {
             SavePhotoTaskUseCase(repository, existingPhoto)(draft)

@@ -4,16 +4,17 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.junit4.createComposeRule
-import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
-import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTextReplacement
 import androidx.test.espresso.Espresso
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import com.picmorrow.feature.phototasks.presentation.common.model.PhotoTaskCategory
 import com.picmorrow.feature.phototasks.domain.model.PhotoTaskDraft
+import com.picmorrow.feature.phototasks.domain.model.TaskCategory
+import com.picmorrow.feature.phototasks.presentation.common.model.PhotoTaskCategory
 import com.picmorrow.feature.phototasks.presentation.screen.NewPhotoTaskScreen
 import com.picmorrow.navigation.AppDestination
 import com.picmorrow.ui.theme.PicmorrowTheme
@@ -176,7 +177,7 @@ class NewPhotoTaskScreenUiTest {
 
         assertNotNull(savedDraft)
         assertEquals("/data/user/0/photo.jpg", savedDraft?.photoPath)
-        assertEquals("Buy", savedDraft?.category)
+        assertEquals(TaskCategory.Buy, savedDraft?.category)
         assertEquals("Buy milk", savedDraft?.title)
         assertEquals("Two cartons", savedDraft?.notes)
         assertTrue(savedDraft!!.reminderAtMillis!! > System.currentTimeMillis())

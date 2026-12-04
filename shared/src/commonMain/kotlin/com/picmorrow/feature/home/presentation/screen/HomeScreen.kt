@@ -182,7 +182,7 @@ private fun HomeContent(
                 HomeTab.Active -> {
                     ActiveScreen(
                         tasks = contentState.activeTasks.filter {
-                            selectedCategory == null || it.category == selectedCategory.name
+                            selectedCategory == null || it.category == selectedCategory.taskCategory
                         },
                         colors = colors.taskList,
                         darkTheme = darkTheme,

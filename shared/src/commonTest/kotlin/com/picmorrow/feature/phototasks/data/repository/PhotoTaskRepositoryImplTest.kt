@@ -3,6 +3,7 @@ package com.picmorrow.feature.phototasks.data.repository
 import com.picmorrow.feature.phototasks.data.local.PhotoTaskDao
 import com.picmorrow.feature.phototasks.data.local.PhotoTaskEntity
 import com.picmorrow.feature.phototasks.domain.model.PhotoTaskDraft
+import com.picmorrow.feature.phototasks.domain.model.TaskCategory
 import com.picmorrow.feature.phototasks.domain.reminder.TaskReminderScheduler
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -19,13 +20,13 @@ class PhotoTaskRepositoryImplTest {
         val dao = RecordingDao()
         val scheduler = RecordingReminderScheduler()
         val repository = PhotoTaskRepositoryImpl(dao, scheduler)
-        val draft = PhotoTaskDraft("/photos/capture.jpg", "Parking", "Find car", "Level 2", 1234L)
+        val draft = PhotoTaskDraft("/photos/capture.jpg", TaskCategory.Parking, "Find car", "Level 2", 1234L)
 
         assertEquals(42L, repository.savePhotoTask(draft))
         assertEquals(
             PhotoTaskEntity(
                 photoPath = draft.photoPath,
-                category = draft.category,
+                category = draft.category.name,
                 title = draft.title,
                 notes = draft.notes,
                 reminderAtMillis = draft.reminderAtMillis,
@@ -39,7 +40,7 @@ class PhotoTaskRepositoryImplTest {
     @Test
     fun savePhotoTaskAllowsNoReminder() = runTest {
         val dao = RecordingDao()
-        val draft = PhotoTaskDraft("/photos/capture.jpg", "Buy", "Milk", "", null)
+        val draft = PhotoTaskDraft("/photos/capture.jpg", TaskCategory.Buy, "Milk", "", null)
 
         val scheduler = RecordingReminderScheduler()
         PhotoTaskRepositoryImpl(dao, scheduler).savePhotoTask(draft)
@@ -67,7 +68,7 @@ class PhotoTaskRepositoryImplTest {
         val active = repository.observeActive().first().single()
         assertEquals(task.id, active.id)
         assertEquals(task.photoPath, active.photoPath)
-        assertEquals(task.category, active.category)
+        assertEquals(task.category, active.category.name)
         assertEquals(task.title, active.title)
         assertEquals(task.notes, active.notes)
         assertEquals(task.reminderAtMillis, active.reminderAtMillis)

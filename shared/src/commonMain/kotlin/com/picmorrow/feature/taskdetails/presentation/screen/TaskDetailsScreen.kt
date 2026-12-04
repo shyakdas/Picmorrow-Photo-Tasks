@@ -38,6 +38,7 @@ import androidx.compose.ui.unit.sp
 import com.picmorrow.core.common.AppDateFormat
 import com.picmorrow.core.common.formatDate
 import com.picmorrow.feature.phototasks.domain.model.PhotoTask
+import com.picmorrow.feature.phototasks.domain.model.TaskCategory
 import com.picmorrow.feature.phototasks.presentation.common.components.CapturedPhotoImage
 import com.picmorrow.feature.phototasks.presentation.common.components.CategoryBadge
 import com.picmorrow.feature.phototasks.presentation.common.model.PhotoTaskCategory
@@ -162,7 +163,7 @@ private const val PREVIEW_CAPTURED_AT = 1_757_324_800_000L
 private val previewTask = PhotoTask(
     id = 1,
     photoPath = "",
-    category = "Parking",
+    category = TaskCategory.Parking,
     title = "Car - B2, pillar C14",
     notes = "Near the lift",
     reminderAtMillis = null,
@@ -215,10 +216,8 @@ private fun TaskDetailsContent(
                         .clip(RoundedCornerShape(16.dp)),
                 )
                 Spacer(Modifier.height(20.dp))
-                PhotoTaskCategory.entries.firstOrNull { it.name == task.category }?.let {
-                    CategoryBadge(category = it, darkTheme = darkTheme)
-                    Spacer(Modifier.height(18.dp))
-                }
+                CategoryBadge(category = PhotoTaskCategory.of(task.category), darkTheme = darkTheme)
+                Spacer(Modifier.height(18.dp))
                 Text(task.title, fontSize = 28.sp, lineHeight = 34.sp, fontWeight = FontWeight.Bold)
                 if (task.capturedAtMillis > 0) {
                     Spacer(Modifier.height(8.dp))

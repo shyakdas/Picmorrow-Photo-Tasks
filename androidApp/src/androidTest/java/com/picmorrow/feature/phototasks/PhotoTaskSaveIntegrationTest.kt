@@ -6,6 +6,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 import com.picmorrow.core.data.local.AppDatabase
 import com.picmorrow.feature.phototasks.data.repository.PhotoTaskRepositoryImpl
 import com.picmorrow.feature.phototasks.domain.model.PhotoTaskDraft
+import com.picmorrow.feature.phototasks.domain.model.TaskCategory
 import com.picmorrow.feature.phototasks.domain.photo.PhotoFileChecker
 import com.picmorrow.feature.phototasks.domain.reminder.TaskReminderScheduler
 import com.picmorrow.feature.phototasks.domain.usecase.SavePhotoTaskUseCase
@@ -14,6 +15,7 @@ import com.picmorrow.feature.taskdetails.domain.TaskPhotoStorage
 import com.picmorrow.resources.Res
 import com.picmorrow.resources.new_photo_task_save_failed
 import com.picmorrow.resources.new_photo_task_title_required
+import java.io.File
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
@@ -21,7 +23,6 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
 import org.junit.runner.RunWith
-import java.io.File
 
 @RunWith(AndroidJUnit4::class)
 class PhotoTaskSaveIntegrationTest {
@@ -39,14 +40,14 @@ class PhotoTaskSaveIntegrationTest {
                 ),
                 NoOpTaskPhotoStorage,
             )
-            val draft = PhotoTaskDraft(photo.absolutePath, "Parking", "  Find car  ", "  Level 2  ", 1234L)
+            val draft = PhotoTaskDraft(photo.absolutePath, TaskCategory.Parking, "  Find car  ", "  Level 2  ", 1234L)
 
             InstrumentationRegistry.getInstrumentation().runOnMainSync { viewModel.save(draft) }
             withTimeout(5_000) { viewModel.uiState.first { it.isSaved } }
 
             val saved = database.photoTaskDao().findById(1)
             assertEquals(photo.absolutePath, saved?.photoPath)
-            assertEquals("Parking", saved?.category)
+            assertEquals(TaskCategory.Parking.name, saved?.category)
             assertEquals("Find car", saved?.title)
             assertEquals("Level 2", saved?.notes)
             assertEquals(1234L, saved?.reminderAtMillis)
@@ -69,7 +70,7 @@ class PhotoTaskSaveIntegrationTest {
                 ),
                 NoOpTaskPhotoStorage,
             )
-            val draft = PhotoTaskDraft("/missing/photo.jpg", "Parking", "   ", "", null)
+            val draft = PhotoTaskDraft("/missing/photo.jpg", TaskCategory.Parking, "   ", "", null)
 
             InstrumentationRegistry.getInstrumentation().runOnMainSync { viewModel.save(draft) }
 
@@ -93,7 +94,7 @@ class PhotoTaskSaveIntegrationTest {
                 ),
                 NoOpTaskPhotoStorage,
             )
-            val draft = PhotoTaskDraft("/missing/photo.jpg", "Parking", "Find car", "", null)
+            val draft = PhotoTaskDraft("/missing/photo.jpg", TaskCategory.Parking, "Find car", "", null)
 
             InstrumentationRegistry.getInstrumentation().runOnMainSync { viewModel.save(draft) }
             withTimeout(5_000) { viewModel.uiState.first { it.errorMessageRes != null } }

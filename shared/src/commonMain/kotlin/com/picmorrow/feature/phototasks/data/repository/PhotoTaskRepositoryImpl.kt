@@ -4,6 +4,7 @@ import com.picmorrow.feature.phototasks.data.local.PhotoTaskDao
 import com.picmorrow.feature.phototasks.data.local.PhotoTaskEntity
 import com.picmorrow.feature.phototasks.domain.model.PhotoTask
 import com.picmorrow.feature.phototasks.domain.model.PhotoTaskDraft
+import com.picmorrow.feature.phototasks.domain.model.TaskCategory
 import com.picmorrow.feature.phototasks.domain.reminder.TaskReminderScheduler
 import com.picmorrow.feature.phototasks.domain.repository.PhotoTaskDetailsRepository
 import com.picmorrow.feature.phototasks.domain.repository.PhotoTaskListingRepository
@@ -24,7 +25,7 @@ class PhotoTaskRepositoryImpl(
         val taskId = dao.insert(
             PhotoTaskEntity(
                 photoPath = draft.photoPath,
-                category = draft.category,
+                category = draft.category.name,
                 title = draft.title,
                 notes = draft.notes,
                 reminderAtMillis = draft.reminderAtMillis,
@@ -60,7 +61,7 @@ class PhotoTaskRepositoryImpl(
     private fun PhotoTaskEntity.toDomain() = PhotoTask(
         id = id,
         photoPath = photoPath,
-        category = category,
+        category = TaskCategory.fromName(category),
         title = title,
         notes = notes,
         reminderAtMillis = reminderAtMillis,

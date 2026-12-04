@@ -7,6 +7,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.picmorrow.feature.phototasks.domain.model.PhotoTask
+import com.picmorrow.feature.phototasks.domain.model.TaskCategory
 import com.picmorrow.feature.taskdetails.presentation.model.TaskDetailsUiState
 import com.picmorrow.feature.taskdetails.presentation.screen.TaskDetailsScreen
 import com.picmorrow.ui.theme.PicmorrowTheme
@@ -88,7 +89,7 @@ class TaskDetailsScreenUiTest {
         }
     }
 
-    private fun task() = PhotoTask(1, "", "Parking", "Car - B2, pillar C14", "Near the lift", null, null, CAPTURED_AT)
+    private fun task() = PhotoTask(1, "", TaskCategory.Parking, "Car - B2, pillar C14", "Near the lift", null, null, CAPTURED_AT)
 
     private companion object {
         val CAPTURED_AT = java.time.Instant.parse("2025-09-08T10:00:00Z").toEpochMilli()

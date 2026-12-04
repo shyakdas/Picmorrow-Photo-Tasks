@@ -179,7 +179,7 @@ fun NewPhotoTaskScreen(
                         onSaveClick(
                             PhotoTaskDraft(
                                 photoPath = photoPath,
-                                category = currentCategory.name,
+                                category = currentCategory.taskCategory,
                                 title = title,
                                 notes = notes,
                                 reminderAtMillis = reminderAtMillis,

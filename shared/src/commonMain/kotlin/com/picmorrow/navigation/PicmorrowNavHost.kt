@@ -148,7 +148,7 @@ private fun NavGraphBuilder.newPhotoTaskDestination(navController: NavHostContro
         val category =
             backStackEntry.arguments
                 ?.read { getStringOrNull(AppDestination.NewPhotoTask.CategoryArg) }
-                ?.let { runCatching { PhotoTaskCategory.valueOf(it) }.getOrNull() }
+                .let(PhotoTaskCategory::fromName)
                 ?: PhotoTaskCategory.Parking
 
         NewPhotoTaskRoute(

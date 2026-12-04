@@ -1,6 +1,7 @@
 package com.picmorrow.feature.taskdetails.presentation
 
 import com.picmorrow.feature.phototasks.domain.model.PhotoTask
+import com.picmorrow.feature.phototasks.domain.model.TaskCategory
 import com.picmorrow.feature.phototasks.domain.repository.PhotoTaskDetailsRepository
 import com.picmorrow.feature.taskdetails.domain.TaskPhotoStorage
 import com.picmorrow.feature.taskdetails.presentation.model.TaskDetailsUiState
@@ -286,7 +287,7 @@ class TaskDetailsViewModelTest {
         storage: FakePhotoStorage = FakePhotoStorage(),
     ) = TaskDetailsViewModel(7, repository, storage, currentTimeMillis = { 9_000L })
 
-    private fun task() = PhotoTask(7, "/photo.jpg", "Parking", "Find car", "Near lift", null, null, 1_000L)
+    private fun task() = PhotoTask(7, "/photo.jpg", TaskCategory.Parking, "Find car", "Near lift", null, null, 1_000L)
 
     private class FakeDetailsRepository(
         private val task: PhotoTask?,
