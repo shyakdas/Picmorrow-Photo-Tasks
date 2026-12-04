@@ -30,7 +30,8 @@ fun PicmorrowNavHost(
     startDestination: String = AppDestination.Welcome.route,
     deepLinkRoutes: Flow<String> = emptyFlow(),
 ) {
-    // Routes that arrive while the app is open, e.g. tapping a reminder notification on iOS.
+    // Routes to open on top of the start screen: a shortcut or reminder tap at launch, or a reminder
+    // tapped while the app is open on iOS.
     LaunchedEffect(navController, deepLinkRoutes) {
         deepLinkRoutes.collect { route -> navController.navigate(route) { launchSingleTop = true } }
     }

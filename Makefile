@@ -7,7 +7,7 @@ test:
 	./gradlew :shared:testAndroidHostTest testDebugUnitTest
 
 coverage:
-	./gradlew testDebugUnitTest jacocoTestReport
+	./gradlew :shared:testAndroidHostTest testDebugUnitTest jacocoTestReport
 
 ci:
 	./gradlew ktlintCheck detekt :androidApp:lintDebug :shared:testAndroidHostTest testDebugUnitTest jacocoTestReport
