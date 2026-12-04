@@ -2,11 +2,14 @@ package com.picmorrow.feature.camera.platform
 
 import android.annotation.SuppressLint
 import android.content.Context
+import android.util.Size
 import androidx.camera.core.Camera
 import androidx.camera.core.CameraSelector
 import androidx.camera.core.ImageCapture
 import androidx.camera.core.ImageCaptureException
 import androidx.camera.core.Preview
+import androidx.camera.core.resolutionselector.ResolutionSelector
+import androidx.camera.core.resolutionselector.ResolutionStrategy
 import androidx.camera.lifecycle.ProcessCameraProvider
 import androidx.camera.view.PreviewView
 import androidx.compose.runtime.Composable
@@ -30,6 +33,8 @@ private class AndroidCameraCaptureController(
     val imageCapture: ImageCapture =
         ImageCapture.Builder()
             .setCaptureMode(ImageCapture.CAPTURE_MODE_MINIMIZE_LATENCY)
+            .setResolutionSelector(photoResolutionSelector)
+            .setJpegQuality(PHOTO_JPEG_QUALITY)
             .build()
 
     override fun capturePhoto(
@@ -150,3 +155,21 @@ private fun bindCameraUseCases(
 }
 
 private const val PHOTO_DIRECTORY_NAME = "photos"
+private const val PHOTO_JPEG_QUALITY = 85
+private const val PHOTO_MAX_WIDTH_PX = 2048
+private const val PHOTO_MAX_HEIGHT_PX = 1536
+
+/**
+ * Photos only need to be clear on a phone screen, so capture at about 3 MP (2048 x 1536) instead of
+ * the full sensor size. This keeps each file well under 1 MB. CameraX picks the closest supported
+ * size at or below the bound, or the next one above it on devices that have nothing smaller.
+ */
+private val photoResolutionSelector: ResolutionSelector =
+    ResolutionSelector.Builder()
+        .setResolutionStrategy(
+            ResolutionStrategy(
+                Size(PHOTO_MAX_WIDTH_PX, PHOTO_MAX_HEIGHT_PX),
+                ResolutionStrategy.FALLBACK_RULE_CLOSEST_LOWER_THEN_HIGHER,
+            ),
+        )
+        .build()

@@ -27,6 +27,7 @@ import platform.AVFoundation.fileDataRepresentation
 import platform.AVFoundation.hasTorch
 import platform.AVFoundation.torchMode
 import platform.CoreGraphics.CGRectMake
+import platform.CoreGraphics.CGSizeMake
 import platform.Foundation.NSData
 import platform.Foundation.NSDate
 import platform.Foundation.NSError
@@ -42,7 +43,7 @@ import platform.darwin.dispatch_async
 import platform.darwin.dispatch_get_main_queue
 import platform.darwin.dispatch_queue_create
 
-private const val JpegQuality = 0.9
+private const val JpegQuality = 0.85
 private const val MillisPerSecond = 1000
 
 /** AVFoundation back camera. Session work runs on a private serial queue, callbacks on main. */
@@ -135,7 +136,8 @@ private class PhotoCaptureDelegate(
 
 /**
  * Camera data carries its rotation as EXIF metadata. Redraw it upright so every reader
- * (Compose previews, the gallery) shows it the right way up, then save it as JPEG.
+ * (Compose previews, the gallery) shows it the right way up, shrunk so its longer edge is at
+ * most [MaxPhotoLongEdgePx], then save it as JPEG.
  */
 @OptIn(ExperimentalForeignApi::class)
 private fun writeUprightJpeg(data: NSData): String? {
@@ -148,9 +150,9 @@ private fun writeUprightJpeg(data: NSData): String? {
 
 @OptIn(ExperimentalForeignApi::class)
 private fun redrawUpright(image: UIImage): UIImage {
-    val (width, height) = image.size.useContents { width to height }
+    val (width, height) = image.size.useContents { scaledPhotoSize(width, height) }
     val format = UIGraphicsImageRendererFormat.defaultFormat().apply { scale = 1.0 }
-    val renderer = UIGraphicsImageRenderer(size = image.size, format = format)
+    val renderer = UIGraphicsImageRenderer(size = CGSizeMake(width, height), format = format)
     return renderer.imageWithActions { image.drawInRect(CGRectMake(0.0, 0.0, width, height)) }
 }
 
