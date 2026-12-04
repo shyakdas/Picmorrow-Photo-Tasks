@@ -2,8 +2,14 @@ package com.picmorrow.feature.taskdetails.presentation
 
 import com.picmorrow.feature.phototasks.domain.model.PhotoTask
 import com.picmorrow.feature.phototasks.domain.repository.PhotoTaskDetailsRepository
+import com.picmorrow.feature.taskdetails.domain.GalleryAccessDeniedException
 import com.picmorrow.feature.taskdetails.domain.TaskPhotoStorage
 import com.picmorrow.feature.taskdetails.presentation.model.TaskDetailsUiState
+import com.picmorrow.resources.Res
+import com.picmorrow.resources.task_details_complete_failed
+import com.picmorrow.resources.task_details_delete_failed
+import com.picmorrow.resources.task_details_gallery_access_denied
+import com.picmorrow.resources.task_details_save_to_gallery_failed
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
@@ -113,6 +119,32 @@ class TaskDetailsViewModelTest {
         assertNull(content.task.completedAtMillis)
         assertFalse(content.isCompleting)
         assertNull(repository.completedCall)
+        assertEquals(Res.string.task_details_save_to_gallery_failed, content.errorMessageRes)
+    }
+
+    @Test
+    fun galleryAccessDeniedShowsPermissionMessage() = runTest(dispatcher) {
+        val storage = FakePhotoStorage(saveError = GalleryAccessDeniedException())
+        val viewModel = viewModel(FakeDetailsRepository(task()), storage)
+        advanceUntilIdle()
+
+        viewModel.saveToGalleryAndComplete()
+        advanceUntilIdle()
+
+        val content = viewModel.uiState.value as TaskDetailsUiState.Content
+        assertEquals(Res.string.task_details_gallery_access_denied, content.errorMessageRes)
+    }
+
+    @Test
+    fun clearErrorRemovesMessage() = runTest(dispatcher) {
+        val viewModel = viewModel(FakeDetailsRepository(task()), FakePhotoStorage(failSave = true))
+        advanceUntilIdle()
+        viewModel.saveToGalleryAndComplete()
+        advanceUntilIdle()
+
+        viewModel.clearError()
+
+        assertNull((viewModel.uiState.value as TaskDetailsUiState.Content).errorMessageRes)
     }
 
     @Test
@@ -209,8 +241,10 @@ class TaskDetailsViewModelTest {
         viewModel.deletePhotoAndTask()
         advanceUntilIdle()
 
-        assertEquals(task(), (viewModel.uiState.value as TaskDetailsUiState.Content).task)
-        assertFalse((viewModel.uiState.value as TaskDetailsUiState.Content).isCompleting)
+        val content = viewModel.uiState.value as TaskDetailsUiState.Content
+        assertEquals(task(), content.task)
+        assertFalse(content.isCompleting)
+        assertEquals(Res.string.task_details_delete_failed, content.errorMessageRes)
     }
 
     @Test
@@ -238,6 +272,7 @@ class TaskDetailsViewModelTest {
         val content = viewModel.uiState.value as TaskDetailsUiState.Content
         assertNull(content.task.completedAtMillis)
         assertFalse(content.isCompleting)
+        assertEquals(Res.string.task_details_complete_failed, content.errorMessageRes)
     }
 
     @Test
@@ -326,6 +361,7 @@ class TaskDetailsViewModelTest {
     private class FakePhotoStorage(
         private val failSave: Boolean = false,
         private val deleteError: Throwable? = null,
+        private val saveError: Throwable? = null,
     ) : TaskPhotoStorage {
         var savedPath: String? = null
         var deletedPath: String? = null
@@ -335,6 +371,7 @@ class TaskDetailsViewModelTest {
 
         override suspend fun saveToGallery(photoPath: String) {
             saveCalls++
+            saveError?.let { throw it }
             if (failSave) error("Gallery unavailable")
             savedPath = photoPath
             if (exportedPaths.add(photoPath)) galleryCopies++

@@ -64,6 +64,7 @@ kotlin {
             api(libs.jetbrains.lifecycle.viewmodel.compose)
             api(libs.jetbrains.lifecycle.runtime.compose)
             api(libs.jetbrains.navigation.compose)
+            implementation(libs.jetbrains.navigationevent.compose)
             api(libs.koin.compose)
             api(libs.koin.compose.viewmodel)
             api(libs.kotlinx.datetime)

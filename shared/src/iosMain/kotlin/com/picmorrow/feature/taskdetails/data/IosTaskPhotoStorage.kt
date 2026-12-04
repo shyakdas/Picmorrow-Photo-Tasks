@@ -1,13 +1,17 @@
 package com.picmorrow.feature.taskdetails.data
 
 import com.picmorrow.core.common.resolvePhotoPath
+import com.picmorrow.feature.taskdetails.domain.GalleryAccessDeniedException
 import com.picmorrow.feature.taskdetails.domain.TaskPhotoStorage
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.coroutines.suspendCancellableCoroutine
 import platform.Foundation.NSFileManager
 import platform.Foundation.NSURL
 import platform.Foundation.NSUserDefaults
+import platform.Photos.PHAccessLevelAddOnly
 import platform.Photos.PHAssetChangeRequest
+import platform.Photos.PHAuthorizationStatusDenied
+import platform.Photos.PHAuthorizationStatusRestricted
 import platform.Photos.PHPhotoLibrary
 import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
@@ -25,6 +29,7 @@ class IosTaskPhotoStorage : TaskPhotoStorage {
         val fileName = path.substringAfterLast('/')
         val exported = exportedFileNames()
         if (fileName in exported) return
+        if (isAddAccessDenied()) throw GalleryAccessDeniedException()
 
         suspendCancellableCoroutine { continuation ->
             PHPhotoLibrary.sharedPhotoLibrary().performChanges(
@@ -32,11 +37,14 @@ class IosTaskPhotoStorage : TaskPhotoStorage {
                     PHAssetChangeRequest.creationRequestForAssetFromImageAtFileURL(NSURL.fileURLWithPath(path))
                 },
                 completionHandler = { success, error ->
-                    if (success) {
-                        continuation.resume(Unit)
-                    } else {
-                        val reason = error?.localizedDescription ?: "Unable to save the photo"
-                        continuation.resumeWithException(IllegalStateException(reason))
+                    when {
+                        success -> continuation.resume(Unit)
+                        // The first request shows the system prompt; a refusal there lands here.
+                        isAddAccessDenied() -> continuation.resumeWithException(GalleryAccessDeniedException())
+                        else -> {
+                            val reason = error?.localizedDescription ?: "Unable to save the photo"
+                            continuation.resumeWithException(IllegalStateException(reason))
+                        }
                     }
                 },
             )
@@ -52,6 +60,12 @@ class IosTaskPhotoStorage : TaskPhotoStorage {
             "Unable to delete the task photo"
         }
     }
+
+    private fun isAddAccessDenied(): Boolean =
+        when (PHPhotoLibrary.authorizationStatusForAccessLevel(PHAccessLevelAddOnly)) {
+            PHAuthorizationStatusDenied, PHAuthorizationStatusRestricted -> true
+            else -> false
+        }
 
     private fun exportedFileNames(): List<String> =
         defaults.stringArrayForKey(ExportedKey).orEmpty().filterIsInstance<String>()
