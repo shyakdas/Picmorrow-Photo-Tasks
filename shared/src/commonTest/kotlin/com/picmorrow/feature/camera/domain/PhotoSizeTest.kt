@@ -1,4 +1,4 @@
-package com.picmorrow.feature.camera.platform
+package com.picmorrow.feature.camera.domain
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -22,5 +22,11 @@ class PhotoSizeTest {
     @Test
     fun aspectRatioIsKeptForWidePhotos() {
         assertEquals(2048.0 to 1152.0, scaledPhotoSize(3840.0, 2160.0))
+    }
+
+    @Test
+    fun androidCaptureBoundIsFourByThree() {
+        assertEquals(2048, MaxPhotoLongEdgePx)
+        assertEquals(1536, MaxPhotoShortEdgePx)
     }
 }

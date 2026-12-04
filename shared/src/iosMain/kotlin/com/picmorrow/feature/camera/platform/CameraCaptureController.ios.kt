@@ -8,6 +8,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.viewinterop.UIKitView
 import com.picmorrow.core.common.photosDirectoryPath
 import com.picmorrow.core.common.storedPhotoPath
+import com.picmorrow.feature.camera.domain.MaxPhotoLongEdgePx
+import com.picmorrow.feature.camera.domain.PhotoJpegQuality
+import com.picmorrow.feature.camera.domain.scaledPhotoSize
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.useContents
 import platform.AVFoundation.AVCaptureDevice
@@ -43,7 +46,7 @@ import platform.darwin.dispatch_async
 import platform.darwin.dispatch_get_main_queue
 import platform.darwin.dispatch_queue_create
 
-private const val JpegQuality = 0.85
+private const val JpegQualityScale = 100.0
 private const val MillisPerSecond = 1000
 
 /** AVFoundation back camera. Session work runs on a private serial queue, callbacks on main. */
@@ -141,7 +144,9 @@ private class PhotoCaptureDelegate(
  */
 @OptIn(ExperimentalForeignApi::class)
 private fun writeUprightJpeg(data: NSData): String? {
-    val jpeg = UIImage.imageWithData(data)?.let(::redrawUpright)?.let { UIImageJPEGRepresentation(it, JpegQuality) }
+    val jpeg = UIImage.imageWithData(data)
+        ?.let(::redrawUpright)
+        ?.let { UIImageJPEGRepresentation(it, PhotoJpegQuality / JpegQualityScale) }
     val millis = (NSDate().timeIntervalSince1970 * MillisPerSecond).toLong()
     val fileName = "picmorrow-$millis.jpg"
     val written = jpeg?.writeToFile("${photosDirectoryPath()}/$fileName", atomically = true) == true

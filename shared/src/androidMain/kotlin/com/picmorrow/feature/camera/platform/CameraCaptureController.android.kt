@@ -25,6 +25,9 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import com.picmorrow.feature.camera.domain.MaxPhotoLongEdgePx
+import com.picmorrow.feature.camera.domain.MaxPhotoShortEdgePx
+import com.picmorrow.feature.camera.domain.PhotoJpegQuality
 import java.io.File
 
 private class AndroidCameraCaptureController(
@@ -34,7 +37,7 @@ private class AndroidCameraCaptureController(
         ImageCapture.Builder()
             .setCaptureMode(ImageCapture.CAPTURE_MODE_MINIMIZE_LATENCY)
             .setResolutionSelector(photoResolutionSelector)
-            .setJpegQuality(PHOTO_JPEG_QUALITY)
+            .setJpegQuality(PhotoJpegQuality)
             .build()
 
     override fun capturePhoto(
@@ -155,9 +158,6 @@ private fun bindCameraUseCases(
 }
 
 private const val PHOTO_DIRECTORY_NAME = "photos"
-private const val PHOTO_JPEG_QUALITY = 85
-private const val PHOTO_MAX_WIDTH_PX = 2048
-private const val PHOTO_MAX_HEIGHT_PX = 1536
 
 /**
  * Photos only need to be clear on a phone screen, so capture at about 3 MP (2048 x 1536) instead of
@@ -168,7 +168,7 @@ private val photoResolutionSelector: ResolutionSelector =
     ResolutionSelector.Builder()
         .setResolutionStrategy(
             ResolutionStrategy(
-                Size(PHOTO_MAX_WIDTH_PX, PHOTO_MAX_HEIGHT_PX),
+                Size(MaxPhotoLongEdgePx, MaxPhotoShortEdgePx),
                 ResolutionStrategy.FALLBACK_RULE_CLOSEST_LOWER_THEN_HIGHER,
             ),
         )

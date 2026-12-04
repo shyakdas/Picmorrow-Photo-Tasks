@@ -113,6 +113,8 @@ tasks.register<JacocoReport>("jacocoTestReport") {
             "**/presentation/components/**",
             "**/presentation/common/components/**",
             "**/presentation/screen/**",
+            // Camera hardware glue (CameraX / AVFoundation); its size math lives in camera/domain.
+            "**/feature/camera/platform/**",
             "**/ui/theme/**",
             "**/PicmorrowAppKt*.*",
             // Generated code: Compose resource accessors and Room implementations.
