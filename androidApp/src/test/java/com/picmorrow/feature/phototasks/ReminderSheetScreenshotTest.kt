@@ -25,6 +25,7 @@ import com.picmorrow.ui.theme.PicmorrowTheme
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toInstant
+import com.picmorrow.testing.stillSnapshot
 import org.junit.Rule
 import org.junit.Test
 
@@ -34,12 +35,12 @@ class ReminderSheetScreenshotTest {
 
     @Test
     fun reminderSheet_light() {
-        paparazzi.snapshot { ReminderSheetSnapshot(darkTheme = false) }
+        paparazzi.stillSnapshot { ReminderSheetSnapshot(darkTheme = false) }
     }
 
     @Test
     fun reminderSheet_dark() {
-        paparazzi.snapshot { ReminderSheetSnapshot(darkTheme = true) }
+        paparazzi.stillSnapshot { ReminderSheetSnapshot(darkTheme = true) }
     }
 }
 

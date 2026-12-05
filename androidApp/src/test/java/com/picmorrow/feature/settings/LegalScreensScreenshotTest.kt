@@ -5,6 +5,7 @@ import app.cash.paparazzi.Paparazzi
 import com.picmorrow.feature.settings.presentation.screen.AboutScreen
 import com.picmorrow.feature.settings.presentation.screen.PrivacyPolicyScreen
 import com.picmorrow.ui.theme.PicmorrowTheme
+import com.picmorrow.testing.stillSnapshot
 import org.junit.Rule
 import org.junit.Test
 
@@ -14,7 +15,7 @@ class LegalScreensScreenshotTest {
 
     @Test
     fun about_light() {
-        paparazzi.snapshot {
+        paparazzi.stillSnapshot {
             PicmorrowTheme(darkTheme = false) {
                 AboutScreen(onBackClick = {}, onPrivacyPolicyClick = {})
             }
@@ -23,7 +24,7 @@ class LegalScreensScreenshotTest {
 
     @Test
     fun about_dark() {
-        paparazzi.snapshot {
+        paparazzi.stillSnapshot {
             PicmorrowTheme(darkTheme = true) {
                 AboutScreen(onBackClick = {}, onPrivacyPolicyClick = {})
             }
@@ -32,7 +33,7 @@ class LegalScreensScreenshotTest {
 
     @Test
     fun privacy_light() {
-        paparazzi.snapshot {
+        paparazzi.stillSnapshot {
             PicmorrowTheme(darkTheme = false) {
                 PrivacyPolicyScreen(onBackClick = {})
             }
@@ -41,7 +42,7 @@ class LegalScreensScreenshotTest {
 
     @Test
     fun privacy_dark() {
-        paparazzi.snapshot {
+        paparazzi.stillSnapshot {
             PicmorrowTheme(darkTheme = true) {
                 PrivacyPolicyScreen(onBackClick = {})
             }

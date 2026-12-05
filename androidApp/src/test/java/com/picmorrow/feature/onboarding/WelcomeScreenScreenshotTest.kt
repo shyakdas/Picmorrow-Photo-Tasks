@@ -16,6 +16,7 @@ import com.picmorrow.ui.adaptive.ProvideAdaptiveLayoutInfo
 import com.picmorrow.ui.theme.DarkSecondaryText
 import com.picmorrow.ui.theme.LightSecondaryText
 import com.picmorrow.ui.theme.PicmorrowTheme
+import com.picmorrow.testing.stillSnapshot
 import org.junit.Rule
 import org.junit.Test
 
@@ -26,14 +27,14 @@ class WelcomeScreenScreenshotTest {
 
     @Test
     fun welcome_light() {
-        paparazzi.snapshot {
+        paparazzi.stillSnapshot {
             WelcomeSnapshotContent(darkTheme = false)
         }
     }
 
     @Test
     fun welcome_dark() {
-        paparazzi.snapshot {
+        paparazzi.stillSnapshot {
             WelcomeSnapshotContent(darkTheme = true)
         }
     }
@@ -48,7 +49,7 @@ class WelcomeScreenScreenshotTest {
                 orientation = ScreenOrientation.LANDSCAPE,
             ),
         )
-        paparazzi.snapshot {
+        paparazzi.stillSnapshot {
             ProvideAdaptiveLayoutInfo(
                 AdaptiveLayoutInfo(AdaptiveWidthClass.Compact, true, false, false),
             ) {
