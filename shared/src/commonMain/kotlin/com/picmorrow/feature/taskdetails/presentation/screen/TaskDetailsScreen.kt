@@ -2,7 +2,11 @@
 
 package com.picmorrow.feature.taskdetails.presentation.screen
 
+import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -28,6 +32,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -35,6 +40,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -54,9 +61,19 @@ import com.picmorrow.resources.Res
 import com.picmorrow.resources.task_details_captured
 import com.picmorrow.resources.task_details_completed
 import com.picmorrow.resources.task_details_completing
+import com.picmorrow.resources.task_details_done_stamp
 import com.picmorrow.resources.task_details_mark_done
 import com.picmorrow.resources.task_details_notes
+import com.picmorrow.ui.motion.ConfettiBurst
+import com.picmorrow.ui.motion.FlipCard
+import com.picmorrow.ui.motion.PicmorrowMotion
+import com.picmorrow.ui.motion.motionEnabled
+import com.picmorrow.ui.motion.pressBounce
+import com.picmorrow.ui.motion.rememberHaptics
+import com.picmorrow.ui.motion.sharedTaskPhoto
 import com.picmorrow.ui.preview.PreviewUiMode
+import com.picmorrow.ui.theme.ConfettiColors
+import com.picmorrow.ui.theme.Coral
 import com.picmorrow.ui.theme.DarkBorder
 import com.picmorrow.ui.theme.DarkSecondaryText
 import com.picmorrow.ui.theme.DarkSurfaceRaised
@@ -222,6 +239,19 @@ private fun TaskDetailsContent(
     val secondary = if (darkTheme) DarkSecondaryText else LightSecondaryText
     val cardBackground = if (darkTheme) DarkSurfaceRaised else LightNavigationBar
     val border = if (darkTheme) DarkBorder else LightBorder
+    val scrollState = rememberScrollState()
+    val parallax = motionEnabled()
+    val haptics = rememberHaptics()
+    // Completing the task while this screen is open earns a confetti burst and a success haptic.
+    var confettiTrigger by remember { mutableIntStateOf(0) }
+    val wasActive = remember { BooleanHolder(active) }
+    LaunchedEffect(active) {
+        if (wasActive.value && !active) {
+            confettiTrigger++
+            haptics.confirm()
+        }
+        wasActive.value = active
+    }
 
     Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
         Column(
@@ -240,18 +270,30 @@ private fun TaskDetailsContent(
             Column(
                 modifier = Modifier
                     .weight(1f)
-                    .verticalScroll(rememberScrollState())
+                    .verticalScroll(scrollState)
                     .padding(horizontal = 24.dp),
             ) {
-                CapturedPhotoImage(
-                    photoPath = task.photoPath,
+                // The photo drifts slower than the page (parallax) and turns over to a DONE stamp when completed.
+                FlipCard(
+                    flipped = !active,
                     modifier = Modifier
                         .align(Alignment.CenterHorizontally)
                         .widthIn(max = DETAILS_IMAGE_MAX_WIDTH)
                         .fillMaxWidth()
                         .aspectRatio(1.1f)
-                        .clip(RoundedCornerShape(16.dp)),
-                )
+                        .graphicsLayer {
+                            if (parallax) translationY = scrollState.value * PARALLAX_FACTOR
+                        },
+                    back = { DoneStampFace(task = task) },
+                ) {
+                    CapturedPhotoImage(
+                        photoPath = task.photoPath,
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .sharedTaskPhoto(task.id)
+                            .clip(RoundedCornerShape(16.dp)),
+                    )
+                }
                 Spacer(Modifier.height(20.dp))
                 CategoryBadge(category = PhotoTaskCategory.of(task.category), darkTheme = darkTheme)
                 Spacer(Modifier.height(18.dp))
@@ -301,10 +343,13 @@ private fun TaskDetailsContent(
                 Spacer(Modifier.height(24.dp))
             }
             if (active) {
+                val markDoneInteraction = remember { MutableInteractionSource() }
                 Button(
                     onClick = onMarkDoneClick,
                     enabled = !isCompleting,
+                    interactionSource = markDoneInteraction,
                     modifier = Modifier
+                        .pressBounce(markDoneInteraction)
                         .align(Alignment.CenterHorizontally)
                         .padding(horizontal = 24.dp)
                         .widthIn(max = DETAILS_IMAGE_MAX_WIDTH)
@@ -326,8 +371,50 @@ private fun TaskDetailsContent(
                 Spacer(Modifier.height(18.dp))
             }
         }
+        ConfettiBurst(trigger = confettiTrigger, colors = ConfettiColors, modifier = Modifier.fillMaxSize())
     }
 }
 
+/** Back of the photo card: the photo, dimmed, with a rubber-stamp DONE that thumps down onto it. */
+@Composable
+private fun DoneStampFace(task: PhotoTask) {
+    val animate = motionEnabled()
+    val stampScale = remember { Animatable(if (animate) STAMP_START_SCALE else 1f) }
+    LaunchedEffect(Unit) { stampScale.animateTo(1f, PicmorrowMotion.bouncy()) }
+    Box(
+        modifier = Modifier.fillMaxSize().clip(RoundedCornerShape(16.dp)),
+        contentAlignment = Alignment.Center,
+    ) {
+        CapturedPhotoImage(
+            photoPath = task.photoPath,
+            modifier = Modifier.fillMaxSize().sharedTaskPhoto(task.id).graphicsLayer { alpha = DONE_PHOTO_ALPHA },
+        )
+        Text(
+            text = stringResource(Res.string.task_details_done_stamp),
+            color = Coral,
+            fontSize = 44.sp,
+            fontWeight = FontWeight.Black,
+            letterSpacing = 4.sp,
+            modifier = Modifier
+                .graphicsLayer {
+                    rotationZ = STAMP_ROTATION
+                    scaleX = stampScale.value
+                    scaleY = stampScale.value
+                }
+                .background(Color.White.copy(alpha = STAMP_BACKGROUND_ALPHA), RoundedCornerShape(12.dp))
+                .border(4.dp, Coral, RoundedCornerShape(12.dp))
+                .padding(horizontal = 20.dp, vertical = 6.dp),
+        )
+    }
+}
+
+/** Plain holder so an effect can compare against the previous value without recomposing. */
+private class BooleanHolder(var value: Boolean)
+
 private val DETAILS_CONTENT_MAX_WIDTH = 960.dp
 private val DETAILS_IMAGE_MAX_WIDTH = 640.dp
+private const val PARALLAX_FACTOR = 0.35f
+private const val STAMP_START_SCALE = 1.8f
+private const val STAMP_ROTATION = -14f
+private const val STAMP_BACKGROUND_ALPHA = 0.85f
+private const val DONE_PHOTO_ALPHA = 0.55f

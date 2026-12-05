@@ -18,6 +18,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -45,6 +46,8 @@ import com.picmorrow.resources.new_photo_task_notes_label
 import com.picmorrow.resources.new_photo_task_notes_placeholder
 import com.picmorrow.resources.new_photo_task_title_label
 import com.picmorrow.resources.new_photo_task_title_placeholder
+import com.picmorrow.ui.motion.rememberHaptics
+import com.picmorrow.ui.motion.shakeOn
 import com.picmorrow.ui.preview.PreviewUiMode
 import com.picmorrow.ui.theme.PicmorrowTheme
 import com.picmorrow.ui.theme.isPicmorrowDarkTheme
@@ -64,6 +67,10 @@ fun NewPhotoTaskScreen(
     onFormChanged: () -> Unit = {},
 ) {
     val colors = newPhotoTaskColors(darkTheme)
+    val haptics = rememberHaptics()
+    LaunchedEffect(saveState.errorMessageRes) {
+        if (saveState.errorMessageRes != null) haptics.reject()
+    }
     var title by rememberSaveable { mutableStateOf("") }
     var notes by rememberSaveable { mutableStateOf("") }
     var currentCategory by rememberSaveable { mutableStateOf(selectedCategory) }
@@ -187,7 +194,7 @@ fun NewPhotoTaskScreen(
                         )
                     },
                     isSaving = saveState.isSaving,
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth().shakeOn(saveState.errorMessageRes),
                 )
 
                 Spacer(modifier = Modifier.height(BOTTOM_SPACING))

@@ -8,6 +8,7 @@ import com.picmorrow.feature.taskdetails.presentation.model.TaskDetailsUiState
 import com.picmorrow.feature.taskdetails.presentation.screen.TaskDetailsScreen
 import com.picmorrow.ui.theme.PicmorrowTheme
 import java.time.Instant
+import com.picmorrow.testing.stillSnapshot
 import org.junit.Rule
 import org.junit.Test
 
@@ -34,7 +35,7 @@ class TaskDetailsScreenScreenshotTest {
             completedAtMillis = if (completed) capturedAt + 86_400_000L else null,
             capturedAtMillis = capturedAt,
         )
-        paparazzi.snapshot {
+        paparazzi.stillSnapshot {
             PicmorrowTheme(darkTheme) {
                 TaskDetailsScreen(TaskDetailsUiState.Content(task), {}, {}, {}, {}, darkTheme = darkTheme)
             }

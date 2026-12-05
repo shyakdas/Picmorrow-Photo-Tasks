@@ -24,6 +24,7 @@ import com.picmorrow.feature.settings.presentation.components.ThemeSheetContent
 import com.picmorrow.feature.settings.presentation.model.ThemeSettingsUiState
 import com.picmorrow.feature.settings.presentation.screen.SettingsScreen
 import com.picmorrow.ui.theme.PicmorrowTheme
+import com.picmorrow.testing.stillSnapshot
 import org.junit.Rule
 import org.junit.Test
 
@@ -33,7 +34,7 @@ class SettingsScreenScreenshotTest {
 
     @Test
     fun settings_light() {
-        paparazzi.snapshot {
+        paparazzi.stillSnapshot {
             PicmorrowTheme(darkTheme = false) {
                 SettingsScreen(
                     uiState = ThemeSettingsUiState(),
@@ -53,7 +54,7 @@ class SettingsScreenScreenshotTest {
     @Test
     fun settings_dark() {
         paparazzi.unsafeUpdateConfig(deviceConfig = DeviceConfig.PIXEL_5.copy(nightMode = NightMode.NIGHT))
-        paparazzi.snapshot {
+        paparazzi.stillSnapshot {
             PicmorrowTheme(darkTheme = true) {
                 SettingsScreen(
                     uiState = ThemeSettingsUiState(),
@@ -72,7 +73,7 @@ class SettingsScreenScreenshotTest {
 
     @Test
     fun theme_bottom_sheet_light() {
-        paparazzi.snapshot {
+        paparazzi.stillSnapshot {
             PicmorrowTheme(darkTheme = false) {
                 Box(
                     modifier = Modifier.fillMaxSize().background(Color(0xFF999999)),

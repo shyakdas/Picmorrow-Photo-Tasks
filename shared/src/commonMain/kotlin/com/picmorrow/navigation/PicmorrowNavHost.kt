@@ -1,8 +1,15 @@
 package com.picmorrow.navigation
 
+import androidx.compose.animation.AnimatedContentScope
+import androidx.compose.animation.ExperimentalSharedTransitionApi
+import androidx.compose.animation.SharedTransitionLayout
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.navigation.NamedNavArgument
+import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
@@ -20,9 +27,13 @@ import com.picmorrow.feature.settings.presentation.screen.AboutScreen
 import com.picmorrow.feature.settings.presentation.screen.PrivacyPolicyScreen
 import com.picmorrow.feature.settings.presentation.screen.SettingsRoute
 import com.picmorrow.feature.taskdetails.presentation.screen.TaskDetailsRoute
+import com.picmorrow.ui.motion.LocalNavAnimatedVisibilityScope
+import com.picmorrow.ui.motion.LocalSharedTransitionScope
+import com.picmorrow.ui.motion.motionEnabled
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
 
+@OptIn(ExperimentalSharedTransitionApi::class)
 @Composable
 fun PicmorrowNavHost(
     modifier: Modifier = Modifier,
@@ -36,84 +47,112 @@ fun PicmorrowNavHost(
         deepLinkRoutes.collect { route -> navController.navigate(route) { launchSingleTop = true } }
     }
 
-    NavHost(
-        navController = navController,
-        startDestination = startDestination,
-        modifier = modifier,
-    ) {
-        composable(AppDestination.Welcome.route) {
-            WelcomeRoute(
-                onTakeFirstPhotoClick = {
-                    navController.navigate(AppDestination.Camera.route)
-                },
-                onExploreFirstClick = {
-                    navController.navigate(AppDestination.Home.route) {
-                        popUpTo(AppDestination.Welcome.route) {
-                            inclusive = true
-                        }
+    val reduceMotion = !motionEnabled()
+    val transitions = remember(reduceMotion) { NavTransitions(reduceMotion) }
+
+    // The shared-transition scope lets a task photo fly from its list card into Task details.
+    SharedTransitionLayout(modifier = modifier) {
+        CompositionLocalProvider(LocalSharedTransitionScope provides this) {
+            NavHost(
+                navController = navController,
+                startDestination = startDestination,
+                enterTransition = transitions.enter,
+                exitTransition = transitions.exit,
+                popEnterTransition = transitions.popEnter,
+                popExitTransition = transitions.popExit,
+            ) {
+                appDestinations(navController)
+            }
+        }
+    }
+}
+
+private fun NavGraphBuilder.appDestinations(navController: NavHostController) {
+    animatedComposable(AppDestination.Welcome.route) {
+        WelcomeRoute(
+            onTakeFirstPhotoClick = {
+                navController.navigate(AppDestination.Camera.route)
+            },
+            onExploreFirstClick = {
+                navController.navigate(AppDestination.Home.route) {
+                    popUpTo(AppDestination.Welcome.route) {
+                        inclusive = true
                     }
-                },
-            )
+                }
+            },
+        )
+    }
+
+    animatedComposable(AppDestination.Home.route) {
+        HomeRoute(
+            onTakePhotoClick = {
+                navController.navigate(AppDestination.Camera.route)
+            },
+            onSettingsClick = {
+                navController.navigate(AppDestination.Settings.route)
+            },
+            onTaskClick = { taskId ->
+                navController.navigate(AppDestination.TaskDetails.route(taskId))
+            },
+        )
+    }
+
+    animatedComposable(AppDestination.Camera.route) {
+        CameraRoute(
+            onCloseClick = {
+                navController.navigateUp()
+            },
+            onPhotoCaptured = { photoPath, category ->
+                navController.navigate(
+                    AppDestination.NewPhotoTask.route(
+                        photoPath = photoPath,
+                        categoryName = category.name,
+                    ),
+                )
+            },
+        )
+    }
+
+    settingsDestinations(navController)
+
+    newPhotoTaskDestination(navController)
+    taskDetailsDestination(navController)
+}
+
+/** A destination that exposes its animated scope so shared elements inside it can join transitions. */
+private fun NavGraphBuilder.animatedComposable(
+    route: String,
+    arguments: List<NamedNavArgument> = emptyList(),
+    content: @Composable AnimatedContentScope.(NavBackStackEntry) -> Unit,
+) {
+    composable(route = route, arguments = arguments) { backStackEntry ->
+        CompositionLocalProvider(LocalNavAnimatedVisibilityScope provides this) {
+            content(backStackEntry)
         }
-
-        composable(AppDestination.Home.route) {
-            HomeRoute(
-                onTakePhotoClick = {
-                    navController.navigate(AppDestination.Camera.route)
-                },
-                onSettingsClick = {
-                    navController.navigate(AppDestination.Settings.route)
-                },
-                onTaskClick = { taskId ->
-                    navController.navigate(AppDestination.TaskDetails.route(taskId))
-                },
-            )
-        }
-
-        composable(AppDestination.Camera.route) {
-            CameraRoute(
-                onCloseClick = {
-                    navController.navigateUp()
-                },
-                onPhotoCaptured = { photoPath, category ->
-                    navController.navigate(
-                        AppDestination.NewPhotoTask.route(
-                            photoPath = photoPath,
-                            categoryName = category.name,
-                        ),
-                    )
-                },
-            )
-        }
-
-        settingsDestinations(navController)
-
-        newPhotoTaskDestination(navController)
-        taskDetailsDestination(navController)
     }
 }
 
 private fun NavGraphBuilder.settingsDestinations(navController: NavHostController) {
-    composable(AppDestination.Settings.route) {
+    animatedComposable(AppDestination.Settings.route) {
         SettingsRoute(
             onBackClick = navController::navigateUp,
             onAboutClick = { navController.navigate(AppDestination.About.route) },
             onPrivacyPolicyClick = { navController.navigate(AppDestination.PrivacyPolicy.route) },
         )
     }
-    composable(AppDestination.About.route) {
+    animatedComposable(AppDestination.About.route) {
         AboutScreen(
             onBackClick = navController::navigateUp,
             onPrivacyPolicyClick = { navController.navigate(AppDestination.PrivacyPolicy.route) },
         )
     }
-    composable(AppDestination.PrivacyPolicy.route) {
+    animatedComposable(AppDestination.PrivacyPolicy.route) {
         PrivacyPolicyScreen(onBackClick = navController::navigateUp)
     }
 }
 
 private fun NavGraphBuilder.taskDetailsDestination(navController: NavHostController) {
-    composable(
+    animatedComposable(
         route = AppDestination.TaskDetails.route,
         arguments = listOf(
             navArgument(AppDestination.TaskDetails.TaskIdArg) { type = NavType.LongType },
@@ -122,7 +161,7 @@ private fun NavGraphBuilder.taskDetailsDestination(navController: NavHostControl
         val taskId = backStackEntry.arguments?.read {
             val key = AppDestination.TaskDetails.TaskIdArg
             if (contains(key)) getLong(key) else null
-        } ?: return@composable
+        } ?: return@animatedComposable
         TaskDetailsRoute(
             taskId = taskId,
             onBackClick = navController::navigateUp,
@@ -131,7 +170,7 @@ private fun NavGraphBuilder.taskDetailsDestination(navController: NavHostControl
 }
 
 private fun NavGraphBuilder.newPhotoTaskDestination(navController: NavHostController) {
-    composable(
+    animatedComposable(
         route = AppDestination.NewPhotoTask.route,
         arguments = listOf(
             navArgument(AppDestination.NewPhotoTask.PhotoPathArg) {

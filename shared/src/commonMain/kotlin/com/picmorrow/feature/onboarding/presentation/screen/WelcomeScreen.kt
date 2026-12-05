@@ -27,6 +27,7 @@ import com.picmorrow.resources.Res
 import com.picmorrow.resources.onboarding_hero_dark
 import com.picmorrow.resources.onboarding_hero_light
 import com.picmorrow.ui.adaptive.LocalAdaptiveLayoutInfo
+import com.picmorrow.ui.motion.cascadeIn
 import com.picmorrow.ui.theme.PicmorrowTheme
 import com.picmorrow.ui.theme.isPicmorrowDarkTheme
 
@@ -85,7 +86,7 @@ private fun WelcomeWideContent(
         WelcomeHero(
             heroRes = uiState.heroRes,
             compact = true,
-            modifier = Modifier.weight(1f).fillMaxHeight(),
+            modifier = Modifier.weight(1f).fillMaxHeight().cascadeIn(index = 0),
         )
         Column(
             modifier = Modifier
@@ -96,9 +97,14 @@ private fun WelcomeWideContent(
                 .padding(horizontal = WIDE_PANE_PADDING),
         ) {
             Spacer(Modifier.height(WIDE_CONTENT_SPACING))
-            WelcomeCopy(secondaryTextColor = uiState.secondaryTextColor)
+            WelcomeCopy(secondaryTextColor = uiState.secondaryTextColor, modifier = Modifier.cascadeIn(index = 2))
             Spacer(modifier = Modifier.height(WIDE_CONTENT_SPACING))
-            WelcomeActions(onTakeFirstPhotoClick, onExploreFirstClick, uiState.secondaryTextColor)
+            WelcomeActions(
+                onTakeFirstPhotoClick,
+                onExploreFirstClick,
+                uiState.secondaryTextColor,
+                modifier = Modifier.cascadeIn(index = 4),
+            )
         }
     }
 }
@@ -117,11 +123,16 @@ private fun WelcomeShortContent(
             .verticalScroll(rememberScrollState())
             .padding(horizontal = SCREEN_HORIZONTAL_PADDING),
     ) {
-        WelcomeHero(heroRes = uiState.heroRes, compact = true)
+        WelcomeHero(heroRes = uiState.heroRes, compact = true, modifier = Modifier.cascadeIn(index = 0))
         Spacer(modifier = Modifier.height(COMPACT_LANDSCAPE_SPACING))
-        WelcomeCopy(secondaryTextColor = uiState.secondaryTextColor)
+        WelcomeCopy(secondaryTextColor = uiState.secondaryTextColor, modifier = Modifier.cascadeIn(index = 2))
         Spacer(modifier = Modifier.height(COMPACT_LANDSCAPE_SPACING))
-        WelcomeActions(onTakeFirstPhotoClick, onExploreFirstClick, uiState.secondaryTextColor)
+        WelcomeActions(
+            onTakeFirstPhotoClick,
+            onExploreFirstClick,
+            uiState.secondaryTextColor,
+            modifier = Modifier.cascadeIn(index = 4),
+        )
     }
 }
 
@@ -138,11 +149,16 @@ private fun WelcomePortraitContent(
             .navigationBarsPadding()
             .padding(horizontal = SCREEN_HORIZONTAL_PADDING),
     ) {
-        WelcomeHero(heroRes = uiState.heroRes)
+        WelcomeHero(heroRes = uiState.heroRes, modifier = Modifier.cascadeIn(index = 0))
         Spacer(modifier = Modifier.height(CONTENT_TOP_SPACING))
-        WelcomeCopy(secondaryTextColor = uiState.secondaryTextColor)
+        WelcomeCopy(secondaryTextColor = uiState.secondaryTextColor, modifier = Modifier.cascadeIn(index = 2))
         Spacer(modifier = Modifier.weight(1f))
-        WelcomeActions(onTakeFirstPhotoClick, onExploreFirstClick, uiState.secondaryTextColor)
+        WelcomeActions(
+            onTakeFirstPhotoClick,
+            onExploreFirstClick,
+            uiState.secondaryTextColor,
+            modifier = Modifier.cascadeIn(index = 4),
+        )
     }
 }
 

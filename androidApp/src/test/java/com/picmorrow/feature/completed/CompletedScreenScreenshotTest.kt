@@ -10,6 +10,7 @@ import com.picmorrow.feature.phototasks.domain.model.PhotoTask
 import com.picmorrow.feature.phototasks.domain.model.TaskCategory
 import com.picmorrow.ui.theme.PicmorrowTheme
 import java.time.Instant
+import com.picmorrow.testing.stillSnapshot
 import org.junit.Rule
 import org.junit.Test
 
@@ -19,22 +20,22 @@ class CompletedScreenScreenshotTest {
 
     @Test
     fun completed_tasks_light() {
-        paparazzi.snapshot { CompletedSnapshotContent(darkTheme = false, populated = true) }
+        paparazzi.stillSnapshot { CompletedSnapshotContent(darkTheme = false, populated = true) }
     }
 
     @Test
     fun completed_tasks_dark() {
-        paparazzi.snapshot { CompletedSnapshotContent(darkTheme = true, populated = true) }
+        paparazzi.stillSnapshot { CompletedSnapshotContent(darkTheme = true, populated = true) }
     }
 
     @Test
     fun completed_empty_light() {
-        paparazzi.snapshot { CompletedSnapshotContent(darkTheme = false) }
+        paparazzi.stillSnapshot { CompletedSnapshotContent(darkTheme = false) }
     }
 
     @Test
     fun completed_empty_dark() {
-        paparazzi.snapshot { CompletedSnapshotContent(darkTheme = true) }
+        paparazzi.stillSnapshot { CompletedSnapshotContent(darkTheme = true) }
     }
 }
 

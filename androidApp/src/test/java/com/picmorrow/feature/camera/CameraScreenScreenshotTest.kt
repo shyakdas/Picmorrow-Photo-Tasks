@@ -31,6 +31,7 @@ import com.picmorrow.ui.adaptive.ProvideAdaptiveLayoutInfo
 import com.picmorrow.ui.theme.PicmorrowTheme
 import com.android.resources.Density
 import com.android.resources.ScreenOrientation
+import com.picmorrow.testing.stillSnapshot
 import org.junit.Rule
 import org.junit.Test
 
@@ -41,21 +42,21 @@ class CameraScreenScreenshotTest {
 
     @Test
     fun camera_permission_light() {
-        paparazzi.snapshot {
+        paparazzi.stillSnapshot {
             CameraPermissionSnapshotContent(darkTheme = false)
         }
     }
 
     @Test
     fun camera_permission_dark() {
-        paparazzi.snapshot {
+        paparazzi.stillSnapshot {
             CameraPermissionSnapshotContent(darkTheme = true)
         }
     }
 
     @Test
     fun camera_controls_dark() {
-        paparazzi.snapshot {
+        paparazzi.stillSnapshot {
             CameraControlsSnapshotContent()
         }
     }
@@ -70,7 +71,7 @@ class CameraScreenScreenshotTest {
                 orientation = ScreenOrientation.LANDSCAPE,
             ),
         )
-        paparazzi.snapshot {
+        paparazzi.stillSnapshot {
             AdaptiveCameraSnapshotContent(
                 AdaptiveLayoutInfo(AdaptiveWidthClass.Expanded, false, false, false),
             )
@@ -87,7 +88,7 @@ class CameraScreenScreenshotTest {
                 orientation = ScreenOrientation.PORTRAIT,
             ),
         )
-        paparazzi.snapshot {
+        paparazzi.stillSnapshot {
             AdaptiveCameraSnapshotContent(
                 AdaptiveLayoutInfo(AdaptiveWidthClass.Medium, false, true, false),
             )

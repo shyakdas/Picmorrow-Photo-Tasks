@@ -116,6 +116,9 @@ tasks.register<JacocoReport>("jacocoTestReport") {
             // Camera hardware glue (CameraX / AVFoundation); its size math lives in camera/domain.
             "**/feature/camera/platform/**",
             "**/ui/theme/**",
+            // Compose animation modifiers and nav transitions: visual only, checked by snapshots and by hand.
+            "**/ui/motion/**",
+            "**/navigation/NavTransitions*.*",
             "**/PicmorrowAppKt*.*",
             // Generated code: Compose resource accessors and Room implementations.
             "**/com/picmorrow/resources/**",

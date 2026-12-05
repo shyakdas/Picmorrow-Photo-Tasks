@@ -13,6 +13,7 @@ import com.picmorrow.ui.adaptive.AdaptiveLayoutInfo
 import com.picmorrow.ui.adaptive.AdaptiveWidthClass
 import com.picmorrow.ui.adaptive.ProvideAdaptiveLayoutInfo
 import com.picmorrow.ui.theme.PicmorrowTheme
+import com.picmorrow.testing.stillSnapshot
 import org.junit.Rule
 import org.junit.Test
 
@@ -23,26 +24,26 @@ class HomeScreenScreenshotTest {
 
     @Test
     fun active_empty_light() {
-        paparazzi.snapshot {
+        paparazzi.stillSnapshot {
             HomeSnapshotContent(darkTheme = false)
         }
     }
 
     @Test
     fun active_empty_dark() {
-        paparazzi.snapshot {
+        paparazzi.stillSnapshot {
             HomeSnapshotContent(darkTheme = true)
         }
     }
 
     @Test
     fun active_tasks_light() {
-        paparazzi.snapshot { HomeSnapshotContent(darkTheme = false, populated = true) }
+        paparazzi.stillSnapshot { HomeSnapshotContent(darkTheme = false, populated = true) }
     }
 
     @Test
     fun active_tasks_dark() {
-        paparazzi.snapshot { HomeSnapshotContent(darkTheme = true, populated = true) }
+        paparazzi.stillSnapshot { HomeSnapshotContent(darkTheme = true, populated = true) }
     }
 
     @Test
@@ -54,7 +55,7 @@ class HomeScreenScreenshotTest {
                 density = Density.XHIGH,
             ),
         )
-        paparazzi.snapshot {
+        paparazzi.stillSnapshot {
             HomeAdaptiveSnapshotContent(AdaptiveWidthClass.Medium)
         }
     }
@@ -69,7 +70,7 @@ class HomeScreenScreenshotTest {
                 orientation = ScreenOrientation.LANDSCAPE,
             ),
         )
-        paparazzi.snapshot {
+        paparazzi.stillSnapshot {
             ProvideAdaptiveLayoutInfo(
                 AdaptiveLayoutInfo(AdaptiveWidthClass.Expanded, false, false, true),
             ) {

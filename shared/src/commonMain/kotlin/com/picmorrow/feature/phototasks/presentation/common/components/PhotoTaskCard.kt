@@ -2,7 +2,10 @@
 
 package com.picmorrow.feature.phototasks.presentation.common.components
 
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -18,6 +21,8 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -39,6 +44,13 @@ import com.picmorrow.resources.ic_task_check
 import com.picmorrow.resources.task_complete_content_description
 import com.picmorrow.resources.task_completed_on
 import com.picmorrow.resources.task_saved_to_gallery
+import com.picmorrow.ui.motion.PicmorrowMotion
+import com.picmorrow.ui.motion.motionEnabled
+import com.picmorrow.ui.motion.pressBounce
+import com.picmorrow.ui.motion.rememberHaptics
+import com.picmorrow.ui.motion.sharedTaskPhoto
+import com.picmorrow.ui.motion.sheenOnce
+import com.picmorrow.ui.motion.tiltOnTouch
 import com.picmorrow.ui.preview.PreviewUiMode
 import com.picmorrow.ui.theme.Coral
 import com.picmorrow.ui.theme.DarkCoral
@@ -59,13 +71,26 @@ fun PhotoTaskCard(
     modifier: Modifier = Modifier,
 ) {
     val category = PhotoTaskCategory.of(task.category)
+    val cardInteraction = remember { MutableInteractionSource() }
+    // Pressing lifts the card: its shadow grows while it tilts toward the finger.
+    val pressed by cardInteraction.collectIsPressedAsState()
+    val restingElevation = if (darkTheme) 0.dp else 2.dp
+    val elevation by animateDpAsState(
+        targetValue = if (pressed && motionEnabled()) LiftedElevation else restingElevation,
+        animationSpec = PicmorrowMotion.snappy(),
+    )
     Surface(
         onClick = onClick,
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier
+            .fillMaxWidth()
+            .pressBounce(cardInteraction, pressedScale = CardPressedScale)
+            .tiltOnTouch()
+            .then(if (task.completedAtMillis != null) Modifier.sheenOnce(16.dp) else Modifier),
+        interactionSource = cardInteraction,
         shape = RoundedCornerShape(16.dp),
         color = colors.cardBackground,
         border = BorderStroke(1.dp, colors.cardBorder),
-        shadowElevation = if (darkTheme) 0.dp else 2.dp,
+        shadowElevation = elevation,
     ) {
         Row(
             modifier = Modifier.padding(12.dp),
@@ -73,7 +98,7 @@ fun PhotoTaskCard(
         ) {
             CapturedPhotoImage(
                 photoPath = task.photoPath,
-                modifier = Modifier.size(88.dp).clip(RoundedCornerShape(12.dp)),
+                modifier = Modifier.size(88.dp).sharedTaskPhoto(task.id).clip(RoundedCornerShape(12.dp)),
                 maxPreviewSize = 256,
             )
             Spacer(Modifier.width(16.dp))
@@ -86,22 +111,33 @@ fun PhotoTaskCard(
             )
             if (onCompleteClick != null) {
                 Spacer(Modifier.width(8.dp))
-                Surface(
-                    onClick = onCompleteClick,
-                    modifier = Modifier.size(40.dp),
-                    shape = CircleShape,
-                    color = Color.Transparent,
-                    border = BorderStroke(1.5.dp, colors.cardBorder),
-                ) {
-                    Icon(
-                        painter = painterResource(Res.drawable.ic_task_check),
-                        contentDescription = stringResource(Res.string.task_complete_content_description, task.title),
-                        modifier = Modifier.padding(7.dp),
-                        tint = Color.Unspecified,
-                    )
-                }
+                CompleteTaskButton(taskTitle = task.title, borderColor = colors.cardBorder, onClick = onCompleteClick)
             }
         }
+    }
+}
+
+@Composable
+private fun CompleteTaskButton(taskTitle: String, borderColor: Color, onClick: () -> Unit) {
+    val haptics = rememberHaptics()
+    val interactionSource = remember { MutableInteractionSource() }
+    Surface(
+        onClick = {
+            haptics.confirm()
+            onClick()
+        },
+        modifier = Modifier.size(40.dp).pressBounce(interactionSource, pressedScale = CheckPressedScale),
+        interactionSource = interactionSource,
+        shape = CircleShape,
+        color = Color.Transparent,
+        border = BorderStroke(1.5.dp, borderColor),
+    ) {
+        Icon(
+            painter = painterResource(Res.drawable.ic_task_check),
+            contentDescription = stringResource(Res.string.task_complete_content_description, taskTitle),
+            modifier = Modifier.padding(7.dp),
+            tint = Color.Unspecified,
+        )
     }
 }
 
@@ -207,3 +243,7 @@ private fun PhotoTaskCardPreview() {
         )
     }
 }
+
+private const val CardPressedScale = 0.97f
+private val LiftedElevation = 10.dp
+private const val CheckPressedScale = 0.8f

@@ -14,16 +14,22 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.picmorrow.feature.phototasks.presentation.common.model.PhotoTaskCategory
+import com.picmorrow.ui.motion.wiggleOnSelect
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
-fun CategoryLabel(category: PhotoTaskCategory, color: Color, compact: Boolean = false) {
+fun CategoryLabel(
+    category: PhotoTaskCategory,
+    color: Color,
+    compact: Boolean = false,
+    wiggleSelected: Boolean = false,
+) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Icon(
             painter = painterResource(category.iconRes),
             contentDescription = null,
-            modifier = Modifier.size(if (compact) 13.dp else 16.dp),
+            modifier = Modifier.size(if (compact) 13.dp else 16.dp).wiggleOnSelect(wiggleSelected),
             tint = color,
         )
         Spacer(modifier = Modifier.width(if (compact) 4.dp else 7.dp))

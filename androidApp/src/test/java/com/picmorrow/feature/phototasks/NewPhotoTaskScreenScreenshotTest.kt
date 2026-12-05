@@ -5,6 +5,7 @@ import app.cash.paparazzi.Paparazzi
 import com.picmorrow.feature.phototasks.presentation.common.model.PhotoTaskCategory
 import com.picmorrow.feature.phototasks.presentation.screen.NewPhotoTaskScreen
 import com.picmorrow.ui.theme.PicmorrowTheme
+import com.picmorrow.testing.stillSnapshot
 import org.junit.Rule
 import org.junit.Test
 
@@ -14,7 +15,7 @@ class NewPhotoTaskScreenScreenshotTest {
 
     @Test
     fun newPhotoTask_light() {
-        paparazzi.snapshot {
+        paparazzi.stillSnapshot {
             PicmorrowTheme(darkTheme = false) {
                 NewPhotoTaskScreen(
                     photoPath = "",
@@ -30,7 +31,7 @@ class NewPhotoTaskScreenScreenshotTest {
 
     @Test
     fun newPhotoTask_dark() {
-        paparazzi.snapshot {
+        paparazzi.stillSnapshot {
             PicmorrowTheme(darkTheme = true) {
                 NewPhotoTaskScreen(
                     photoPath = "",

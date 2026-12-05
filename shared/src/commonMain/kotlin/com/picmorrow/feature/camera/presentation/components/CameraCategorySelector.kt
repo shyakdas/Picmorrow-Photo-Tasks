@@ -21,6 +21,7 @@ import androidx.compose.ui.unit.dp
 import com.picmorrow.feature.phototasks.presentation.common.components.PhotoTaskCategoryChip
 import com.picmorrow.feature.phototasks.presentation.common.model.CategoryChipColors
 import com.picmorrow.feature.phototasks.presentation.common.model.PhotoTaskCategory
+import com.picmorrow.ui.motion.flip3dOnSelect
 import com.picmorrow.ui.theme.PicmorrowTheme
 
 @Composable
@@ -45,6 +46,7 @@ fun CameraCategorySelector(
                 contentPadding = PaddingValues(horizontal = CHIP_HORIZONTAL_PADDING, vertical = CHIP_VERTICAL_PADDING),
                 minWidth = category.chipWidth,
                 minHeight = Dp.Unspecified,
+                modifier = Modifier.flip3dOnSelect(category == selectedCategory),
             )
         }
     }
