@@ -59,6 +59,9 @@ fun Modifier.cascadeIn(index: Int, play: Boolean = true): Modifier = composed {
         alpha = value.coerceIn(0f, 1f)
         translationY = remaining * CascadeOffset.toPx()
         rotationZ = remaining * CascadeTiltDegrees
+        // A slight forward tip in 3D, like a card being dealt onto the table.
+        rotationX = remaining * CascadeTipDegrees
+        cameraDistance = FlipCameraDistance * density
         val scale = CascadeStartScale + (1f - CascadeStartScale) * value
         scaleX = scale
         scaleY = scale
@@ -186,9 +189,10 @@ private class FirstRun {
     fun consume(): Boolean = pending.also { pending = false }
 }
 
-private val CascadeOffset = 48.dp
-private const val CascadeTiltDegrees = -3f
-private const val CascadeStartScale = 0.92f
+private val CascadeOffset = 80.dp
+private const val CascadeTiltDegrees = -6f
+private const val CascadeTipDegrees = 24f
+private const val CascadeStartScale = 0.82f
 private const val ShakeDurationMillis = 360
 private const val ShakeDistance = 10f
 private const val ShakeStepMillis = 60
@@ -196,7 +200,7 @@ private const val ShakeSecondSwing = 0.6f
 private const val ShakeThirdSwing = 0.3f
 private val ShakeSwings = listOf(-1f, 1f, -ShakeSecondSwing, ShakeSecondSwing, -ShakeThirdSwing)
 private const val WiggleDurationMillis = 400
-private const val WiggleDegrees = 12f
+private const val WiggleDegrees = 18f
 private const val WiggleStepMillis = 80
 private const val WiggleLastSwing = 0.5f
 private val WiggleSwings = listOf(-1f, 1f, -WiggleLastSwing)
@@ -206,9 +210,9 @@ private const val SheenEnd = 1.5f
 private const val SheenDelayMillis = 350L
 private const val SheenDurationMillis = 1_100
 private const val SheenBandFraction = 0.35f
-private const val SheenAlpha = 0.35f
+private const val SheenAlpha = 0.5f
 private const val BumpDurationMillis = 420
-private const val BumpPeakScale = 1.35f
+private const val BumpPeakScale = 1.5f
 private const val BumpDipScale = 0.92f
 private const val BumpPeakMillis = 120
 private const val BumpDipMillis = 260

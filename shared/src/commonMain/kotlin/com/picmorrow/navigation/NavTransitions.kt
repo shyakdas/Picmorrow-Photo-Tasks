@@ -26,21 +26,28 @@ internal class NavTransitions(private val reduceMotion: Boolean) {
         when {
             reduceMotion -> fadeIn(fade())
             targetState.isCamera() -> fadeIn(fade()) + scaleIn(slideScale(), CameraStartScale, CameraOrigin)
-            else -> slideIntoContainer(SlideDirection.Start, slide(), ::partialOffset) + fadeIn(fade())
+            else -> slideIntoContainer(SlideDirection.Start, slide(), ::partialOffset) +
+                fadeIn(fade()) +
+                scaleIn(slideScale(), PushEnterScale)
         }
     }
 
     val exit: NavExit = {
         when {
             reduceMotion || targetState.isCamera() -> fadeOut(fade())
-            else -> slideOutOfContainer(SlideDirection.Start, slide(), ::partialOffset) + fadeOut(fade())
+            // The screen underneath sinks back a little, so the new one reads as coming forward.
+            else -> slideOutOfContainer(SlideDirection.Start, slide(), ::partialOffset) +
+                fadeOut(fade()) +
+                scaleOut(slideScale(), SinkBackScale)
         }
     }
 
     val popEnter: NavEnter = {
         when {
             reduceMotion || initialState.isCamera() -> fadeIn(fade())
-            else -> slideIntoContainer(SlideDirection.End, slide(), ::partialOffset) + fadeIn(fade())
+            else -> slideIntoContainer(SlideDirection.End, slide(), ::partialOffset) +
+                fadeIn(fade()) +
+                scaleIn(slideScale(), SinkBackScale)
         }
     }
 
@@ -67,9 +74,11 @@ internal class NavTransitions(private val reduceMotion: Boolean) {
     private fun slideScale() = tween<Float>(PicmorrowMotion.ScreenDurationMillis, easing = FastOutSlowInEasing)
 
     private companion object {
-        const val PartialSlideDivisor = 4
-        const val CameraStartScale = 0.85f
-        const val PopExitScale = 0.9f
+        const val PartialSlideDivisor = 3
+        const val CameraStartScale = 0.2f
+        const val PopExitScale = 0.85f
+        const val PushEnterScale = 0.9f
+        const val SinkBackScale = 0.92f
         val CameraOrigin = TransformOrigin(0.9f, 0.9f)
     }
 }
