@@ -25,6 +25,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -55,7 +56,9 @@ import com.picmorrow.resources.Res
 import com.picmorrow.resources.active_completed_tab
 import com.picmorrow.resources.active_title
 import com.picmorrow.ui.adaptive.LocalAdaptiveLayoutInfo
+import com.picmorrow.ui.motion.ConfettiBurst
 import com.picmorrow.ui.motion.PicmorrowMotion
+import com.picmorrow.ui.theme.ConfettiColors
 import com.picmorrow.ui.theme.PicmorrowTheme
 import com.picmorrow.ui.theme.isPicmorrowDarkTheme
 
@@ -76,6 +79,11 @@ fun HomeScreen(
     val colors = homeColors(darkTheme)
     val useSideNavigation = LocalAdaptiveLayoutInfo.current.useWideLayout
     val fabScroll = remember { FabScrollState() }
+    var confettiTrigger by remember { mutableIntStateOf(0) }
+    val completeWithConfetti: (Long) -> Unit = { taskId ->
+        confettiTrigger++
+        onCompleteClick(taskId)
+    }
 
     Surface(
         modifier = modifier.fillMaxSize(),
@@ -98,7 +106,7 @@ fun HomeScreen(
                     selectedCategory = selectedCategory,
                     onCategorySelected = { selectedCategory = it },
                     darkTheme = darkTheme,
-                    onCompleteClick = onCompleteClick,
+                    onCompleteClick = completeWithConfetti,
                     onTaskClick = onTaskClick,
                     onTakePhotoClick = onTakePhotoClick,
                     onSettingsClick = onSettingsClick,
@@ -123,6 +131,7 @@ fun HomeScreen(
                         modifier = Modifier.align(Alignment.BottomCenter),
                     )
                 }
+                ConfettiBurst(trigger = confettiTrigger, colors = ConfettiColors, modifier = Modifier.fillMaxSize())
             }
         }
     }

@@ -45,16 +45,21 @@ fun PhotoTaskList(
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         itemsIndexed(tasks, key = { _, task -> task.id }) { index, task ->
-            PhotoTaskCard(
+            SwipeToCompleteBox(
+                enabled = onCompleteClick != null,
+                onComplete = { onCompleteClick?.invoke(task.id) },
                 modifier = Modifier
                     .animateItem(fadeInSpec = null, placementSpec = PicmorrowMotion.snappy())
                     .cascadeIn(index, play = !hasEntered),
-                task = task,
-                colors = colors,
-                darkTheme = darkTheme,
-                onCompleteClick = onCompleteClick?.let { { it(task.id) } },
-                onClick = { onTaskClick(task.id) },
-            )
+            ) {
+                PhotoTaskCard(
+                    task = task,
+                    colors = colors,
+                    darkTheme = darkTheme,
+                    onCompleteClick = onCompleteClick?.let { { it(task.id) } },
+                    onClick = { onTaskClick(task.id) },
+                )
+            }
         }
     }
 }

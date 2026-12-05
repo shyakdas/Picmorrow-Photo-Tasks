@@ -7,11 +7,16 @@ import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -56,7 +61,19 @@ fun SaveTaskButton(
             contentAlignment = Alignment.Center,
             label = "saveLabel",
         ) { saving ->
-            Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            Row(
+                modifier = Modifier.fillMaxSize(),
+                horizontalArrangement = Arrangement.Center,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                if (saving) {
+                    CircularProgressIndicator(
+                        modifier = Modifier.size(SPINNER_SIZE),
+                        color = Color.White,
+                        strokeWidth = SPINNER_STROKE,
+                    )
+                    Spacer(Modifier.width(SPINNER_SPACING))
+                }
                 Text(
                     text = stringResource(
                         if (saving) Res.string.new_photo_task_saving else Res.string.new_photo_task_save,
@@ -95,3 +112,7 @@ private val SAVE_BUTTON_HEIGHT = 48.dp
 private val SAVE_BUTTON_CORNER_RADIUS = 24.dp
 private val SAVE_BUTTON_TEXT_SIZE = 16.sp
 private val SAVE_BUTTON_LINE_HEIGHT = 20.sp
+
+private val SPINNER_SIZE = 18.dp
+private val SPINNER_STROKE = 2.dp
+private val SPINNER_SPACING = 10.dp

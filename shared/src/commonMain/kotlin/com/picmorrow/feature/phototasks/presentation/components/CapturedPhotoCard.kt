@@ -2,6 +2,7 @@
 
 package com.picmorrow.feature.phototasks.presentation.components
 
+import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -17,10 +18,13 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -30,6 +34,8 @@ import com.picmorrow.feature.phototasks.presentation.screen.NewPhotoTaskColors
 import com.picmorrow.resources.Res
 import com.picmorrow.resources.ic_camera_off
 import com.picmorrow.resources.new_photo_task_retake
+import com.picmorrow.ui.motion.PicmorrowMotion
+import com.picmorrow.ui.motion.motionEnabled
 import com.picmorrow.ui.preview.PreviewUiMode
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
@@ -40,16 +46,25 @@ fun CapturedPhotoCard(
     colors: NewPhotoTaskColors,
     onRetakeClick: () -> Unit,
 ) {
+    // The fresh photo flips in like a Polaroid tossed onto the table, then develops.
+    val flip = remember { Animatable(if (motionEnabled()) FLIP_START_DEGREES else 0f) }
+    LaunchedEffect(Unit) { flip.animateTo(0f, PicmorrowMotion.bouncy()) }
     Box(
         modifier = Modifier
             .fillMaxWidth()
             .aspectRatio(PHOTO_ASPECT_RATIO)
+            .graphicsLayer {
+                rotationY = flip.value
+                rotationZ = flip.value / FLIP_TILT_DIVISOR
+                cameraDistance = FLIP_CAMERA_DISTANCE * density
+            }
             .clip(RoundedCornerShape(PHOTO_CORNER_RADIUS))
             .background(colors.inputBackground),
     ) {
         CapturedPhotoImage(
             photoPath = photoPath,
             modifier = Modifier.fillMaxSize(),
+            develop = true,
         )
 
         Surface(
@@ -119,3 +134,7 @@ private val RETAKE_ICON_SPACING = 5.dp
 private val RETAKE_TEXT_SIZE = 13.sp
 private val RETAKE_LINE_HEIGHT = 16.sp
 private val RetakeBackground = Color(0xCC171717)
+
+private const val FLIP_START_DEGREES = -75f
+private const val FLIP_TILT_DIVISOR = 10f
+private const val FLIP_CAMERA_DISTANCE = 14f

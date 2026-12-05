@@ -25,3 +25,12 @@ val LightNavigationBarBorder = Color(0xFFE2DFDC)
 val DarkNavigationBarBorder = Color(0xFF343332)
 val LightInactiveNavigationItem = Color(0xFF96928E)
 val DarkInactiveNavigationItem = Color(0xFFA09D99)
+
+/** Celebration palette for confetti: brand coral plus friendly accents that read on light and dark. */
+val ConfettiColors = listOf(
+    Color(0xFFE8654A),
+    Color(0xFFFFC145),
+    Color(0xFF3CC4A8),
+    Color(0xFF6C8CFF),
+    Color(0xFFFF8FB1),
+)
