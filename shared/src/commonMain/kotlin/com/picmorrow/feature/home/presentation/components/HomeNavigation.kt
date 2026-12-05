@@ -45,6 +45,7 @@ import com.picmorrow.resources.active_title
 import com.picmorrow.resources.ic_bottom_check
 import com.picmorrow.resources.ic_filter_grid
 import com.picmorrow.ui.motion.PicmorrowMotion
+import com.picmorrow.ui.motion.bumpOn
 import com.picmorrow.ui.motion.motionEnabled
 import com.picmorrow.ui.motion.pressBounce
 import com.picmorrow.ui.motion.rememberHaptics
@@ -57,6 +58,7 @@ internal fun HomeSideNavigation(
     selectedTab: HomeTab,
     colors: HomeColors,
     onTabSelected: (HomeTab) -> Unit,
+    completedBump: Int = 0,
 ) {
     Surface(
         modifier = Modifier.fillMaxHeight().width(SIDE_NAVIGATION_WIDTH),
@@ -85,6 +87,7 @@ internal fun HomeSideNavigation(
                 selected = selectedTab == HomeTab.Completed,
                 onClick = { onTabSelected(HomeTab.Completed) },
                 colors = colors,
+                bump = completedBump,
                 modifier = Modifier.fillMaxWidth(),
             )
         }
@@ -97,6 +100,7 @@ internal fun HomeBottomBar(
     colors: HomeColors,
     onTabSelected: (HomeTab) -> Unit,
     modifier: Modifier = Modifier,
+    completedBump: Int = 0,
 ) {
     Surface(
         modifier = modifier.fillMaxWidth(),
@@ -128,6 +132,7 @@ internal fun HomeBottomBar(
                 selected = selectedTab == HomeTab.Completed,
                 onClick = { onTabSelected(HomeTab.Completed) },
                 colors = colors,
+                bump = completedBump,
                 modifier = Modifier.weight(1f),
             )
         }
@@ -141,6 +146,7 @@ private fun BottomBarItem(
     onClick: () -> Unit,
     colors: HomeColors,
     modifier: Modifier = Modifier,
+    bump: Int = 0,
 ) {
     val contentColor by animateColorAsState(
         if (selected) MaterialTheme.colorScheme.primary else colors.inactiveBottomItem,
@@ -163,7 +169,7 @@ private fun BottomBarItem(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center,
         ) {
-            BottomBarIcon(iconRes = item.iconRes, selected = selected, tint = contentColor)
+            BottomBarIcon(iconRes = item.iconRes, selected = selected, tint = contentColor, bump = bump)
 
             Spacer(modifier = Modifier.height(BOTTOM_BAR_LABEL_TOP_SPACING))
 
@@ -180,7 +186,7 @@ private fun BottomBarItem(
 
 /** A springy pill grows behind the selected icon, and the icon pops up a little. */
 @Composable
-private fun BottomBarIcon(iconRes: DrawableResource, selected: Boolean, tint: Color) {
+private fun BottomBarIcon(iconRes: DrawableResource, selected: Boolean, tint: Color, bump: Int) {
     val pillWidth by animateDpAsState(
         targetValue = if (selected) PILL_SELECTED_WIDTH else PILL_IDLE_WIDTH,
         animationSpec = PicmorrowMotion.bouncy(),
@@ -193,6 +199,7 @@ private fun BottomBarIcon(iconRes: DrawableResource, selected: Boolean, tint: Co
     val pillColor = MaterialTheme.colorScheme.primary.copy(alpha = PILL_COLOR_ALPHA)
     Box(
         modifier = Modifier
+            .bumpOn(bump)
             .size(width = pillWidth, height = PILL_HEIGHT)
             .graphicsLayer { alpha = pillAlpha }
             .background(pillColor, RoundedCornerShape(PILL_HEIGHT / 2)),

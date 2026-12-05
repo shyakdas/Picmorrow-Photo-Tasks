@@ -49,6 +49,7 @@ import com.picmorrow.ui.motion.motionEnabled
 import com.picmorrow.ui.motion.pressBounce
 import com.picmorrow.ui.motion.rememberHaptics
 import com.picmorrow.ui.motion.sharedTaskPhoto
+import com.picmorrow.ui.motion.sheenOnce
 import com.picmorrow.ui.motion.tiltOnTouch
 import com.picmorrow.ui.preview.PreviewUiMode
 import com.picmorrow.ui.theme.Coral
@@ -83,7 +84,8 @@ fun PhotoTaskCard(
         modifier = modifier
             .fillMaxWidth()
             .pressBounce(cardInteraction, pressedScale = CardPressedScale)
-            .tiltOnTouch(),
+            .tiltOnTouch()
+            .then(if (task.completedAtMillis != null) Modifier.sheenOnce(16.dp) else Modifier),
         interactionSource = cardInteraction,
         shape = RoundedCornerShape(16.dp),
         color = colors.cardBackground,

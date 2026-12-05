@@ -48,7 +48,11 @@ internal class NavTransitions(private val reduceMotion: Boolean) {
         when {
             reduceMotion -> fadeOut(fade())
             initialState.isCamera() -> fadeOut(fade()) + scaleOut(slideScale(), CameraStartScale, CameraOrigin)
-            else -> slideOutOfContainer(SlideDirection.End, slide(), ::partialOffset) + fadeOut(fade())
+            // Going back the screen shrinks away like a card being put down; the system back gesture
+            // (Android predictive back, iOS swipe) scrubs this same animation with the finger.
+            else -> slideOutOfContainer(SlideDirection.End, slide(), ::partialOffset) +
+                fadeOut(fade()) +
+                scaleOut(slideScale(), PopExitScale)
         }
     }
 
@@ -65,6 +69,7 @@ internal class NavTransitions(private val reduceMotion: Boolean) {
     private companion object {
         const val PartialSlideDivisor = 4
         const val CameraStartScale = 0.85f
+        const val PopExitScale = 0.9f
         val CameraOrigin = TransformOrigin(0.9f, 0.9f)
     }
 }

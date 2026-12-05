@@ -14,13 +14,16 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
@@ -36,6 +39,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
@@ -56,6 +60,7 @@ import com.picmorrow.resources.Res
 import com.picmorrow.resources.active_completed_tab
 import com.picmorrow.resources.active_title
 import com.picmorrow.ui.adaptive.LocalAdaptiveLayoutInfo
+import com.picmorrow.ui.motion.CompletionFlight
 import com.picmorrow.ui.motion.ConfettiBurst
 import com.picmorrow.ui.motion.PicmorrowMotion
 import com.picmorrow.ui.theme.ConfettiColors
@@ -80,6 +85,7 @@ fun HomeScreen(
     val useSideNavigation = LocalAdaptiveLayoutInfo.current.useWideLayout
     val fabScroll = remember { FabScrollState() }
     var confettiTrigger by remember { mutableIntStateOf(0) }
+    var completedBump by remember { mutableIntStateOf(0) }
     val completeWithConfetti: (Long) -> Unit = { taskId ->
         confettiTrigger++
         onCompleteClick(taskId)
@@ -95,6 +101,7 @@ fun HomeScreen(
                     selectedTab = selectedTab,
                     colors = colors,
                     onTabSelected = { selectedTab = it },
+                    completedBump = completedBump,
                 )
             }
 
@@ -129,9 +136,15 @@ fun HomeScreen(
                         colors = colors,
                         onTabSelected = { selectedTab = it },
                         modifier = Modifier.align(Alignment.BottomCenter),
+                        completedBump = completedBump,
                     )
                 }
                 ConfettiBurst(trigger = confettiTrigger, colors = ConfettiColors, modifier = Modifier.fillMaxSize())
+                CompletionFlightToTab(
+                    trigger = confettiTrigger,
+                    sideNavigation = useSideNavigation,
+                    onLanded = { completedBump++ },
+                )
             }
         }
     }
@@ -298,6 +311,28 @@ private val previewTasks = listOf(
     PhotoTask(2, "", TaskCategory.Buy, "Check this bulb size", "", null, null),
 )
 
+/** A check orb flies from the middle of the screen into the Completed tab, which bumps when it lands. */
+@Composable
+private fun CompletionFlightToTab(trigger: Int, sideNavigation: Boolean, onLanded: () -> Unit) {
+    val density = LocalDensity.current
+    val navigationBottom = WindowInsets.navigationBars.getBottom(density).toFloat()
+    val barHeight = with(density) { BOTTOM_BAR_HEIGHT.toPx() }
+    CompletionFlight(
+        trigger = trigger,
+        color = MaterialTheme.colorScheme.primary,
+        // Bottom bar: Completed is the right half. Side rail: it hugs the left edge of this pane.
+        target = { size ->
+            if (sideNavigation) {
+                Offset(0f, size.height * SIDE_TARGET_HEIGHT_FRACTION)
+            } else {
+                Offset(size.width * BOTTOM_TARGET_X_FRACTION, size.height - navigationBottom - barHeight / 2f)
+            }
+        },
+        modifier = Modifier.fillMaxSize(),
+        onLanded = onLanded,
+    )
+}
+
 /** The camera FAB tucks away while the list scrolls down and pops back when it scrolls up. */
 @Stable
 private class FabScrollState {
@@ -327,6 +362,8 @@ private fun AnimatedContentTransitionScope<HomeTab>.homeTabTransition(
 private val SCREEN_HORIZONTAL_PADDING = 20.dp
 private const val TAB_SLIDE_DIVISOR = 5
 private const val FAB_SCROLL_THRESHOLD = 6f
+private const val BOTTOM_TARGET_X_FRACTION = 0.75f
+private const val SIDE_TARGET_HEIGHT_FRACTION = 0.2f
 private val FILTER_TOP_SPACING = 20.dp
 private val COMPLETED_LIST_TOP_SPACING = 16.dp
 private val BOTTOM_BAR_HEIGHT = 72.dp
