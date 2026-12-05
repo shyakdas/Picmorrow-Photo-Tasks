@@ -60,6 +60,8 @@ import com.picmorrow.resources.Res
 import com.picmorrow.resources.active_completed_tab
 import com.picmorrow.resources.active_title
 import com.picmorrow.ui.adaptive.LocalAdaptiveLayoutInfo
+import com.picmorrow.ui.mascot.KaiClip
+import com.picmorrow.ui.mascot.LocalMascot
 import com.picmorrow.ui.motion.CompletionFlight
 import com.picmorrow.ui.motion.ConfettiBurst
 import com.picmorrow.ui.motion.PicmorrowMotion
@@ -85,7 +87,11 @@ fun HomeScreen(
     val useSideNavigation = LocalAdaptiveLayoutInfo.current.useWideLayout
     val fabScroll = remember { FabScrollState() }
     val celebration = remember { HomeCelebration() }
-    val completeWithConfetti = celebration.celebrating(onCompleteClick)
+    val mascot = LocalMascot.current
+    val completeWithConfetti = celebration.celebrating { taskId ->
+        mascot.cheer(KaiClip.Wow)
+        onCompleteClick(taskId)
+    }
 
     Surface(
         modifier = modifier.fillMaxSize(),

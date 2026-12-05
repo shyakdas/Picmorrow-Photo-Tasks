@@ -3,6 +3,7 @@ package com.picmorrow.navigation
 import androidx.compose.animation.AnimatedContentScope
 import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.animation.SharedTransitionLayout
+import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -27,6 +28,10 @@ import com.picmorrow.feature.settings.presentation.screen.AboutScreen
 import com.picmorrow.feature.settings.presentation.screen.PrivacyPolicyScreen
 import com.picmorrow.feature.settings.presentation.screen.SettingsRoute
 import com.picmorrow.feature.taskdetails.presentation.screen.TaskDetailsRoute
+import com.picmorrow.ui.mascot.KaiClip
+import com.picmorrow.ui.mascot.LocalMascot
+import com.picmorrow.ui.mascot.MascotController
+import com.picmorrow.ui.mascot.MascotOverlay
 import com.picmorrow.ui.motion.LocalNavAnimatedVisibilityScope
 import com.picmorrow.ui.motion.LocalSharedTransitionScope
 import com.picmorrow.ui.motion.motionEnabled
@@ -50,20 +55,27 @@ fun PicmorrowNavHost(
     val reduceMotion = !motionEnabled()
     val transitions = remember(reduceMotion) { NavTransitions(reduceMotion) }
 
-    // The shared-transition scope lets a task photo fly from its list card into Task details.
-    SharedTransitionLayout(modifier = modifier) {
-        CompositionLocalProvider(LocalSharedTransitionScope provides this) {
-            NavHost(
-                navController = navController,
-                startDestination = startDestination,
-                enterTransition = transitions.enter,
-                exitTransition = transitions.exit,
-                popEnterTransition = transitions.popEnter,
-                popExitTransition = transitions.popExit,
-            ) {
-                appDestinations(navController)
+    // Kai lives above every screen so a cheer survives the navigation that follows it.
+    val mascot = remember { MascotController() }
+    Box(modifier = modifier) {
+        CompositionLocalProvider(LocalMascot provides mascot) {
+            // The shared-transition scope lets a task photo fly from its list card into Task details.
+            SharedTransitionLayout {
+                CompositionLocalProvider(LocalSharedTransitionScope provides this) {
+                    NavHost(
+                        navController = navController,
+                        startDestination = startDestination,
+                        enterTransition = transitions.enter,
+                        exitTransition = transitions.exit,
+                        popEnterTransition = transitions.popEnter,
+                        popExitTransition = transitions.popExit,
+                    ) {
+                        appDestinations(navController)
+                    }
+                }
             }
         }
+        MascotOverlay(controller = mascot)
     }
 }
 
@@ -190,6 +202,7 @@ private fun NavGraphBuilder.newPhotoTaskDestination(navController: NavHostContro
                 ?.read { getStringOrNull(AppDestination.NewPhotoTask.CategoryArg) }
                 .let(PhotoTaskCategory::fromName)
                 ?: PhotoTaskCategory.Parking
+        val mascot = LocalMascot.current
 
         NewPhotoTaskRoute(
             photoPath = photoPath,
@@ -201,6 +214,7 @@ private fun NavGraphBuilder.newPhotoTaskDestination(navController: NavHostContro
                 navController.navigateUp()
             },
             onSaved = {
+                mascot.cheer(KaiClip.GotIt)
                 navController.navigate(AppDestination.Home.route) {
                     popUpTo(navController.graph.id)
                     launchSingleTop = true

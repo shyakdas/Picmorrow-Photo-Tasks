@@ -69,6 +69,7 @@ kotlin {
             implementation(libs.koin.compose.viewmodel)
             api(libs.kotlinx.datetime)
             implementation(libs.kermit)
+            implementation(libs.compottie)
         }
         androidMain.dependencies {
             implementation(libs.koin.android.versioned)

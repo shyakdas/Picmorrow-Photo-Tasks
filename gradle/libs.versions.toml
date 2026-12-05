@@ -30,8 +30,10 @@ jetbrainsNavigationEvent = "1.1.0"
 jetbrainsWindow = "1.5.1"
 kotlinxDatetime = "0.7.1"
 kermit = "2.2.0"
+compottie = "2.4.0"
 
 [libraries]
+compottie = { module = "io.github.alexzhirkevich:compottie", version.ref = "compottie" }
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
 junit = { group = "junit", name = "junit", version.ref = "junit" }
 androidx-junit = { group = "androidx.test.ext", name = "junit", version.ref = "junitVersion" }

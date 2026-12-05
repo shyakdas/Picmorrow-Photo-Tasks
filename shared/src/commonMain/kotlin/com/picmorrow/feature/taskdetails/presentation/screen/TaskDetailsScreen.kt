@@ -64,6 +64,8 @@ import com.picmorrow.resources.task_details_completing
 import com.picmorrow.resources.task_details_done_stamp
 import com.picmorrow.resources.task_details_mark_done
 import com.picmorrow.resources.task_details_notes
+import com.picmorrow.ui.mascot.KaiClip
+import com.picmorrow.ui.mascot.LocalMascot
 import com.picmorrow.ui.motion.ConfettiBurst
 import com.picmorrow.ui.motion.FlipCard
 import com.picmorrow.ui.motion.PicmorrowMotion
@@ -242,6 +244,7 @@ private fun TaskDetailsContent(
     val scrollState = rememberScrollState()
     val parallax = motionEnabled()
     val haptics = rememberHaptics()
+    val mascot = LocalMascot.current
     // Completing the task while this screen is open earns a confetti burst and a success haptic.
     var confettiTrigger by remember { mutableIntStateOf(0) }
     val wasActive = remember { BooleanHolder(active) }
@@ -249,6 +252,7 @@ private fun TaskDetailsContent(
         if (wasActive.value && !active) {
             confettiTrigger++
             haptics.confirm()
+            mascot.cheer(KaiClip.Wow)
         }
         wasActive.value = active
     }
