@@ -133,4 +133,6 @@
     <string name="reminder_picker_ok">OK</string>
     <string name="reminder_notification_title">Task reminder</string>
     <string name="reminder_picker_cancel">Cancel</string>
+    <string name="mascot_got_it">Got it!</string>
+    <string name="mascot_wow">Wow, done!</string>
 </resources>

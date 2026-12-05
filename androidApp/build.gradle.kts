@@ -118,6 +118,7 @@ tasks.register<JacocoReport>("jacocoTestReport") {
             "**/ui/theme/**",
             // Compose animation modifiers and nav transitions: visual only, checked by snapshots and by hand.
             "**/ui/motion/**",
+            "**/ui/mascot/**",
             "**/navigation/NavTransitions*.*",
             "**/PicmorrowAppKt*.*",
             // Generated code: Compose resource accessors and Room implementations.

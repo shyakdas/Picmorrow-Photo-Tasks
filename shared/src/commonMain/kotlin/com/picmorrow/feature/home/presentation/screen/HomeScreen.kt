@@ -60,6 +60,8 @@ import com.picmorrow.resources.Res
 import com.picmorrow.resources.active_completed_tab
 import com.picmorrow.resources.active_title
 import com.picmorrow.ui.adaptive.LocalAdaptiveLayoutInfo
+import com.picmorrow.ui.mascot.KaiClip
+import com.picmorrow.ui.mascot.LocalMascot
 import com.picmorrow.ui.motion.CompletionFlight
 import com.picmorrow.ui.motion.ConfettiBurst
 import com.picmorrow.ui.motion.PicmorrowMotion
@@ -85,7 +87,8 @@ fun HomeScreen(
     val useSideNavigation = LocalAdaptiveLayoutInfo.current.useWideLayout
     val fabScroll = remember { FabScrollState() }
     val celebration = remember { HomeCelebration() }
-    val completeWithConfetti = celebration.celebrating(onCompleteClick)
+    val mascot = LocalMascot.current
+    val completeWithConfetti = celebration.celebrating(onCompleteClick) { mascot.cheer(KaiClip.Wow) }
 
     Surface(
         modifier = modifier.fillMaxSize(),
@@ -331,9 +334,10 @@ private class HomeCelebration {
     var confetti by mutableIntStateOf(0)
     var completedBump by mutableIntStateOf(0)
 
-    /** Wraps [onComplete] so completing a task also fires the celebration. */
-    fun celebrating(onComplete: (Long) -> Unit): (Long) -> Unit = { taskId ->
+    /** Wraps [onComplete] so completing a task also fires the confetti and [onCelebrate]. */
+    fun celebrating(onComplete: (Long) -> Unit, onCelebrate: () -> Unit = {}): (Long) -> Unit = { taskId ->
         confetti++
+        onCelebrate()
         onComplete(taskId)
     }
 }

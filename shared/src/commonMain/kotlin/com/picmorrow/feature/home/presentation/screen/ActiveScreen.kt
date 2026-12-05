@@ -41,6 +41,7 @@ fun ActiveScreen(
                 bodyRes = Res.string.active_empty_body,
                 actionRes = Res.string.active_take_photo,
                 iconRes = Res.drawable.ic_empty_camera,
+                showMascot = true,
             ),
             colors = colors,
             onActionClick = onTakePhotoClick,
