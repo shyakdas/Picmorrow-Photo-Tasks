@@ -17,16 +17,19 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.semantics.maxTextLength
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.picmorrow.feature.phototasks.presentation.screen.NewPhotoTaskColors
@@ -48,27 +51,15 @@ fun LabeledInput(
     value: String,
     onValueChange: (String) -> Unit,
     placeholder: String,
-    minHeight: androidx.compose.ui.unit.Dp,
+    minHeight: Dp,
     maxLength: Int,
     colors: NewPhotoTaskColors,
     singleLine: Boolean = true,
 ) {
     val count = value.codePointLength()
     val atLimit = count == maxLength
-    // The border warms to coral and thickens a little while the field has focus.
     val interactionSource = remember { MutableInteractionSource() }
-    val focused by interactionSource.collectIsFocusedAsState()
-    val borderColor by animateColorAsState(
-        when {
-            atLimit -> colors.limitReached
-            focused -> Coral
-            else -> colors.border
-        },
-    )
-    val borderWidth by animateDpAsState(
-        targetValue = if (focused) INPUT_FOCUSED_BORDER_WIDTH else INPUT_BORDER_WIDTH,
-        animationSpec = PicmorrowMotion.snappy(),
-    )
+    val border = rememberInputBorder(interactionSource, atLimit, colors)
 
     FieldLabel(text = label, colors = colors)
 
@@ -96,8 +87,8 @@ fun LabeledInput(
             .clip(RoundedCornerShape(INPUT_CORNER_RADIUS))
             .background(colors.inputBackground)
             .border(
-                width = borderWidth,
-                color = borderColor,
+                width = border.width,
+                color = border.color,
                 shape = RoundedCornerShape(INPUT_CORNER_RADIUS),
             )
             .padding(
@@ -125,6 +116,33 @@ fun LabeledInput(
         colors = colors,
         atLimit = atLimit,
     )
+}
+
+private class InputBorder(widthState: State<Dp>, colorState: State<Color>) {
+    val width by widthState
+    val color by colorState
+}
+
+/** The border warms to coral and thickens a little while the field has focus. */
+@Composable
+private fun rememberInputBorder(
+    interactionSource: MutableInteractionSource,
+    atLimit: Boolean,
+    colors: NewPhotoTaskColors,
+): InputBorder {
+    val focused by interactionSource.collectIsFocusedAsState()
+    val color = animateColorAsState(
+        when {
+            atLimit -> colors.limitReached
+            focused -> Coral
+            else -> colors.border
+        },
+    )
+    val width = animateDpAsState(
+        targetValue = if (focused) INPUT_FOCUSED_BORDER_WIDTH else INPUT_BORDER_WIDTH,
+        animationSpec = PicmorrowMotion.snappy(),
+    )
+    return remember(width, color) { InputBorder(width, color) }
 }
 
 @Composable

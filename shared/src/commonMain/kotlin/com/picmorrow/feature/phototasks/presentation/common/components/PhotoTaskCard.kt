@@ -64,9 +64,11 @@ fun PhotoTaskCard(
     modifier: Modifier = Modifier,
 ) {
     val category = PhotoTaskCategory.of(task.category)
+    val cardInteraction = remember { MutableInteractionSource() }
     Surface(
         onClick = onClick,
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier.fillMaxWidth().pressBounce(cardInteraction, pressedScale = CardPressedScale),
+        interactionSource = cardInteraction,
         shape = RoundedCornerShape(16.dp),
         color = colors.cardBackground,
         border = BorderStroke(1.dp, colors.cardBorder),

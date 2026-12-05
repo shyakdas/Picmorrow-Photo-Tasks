@@ -67,11 +67,9 @@ fun Modifier.shakeOn(trigger: Any?): Modifier = composed {
                 targetValue = 0f,
                 animationSpec = keyframes {
                     durationMillis = ShakeDurationMillis
-                    -ShakeDistance at 60
-                    ShakeDistance at 120
-                    -ShakeDistance * 0.6f at 180
-                    ShakeDistance * 0.6f at 240
-                    -ShakeDistance * 0.3f at 300
+                    ShakeSwings.forEachIndexed { step, swing ->
+                        ShakeDistance * swing at ShakeStepMillis * (step + 1)
+                    }
                 },
             )
         }
@@ -91,9 +89,9 @@ fun Modifier.wiggleOnSelect(selected: Boolean): Modifier = composed {
                 targetValue = 0f,
                 animationSpec = keyframes {
                     durationMillis = WiggleDurationMillis
-                    -WiggleDegrees at 80
-                    WiggleDegrees at 160
-                    -WiggleDegrees * 0.5f at 240
+                    WiggleSwings.forEachIndexed { step, swing ->
+                        WiggleDegrees * swing at WiggleStepMillis * (step + 1)
+                    }
                 },
             )
         }
@@ -113,5 +111,12 @@ private const val CascadeTiltDegrees = -3f
 private const val CascadeStartScale = 0.92f
 private const val ShakeDurationMillis = 360
 private const val ShakeDistance = 10f
+private const val ShakeStepMillis = 60
+private const val ShakeSecondSwing = 0.6f
+private const val ShakeThirdSwing = 0.3f
+private val ShakeSwings = listOf(-1f, 1f, -ShakeSecondSwing, ShakeSecondSwing, -ShakeThirdSwing)
 private const val WiggleDurationMillis = 400
 private const val WiggleDegrees = 12f
+private const val WiggleStepMillis = 80
+private const val WiggleLastSwing = 0.5f
+private val WiggleSwings = listOf(-1f, 1f, -WiggleLastSwing)

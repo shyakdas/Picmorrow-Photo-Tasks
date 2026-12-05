@@ -146,19 +146,8 @@ private fun BottomBarItem(
         if (selected) MaterialTheme.colorScheme.primary else colors.inactiveBottomItem,
     )
     val labelWeight = if (selected) FontWeight.Bold else FontWeight.Medium
-    // A springy pill grows behind the selected icon, and the icon pops up a little.
-    val pillWidth by animateDpAsState(
-        targetValue = if (selected) PILL_SELECTED_WIDTH else PILL_IDLE_WIDTH,
-        animationSpec = PicmorrowMotion.bouncy(),
-    )
-    val pillAlpha by animateFloatAsState(if (selected) 1f else 0f, PicmorrowMotion.snappy())
-    val iconScale by animateFloatAsState(
-        targetValue = if (selected && motionEnabled()) SELECTED_ICON_SCALE else 1f,
-        animationSpec = PicmorrowMotion.bouncy(),
-    )
     val haptics = rememberHaptics()
     val interactionSource = remember { MutableInteractionSource() }
-    val pillColor = MaterialTheme.colorScheme.primary.copy(alpha = PILL_COLOR_ALPHA)
 
     Surface(
         modifier = modifier.height(BOTTOM_BAR_HEIGHT),
@@ -174,25 +163,7 @@ private fun BottomBarItem(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center,
         ) {
-            Box(
-                modifier = Modifier
-                    .size(width = pillWidth, height = PILL_HEIGHT)
-                    .graphicsLayer { alpha = pillAlpha }
-                    .background(pillColor, RoundedCornerShape(PILL_HEIGHT / 2)),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(
-                    painter = painterResource(item.iconRes),
-                    contentDescription = null,
-                    modifier = Modifier
-                        .size(BOTTOM_BAR_ICON_SIZE)
-                        .graphicsLayer {
-                            scaleX = iconScale
-                            scaleY = iconScale
-                        },
-                    tint = contentColor,
-                )
-            }
+            BottomBarIcon(iconRes = item.iconRes, selected = selected, tint = contentColor)
 
             Spacer(modifier = Modifier.height(BOTTOM_BAR_LABEL_TOP_SPACING))
 
@@ -204,6 +175,40 @@ private fun BottomBarItem(
                 fontWeight = labelWeight,
             )
         }
+    }
+}
+
+/** A springy pill grows behind the selected icon, and the icon pops up a little. */
+@Composable
+private fun BottomBarIcon(iconRes: DrawableResource, selected: Boolean, tint: Color) {
+    val pillWidth by animateDpAsState(
+        targetValue = if (selected) PILL_SELECTED_WIDTH else PILL_IDLE_WIDTH,
+        animationSpec = PicmorrowMotion.bouncy(),
+    )
+    val pillAlpha by animateFloatAsState(if (selected) 1f else 0f, PicmorrowMotion.snappy())
+    val iconScale by animateFloatAsState(
+        targetValue = if (selected && motionEnabled()) SELECTED_ICON_SCALE else 1f,
+        animationSpec = PicmorrowMotion.bouncy(),
+    )
+    val pillColor = MaterialTheme.colorScheme.primary.copy(alpha = PILL_COLOR_ALPHA)
+    Box(
+        modifier = Modifier
+            .size(width = pillWidth, height = PILL_HEIGHT)
+            .graphicsLayer { alpha = pillAlpha }
+            .background(pillColor, RoundedCornerShape(PILL_HEIGHT / 2)),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(
+            painter = painterResource(iconRes),
+            contentDescription = null,
+            modifier = Modifier
+                .size(BOTTOM_BAR_ICON_SIZE)
+                .graphicsLayer {
+                    scaleX = iconScale
+                    scaleY = iconScale
+                },
+            tint = tint,
+        )
     }
 }
 

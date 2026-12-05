@@ -44,7 +44,10 @@ fun EmptyIcon(
     val float by rememberInfiniteTransition(label = "emptyIconFloat").animateFloat(
         initialValue = -1f,
         targetValue = 1f,
-        animationSpec = infiniteRepeatable(tween(FLOAT_PERIOD_MILLIS, easing = FastOutSlowInEasing), RepeatMode.Reverse),
+        animationSpec = infiniteRepeatable(
+            tween(FLOAT_PERIOD_MILLIS, easing = FastOutSlowInEasing),
+            RepeatMode.Reverse,
+        ),
         label = "emptyIconFloatValue",
     )
     Surface(

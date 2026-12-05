@@ -7,6 +7,8 @@ import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -54,15 +56,17 @@ fun SaveTaskButton(
             contentAlignment = Alignment.Center,
             label = "saveLabel",
         ) { saving ->
-            Text(
-                text = stringResource(
-                    if (saving) Res.string.new_photo_task_saving else Res.string.new_photo_task_save,
-                ),
-                color = Color.White,
-                fontSize = SAVE_BUTTON_TEXT_SIZE,
-                lineHeight = SAVE_BUTTON_LINE_HEIGHT,
-                fontWeight = FontWeight.Bold,
-            )
+            Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                Text(
+                    text = stringResource(
+                        if (saving) Res.string.new_photo_task_saving else Res.string.new_photo_task_save,
+                    ),
+                    color = Color.White,
+                    fontSize = SAVE_BUTTON_TEXT_SIZE,
+                    lineHeight = SAVE_BUTTON_LINE_HEIGHT,
+                    fontWeight = FontWeight.Bold,
+                )
+            }
         }
     }
 }
