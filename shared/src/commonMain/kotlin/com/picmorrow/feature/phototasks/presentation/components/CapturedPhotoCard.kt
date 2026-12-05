@@ -47,7 +47,8 @@ fun CapturedPhotoCard(
     onRetakeClick: () -> Unit,
 ) {
     // The fresh photo flips in like a Polaroid tossed onto the table, then develops.
-    val flip = remember { Animatable(if (motionEnabled()) FLIP_START_DEGREES else 0f) }
+    val animate = motionEnabled()
+    val flip = remember { Animatable(if (animate) FLIP_START_DEGREES else 0f) }
     LaunchedEffect(Unit) { flip.animateTo(0f, PicmorrowMotion.bouncy()) }
     Box(
         modifier = Modifier

@@ -41,20 +41,17 @@ fun SwipeToCompleteBox(
     }
     val haptics = rememberHaptics()
     val currentOnComplete by rememberUpdatedState(onComplete)
-    val state = rememberSwipeToDismissBoxState(
-        confirmValueChange = { value ->
-            val complete = value == SwipeToDismissBoxValue.StartToEnd
-            if (complete) {
-                haptics.confirm()
-                currentOnComplete()
-            }
-            complete
-        },
-    )
+    val state = rememberSwipeToDismissBoxState()
     SwipeToDismissBox(
         state = state,
         modifier = modifier,
         enableDismissFromEndToStart = false,
+        onDismiss = { direction ->
+            if (direction == SwipeToDismissBoxValue.StartToEnd) {
+                haptics.confirm()
+                currentOnComplete()
+            }
+        },
         backgroundContent = { SwipeCompleteBackground(state) },
     ) {
         content()

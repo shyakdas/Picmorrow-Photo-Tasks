@@ -22,7 +22,6 @@ import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.ColorMatrix
-import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -44,15 +43,26 @@ fun CapturedPhotoImage(
     maxPreviewSize: Int = PHOTO_PREVIEW_MAX_SIZE,
     develop: Boolean = false,
 ) {
-    val imageBitmap by produceState<ImageBitmap?>(initialValue = null, photoPath, maxPreviewSize) {
-        value = withContext(Dispatchers.IO) {
-            runCatching { decodePhotoPreview(photoPath, maxPreviewSize) }.getOrNull()
+    val imageBitmap by produceState(
+        initialValue = PhotoPreviewCache.best(photoPath, maxPreviewSize)?.bitmap,
+        photoPath,
+        maxPreviewSize,
+    ) {
+        val cached = PhotoPreviewCache.best(photoPath, maxPreviewSize)
+        if (cached != null) value = cached.bitmap
+        if (cached?.exact != true) {
+            val decoded = withContext(Dispatchers.IO) {
+                runCatching { decodePhotoPreview(photoPath, maxPreviewSize) }.getOrNull()
+            }
+            if (decoded != null) PhotoPreviewCache.put(photoPath, maxPreviewSize, decoded)
+            value = decoded ?: value
         }
     }
 
     val loadedBitmap = imageBitmap
     // "Develop" like an instant photo: starts washed out and grey, then blooms into full colour.
-    val developProgress = remember { Animatable(if (develop && motionEnabled()) 0f else 1f) }
+    val animateDevelop = develop && motionEnabled()
+    val developProgress = remember { Animatable(if (animateDevelop) 0f else 1f) }
     LaunchedEffect(loadedBitmap != null) {
         if (loadedBitmap != null) developProgress.animateTo(1f, tween(DEVELOP_MILLIS, easing = LinearOutSlowInEasing))
     }

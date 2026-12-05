@@ -25,7 +25,13 @@ fun FlipCard(
         animationSpec = if (animate) spring(dampingRatio = FlipDamping, stiffness = FlipStiffness) else spring(),
         label = "flipCard",
     )
-    val shownRotation = if (animate) rotation else if (flipped) HalfTurn else 0f
+    val shownRotation = if (animate) {
+        rotation
+    } else if (flipped) {
+        HalfTurn
+    } else {
+        0f
+    }
     Box(
         modifier = modifier.graphicsLayer {
             rotationY = shownRotation

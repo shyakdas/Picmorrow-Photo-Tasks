@@ -378,7 +378,8 @@ private fun TaskDetailsContent(
 /** Back of the photo card: the photo, dimmed, with a rubber-stamp DONE that thumps down onto it. */
 @Composable
 private fun DoneStampFace(task: PhotoTask) {
-    val stampScale = remember { Animatable(if (motionEnabled()) STAMP_START_SCALE else 1f) }
+    val animate = motionEnabled()
+    val stampScale = remember { Animatable(if (animate) STAMP_START_SCALE else 1f) }
     LaunchedEffect(Unit) { stampScale.animateTo(1f, PicmorrowMotion.bouncy()) }
     Box(
         modifier = Modifier.fillMaxSize().clip(RoundedCornerShape(16.dp)),

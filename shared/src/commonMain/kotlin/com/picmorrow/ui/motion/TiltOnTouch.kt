@@ -42,11 +42,14 @@ fun Modifier.tiltOnTouch(
             awaitEachGesture {
                 val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Final)
                 tilt.aim(scope, down.position, size.width.toFloat(), size.height.toFloat(), maxDegrees)
-                while (true) {
+                var tracking = true
+                while (tracking) {
                     val event = awaitPointerEvent(PointerEventPass.Final)
-                    val change = event.changes.firstOrNull { it.id == down.id } ?: break
-                    if (!change.pressed || change.isConsumed) break
-                    tilt.aim(scope, change.position, size.width.toFloat(), size.height.toFloat(), maxDegrees)
+                    val change = event.changes.firstOrNull { it.id == down.id }
+                    tracking = change != null && change.pressed && !change.isConsumed
+                    if (change != null && tracking) {
+                        tilt.aim(scope, change.position, size.width.toFloat(), size.height.toFloat(), maxDegrees)
+                    }
                 }
                 tilt.release(scope)
             }

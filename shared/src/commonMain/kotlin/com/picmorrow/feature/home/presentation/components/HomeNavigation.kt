@@ -83,11 +83,11 @@ internal fun HomeSideNavigation(
                 item = HomeBottomBarItem(
                     iconRes = Res.drawable.ic_bottom_check,
                     label = stringResource(Res.string.active_completed_tab),
+                    bump = completedBump,
                 ),
                 selected = selectedTab == HomeTab.Completed,
                 onClick = { onTabSelected(HomeTab.Completed) },
                 colors = colors,
-                bump = completedBump,
                 modifier = Modifier.fillMaxWidth(),
             )
         }
@@ -128,11 +128,11 @@ internal fun HomeBottomBar(
                 item = HomeBottomBarItem(
                     iconRes = Res.drawable.ic_bottom_check,
                     label = stringResource(Res.string.active_completed_tab),
+                    bump = completedBump,
                 ),
                 selected = selectedTab == HomeTab.Completed,
                 onClick = { onTabSelected(HomeTab.Completed) },
                 colors = colors,
-                bump = completedBump,
                 modifier = Modifier.weight(1f),
             )
         }
@@ -146,7 +146,6 @@ private fun BottomBarItem(
     onClick: () -> Unit,
     colors: HomeColors,
     modifier: Modifier = Modifier,
-    bump: Int = 0,
 ) {
     val contentColor by animateColorAsState(
         if (selected) MaterialTheme.colorScheme.primary else colors.inactiveBottomItem,
@@ -169,7 +168,7 @@ private fun BottomBarItem(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center,
         ) {
-            BottomBarIcon(iconRes = item.iconRes, selected = selected, tint = contentColor, bump = bump)
+            BottomBarIcon(iconRes = item.iconRes, selected = selected, tint = contentColor, bump = item.bump)
 
             Spacer(modifier = Modifier.height(BOTTOM_BAR_LABEL_TOP_SPACING))
 
@@ -222,6 +221,7 @@ private fun BottomBarIcon(iconRes: DrawableResource, selected: Boolean, tint: Co
 private data class HomeBottomBarItem(
     val iconRes: DrawableResource,
     val label: String,
+    val bump: Int = 0,
 )
 
 private val BOTTOM_BAR_HEIGHT = 72.dp

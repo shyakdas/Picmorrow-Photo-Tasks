@@ -84,12 +84,8 @@ fun HomeScreen(
     val colors = homeColors(darkTheme)
     val useSideNavigation = LocalAdaptiveLayoutInfo.current.useWideLayout
     val fabScroll = remember { FabScrollState() }
-    var confettiTrigger by remember { mutableIntStateOf(0) }
-    var completedBump by remember { mutableIntStateOf(0) }
-    val completeWithConfetti: (Long) -> Unit = { taskId ->
-        confettiTrigger++
-        onCompleteClick(taskId)
-    }
+    val celebration = remember { HomeCelebration() }
+    val completeWithConfetti = celebration.celebrating(onCompleteClick)
 
     Surface(
         modifier = modifier.fillMaxSize(),
@@ -101,7 +97,7 @@ fun HomeScreen(
                     selectedTab = selectedTab,
                     colors = colors,
                     onTabSelected = { selectedTab = it },
-                    completedBump = completedBump,
+                    completedBump = celebration.completedBump,
                 )
             }
 
@@ -136,15 +132,10 @@ fun HomeScreen(
                         colors = colors,
                         onTabSelected = { selectedTab = it },
                         modifier = Modifier.align(Alignment.BottomCenter),
-                        completedBump = completedBump,
+                        completedBump = celebration.completedBump,
                     )
                 }
-                ConfettiBurst(trigger = confettiTrigger, colors = ConfettiColors, modifier = Modifier.fillMaxSize())
-                CompletionFlightToTab(
-                    trigger = confettiTrigger,
-                    sideNavigation = useSideNavigation,
-                    onLanded = { completedBump++ },
-                )
+                CompletionCelebration(celebration = celebration, sideNavigation = useSideNavigation)
             }
         }
     }
@@ -313,12 +304,13 @@ private val previewTasks = listOf(
 
 /** A check orb flies from the middle of the screen into the Completed tab, which bumps when it lands. */
 @Composable
-private fun CompletionFlightToTab(trigger: Int, sideNavigation: Boolean, onLanded: () -> Unit) {
+private fun CompletionCelebration(celebration: HomeCelebration, sideNavigation: Boolean) {
+    ConfettiBurst(trigger = celebration.confetti, colors = ConfettiColors, modifier = Modifier.fillMaxSize())
     val density = LocalDensity.current
     val navigationBottom = WindowInsets.navigationBars.getBottom(density).toFloat()
     val barHeight = with(density) { BOTTOM_BAR_HEIGHT.toPx() }
     CompletionFlight(
-        trigger = trigger,
+        trigger = celebration.confetti,
         color = MaterialTheme.colorScheme.primary,
         // Bottom bar: Completed is the right half. Side rail: it hugs the left edge of this pane.
         target = { size ->
@@ -329,8 +321,21 @@ private fun CompletionFlightToTab(trigger: Int, sideNavigation: Boolean, onLande
             }
         },
         modifier = Modifier.fillMaxSize(),
-        onLanded = onLanded,
+        onLanded = { celebration.completedBump++ },
     )
+}
+
+/** Counters that fire the confetti and the check flight, and bump the Completed tab when it lands. */
+@Stable
+private class HomeCelebration {
+    var confetti by mutableIntStateOf(0)
+    var completedBump by mutableIntStateOf(0)
+
+    /** Wraps [onComplete] so completing a task also fires the celebration. */
+    fun celebrating(onComplete: (Long) -> Unit): (Long) -> Unit = { taskId ->
+        confetti++
+        onComplete(taskId)
+    }
 }
 
 /** The camera FAB tucks away while the list scrolls down and pops back when it scrolls up. */
