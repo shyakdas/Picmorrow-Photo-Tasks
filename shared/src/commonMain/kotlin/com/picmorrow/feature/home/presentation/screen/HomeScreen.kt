@@ -88,10 +88,7 @@ fun HomeScreen(
     val fabScroll = remember { FabScrollState() }
     val celebration = remember { HomeCelebration() }
     val mascot = LocalMascot.current
-    val completeWithConfetti = celebration.celebrating { taskId ->
-        mascot.cheer(KaiClip.Wow)
-        onCompleteClick(taskId)
-    }
+    val completeWithConfetti = celebration.celebrating(onCompleteClick) { mascot.cheer(KaiClip.Wow) }
 
     Surface(
         modifier = modifier.fillMaxSize(),
@@ -337,9 +334,10 @@ private class HomeCelebration {
     var confetti by mutableIntStateOf(0)
     var completedBump by mutableIntStateOf(0)
 
-    /** Wraps [onComplete] so completing a task also fires the celebration. */
-    fun celebrating(onComplete: (Long) -> Unit): (Long) -> Unit = { taskId ->
+    /** Wraps [onComplete] so completing a task also fires the confetti and [onCelebrate]. */
+    fun celebrating(onComplete: (Long) -> Unit, onCelebrate: () -> Unit = {}): (Long) -> Unit = { taskId ->
         confetti++
+        onCelebrate()
         onComplete(taskId)
     }
 }
