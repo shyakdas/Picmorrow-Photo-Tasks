@@ -14,6 +14,8 @@ import com.picmorrow.feature.settings.presentation.ThemeSettingsViewModel
 import com.picmorrow.navigation.AppDestination
 import com.picmorrow.navigation.PicmorrowNavHost
 import com.picmorrow.ui.adaptive.ProvideAdaptiveLayoutInfo
+import com.picmorrow.ui.motion.LocalReduceMotion
+import com.picmorrow.ui.motion.rememberSystemReduceMotion
 import com.picmorrow.ui.theme.PicmorrowTheme
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
@@ -57,7 +59,10 @@ fun PicmorrowApp(
         }
     }
 
-    CompositionLocalProvider(LocalAppVersion provides appVersion) {
+    CompositionLocalProvider(
+        LocalAppVersion provides appVersion,
+        LocalReduceMotion provides rememberSystemReduceMotion(),
+    ) {
         PicmorrowTheme(darkTheme = darkTheme) {
             ProvideAdaptiveLayoutInfo {
                 when (uiState) {

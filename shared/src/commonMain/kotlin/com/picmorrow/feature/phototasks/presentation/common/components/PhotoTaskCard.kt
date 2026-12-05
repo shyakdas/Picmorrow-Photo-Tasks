@@ -3,6 +3,7 @@
 package com.picmorrow.feature.phototasks.presentation.common.components
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -18,6 +19,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -39,6 +41,9 @@ import com.picmorrow.resources.ic_task_check
 import com.picmorrow.resources.task_complete_content_description
 import com.picmorrow.resources.task_completed_on
 import com.picmorrow.resources.task_saved_to_gallery
+import com.picmorrow.ui.motion.pressBounce
+import com.picmorrow.ui.motion.rememberHaptics
+import com.picmorrow.ui.motion.sharedTaskPhoto
 import com.picmorrow.ui.preview.PreviewUiMode
 import com.picmorrow.ui.theme.Coral
 import com.picmorrow.ui.theme.DarkCoral
@@ -73,7 +78,7 @@ fun PhotoTaskCard(
         ) {
             CapturedPhotoImage(
                 photoPath = task.photoPath,
-                modifier = Modifier.size(88.dp).clip(RoundedCornerShape(12.dp)),
+                modifier = Modifier.size(88.dp).sharedTaskPhoto(task.id).clip(RoundedCornerShape(12.dp)),
                 maxPreviewSize = 256,
             )
             Spacer(Modifier.width(16.dp))
@@ -86,9 +91,15 @@ fun PhotoTaskCard(
             )
             if (onCompleteClick != null) {
                 Spacer(Modifier.width(8.dp))
+                val haptics = rememberHaptics()
+                val checkInteraction = remember { MutableInteractionSource() }
                 Surface(
-                    onClick = onCompleteClick,
-                    modifier = Modifier.size(40.dp),
+                    onClick = {
+                        haptics.confirm()
+                        onCompleteClick()
+                    },
+                    modifier = Modifier.size(40.dp).pressBounce(checkInteraction, pressedScale = CheckPressedScale),
+                    interactionSource = checkInteraction,
                     shape = CircleShape,
                     color = Color.Transparent,
                     border = BorderStroke(1.5.dp, colors.cardBorder),
@@ -207,3 +218,6 @@ private fun PhotoTaskCardPreview() {
         )
     }
 }
+
+private const val CardPressedScale = 0.97f
+private const val CheckPressedScale = 0.8f

@@ -11,6 +11,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.picmorrow.feature.phototasks.presentation.common.model.PhotoTaskEmptyStateConfig
 import com.picmorrow.feature.phototasks.presentation.common.model.PhotoTaskListColors
+import com.picmorrow.ui.motion.cascadeIn
 
 @Composable
 fun PhotoTaskEmptyState(
@@ -30,14 +31,15 @@ fun PhotoTaskEmptyState(
         EmptyCopy(
             config = config,
             colors = colors,
-            modifier = Modifier.align(Alignment.Center),
+            modifier = Modifier.align(Alignment.Center).cascadeIn(index = 1),
         )
         EmptyActionButton(
             config = config,
             onActionClick = onActionClick,
             modifier = Modifier
                 .align(Alignment.Center)
-                .offset(y = EMPTY_BUTTON_CENTER_OFFSET),
+                .offset(y = EMPTY_BUTTON_CENTER_OFFSET)
+                .cascadeIn(index = 2),
         )
     }
 }

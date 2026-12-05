@@ -2,8 +2,10 @@
 
 package com.picmorrow.feature.home.presentation.components
 
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -19,6 +21,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -32,6 +35,9 @@ import com.picmorrow.resources.filter_all
 import com.picmorrow.resources.ic_filter_buy
 import com.picmorrow.resources.ic_filter_car
 import com.picmorrow.resources.ic_filter_grid
+import com.picmorrow.ui.motion.pressBounce
+import com.picmorrow.ui.motion.rememberHaptics
+import com.picmorrow.ui.motion.wiggleOnSelect
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
@@ -77,16 +83,28 @@ private fun FilterChip(
     colors: HomeColors,
     onClick: () -> Unit,
 ) {
-    val contentColor = if (selected) colors.selectedChipContent else colors.taskList.secondaryText
+    val contentColor by animateColorAsState(
+        if (selected) colors.selectedChipContent else colors.taskList.secondaryText,
+    )
+    val containerColor by animateColorAsState(
+        if (selected) colors.selectedChipBackground else colors.taskList.cardBackground,
+    )
+    val borderColor by animateColorAsState(
+        if (selected) colors.selectedChipBorder else colors.taskList.cardBorder,
+    )
+    val haptics = rememberHaptics()
+    val interactionSource = remember { MutableInteractionSource() }
 
     Surface(
-        onClick = onClick,
+        onClick = {
+            if (!selected) haptics.tick()
+            onClick()
+        },
+        modifier = Modifier.pressBounce(interactionSource),
+        interactionSource = interactionSource,
         shape = RoundedCornerShape(CHIP_CORNER_RADIUS),
-        color = if (selected) colors.selectedChipBackground else colors.taskList.cardBackground,
-        border = BorderStroke(
-            CHIP_BORDER_WIDTH,
-            if (selected) colors.selectedChipBorder else colors.taskList.cardBorder,
-        ),
+        color = containerColor,
+        border = BorderStroke(CHIP_BORDER_WIDTH, borderColor),
     ) {
         Row(
             modifier = Modifier
@@ -97,7 +115,7 @@ private fun FilterChip(
             Icon(
                 painter = painterResource(iconRes),
                 contentDescription = null,
-                modifier = Modifier.size(CHIP_ICON_SIZE),
+                modifier = Modifier.size(CHIP_ICON_SIZE).wiggleOnSelect(selected),
                 tint = contentColor,
             )
 

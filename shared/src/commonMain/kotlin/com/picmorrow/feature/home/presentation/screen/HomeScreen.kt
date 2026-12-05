@@ -2,6 +2,14 @@
 
 package com.picmorrow.feature.home.presentation.screen
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedContentTransitionScope
+import androidx.compose.animation.ContentTransform
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -15,13 +23,20 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.input.nestedscroll.NestedScrollSource
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import com.picmorrow.feature.completed.presentation.screen.CompletedScreen
 import com.picmorrow.feature.home.presentation.components.ActiveFilters
@@ -40,6 +55,7 @@ import com.picmorrow.resources.Res
 import com.picmorrow.resources.active_completed_tab
 import com.picmorrow.resources.active_title
 import com.picmorrow.ui.adaptive.LocalAdaptiveLayoutInfo
+import com.picmorrow.ui.motion.PicmorrowMotion
 import com.picmorrow.ui.theme.PicmorrowTheme
 import com.picmorrow.ui.theme.isPicmorrowDarkTheme
 
@@ -59,6 +75,7 @@ fun HomeScreen(
     var selectedCategory by rememberSaveable { mutableStateOf<PhotoTaskCategory?>(null) }
     val colors = homeColors(darkTheme)
     val useSideNavigation = LocalAdaptiveLayoutInfo.current.useWideLayout
+    val fabScroll = remember { FabScrollState() }
 
     Surface(
         modifier = modifier.fillMaxSize(),
@@ -73,7 +90,7 @@ fun HomeScreen(
                 )
             }
 
-            Box(modifier = Modifier.weight(1f).fillMaxHeight()) {
+            Box(modifier = Modifier.weight(1f).fillMaxHeight().nestedScroll(fabScroll.connection)) {
                 HomeContent(
                     selectedTab = selectedTab,
                     colors = colors,
@@ -91,13 +108,12 @@ fun HomeScreen(
                         .widthIn(max = HOME_CONTENT_MAX_WIDTH),
                 )
 
-                if (selectedTab == HomeTab.Active) {
-                    HomeCameraFab(
-                        onTakePhotoClick = onTakePhotoClick,
-                        showBottomBar = !useSideNavigation,
-                        modifier = Modifier.align(Alignment.BottomEnd),
-                    )
-                }
+                HomeCameraFab(
+                    onTakePhotoClick = onTakePhotoClick,
+                    showBottomBar = !useSideNavigation,
+                    visible = selectedTab == HomeTab.Active && !fabScroll.scrolledAway,
+                    modifier = Modifier.align(Alignment.BottomEnd),
+                )
 
                 if (!useSideNavigation) {
                     HomeBottomBar(
@@ -154,29 +170,36 @@ private fun HomeContent(
                 .padding(bottom = if (showBottomBar) BOTTOM_BAR_HEIGHT else WIDE_CONTENT_BOTTOM_PADDING),
         ) {
             if (contentState.isLoading) return@Box
-            when (selectedTab) {
-                HomeTab.Active -> {
-                    ActiveScreen(
-                        tasks = contentState.activeTasks.filter {
-                            selectedCategory == null || it.category == selectedCategory.taskCategory
-                        },
-                        colors = colors.taskList,
-                        darkTheme = darkTheme,
-                        onCompleteClick = onCompleteClick,
-                        onTaskClick = onTaskClick,
-                        onTakePhotoClick = onTakePhotoClick,
-                        modifier = Modifier.fillMaxSize(),
-                    )
-                }
+            // Tabs slide sideways in the direction of the tab that was picked.
+            AnimatedContent(
+                targetState = selectedTab,
+                transitionSpec = { homeTabTransition(initialState, targetState) },
+                label = "homeTab",
+            ) { tab ->
+                when (tab) {
+                    HomeTab.Active -> {
+                        ActiveScreen(
+                            tasks = contentState.activeTasks.filter {
+                                selectedCategory == null || it.category == selectedCategory.taskCategory
+                            },
+                            colors = colors.taskList,
+                            darkTheme = darkTheme,
+                            onCompleteClick = onCompleteClick,
+                            onTaskClick = onTaskClick,
+                            onTakePhotoClick = onTakePhotoClick,
+                            modifier = Modifier.fillMaxSize(),
+                        )
+                    }
 
-                HomeTab.Completed -> {
-                    CompletedScreen(
-                        tasks = contentState.completedTasks,
-                        colors = colors.taskList,
-                        darkTheme = darkTheme,
-                        onTaskClick = onTaskClick,
-                        modifier = Modifier.fillMaxSize(),
-                    )
+                    HomeTab.Completed -> {
+                        CompletedScreen(
+                            tasks = contentState.completedTasks,
+                            colors = colors.taskList,
+                            darkTheme = darkTheme,
+                            onTaskClick = onTaskClick,
+                            modifier = Modifier.fillMaxSize(),
+                        )
+                    }
                 }
             }
         }
@@ -266,7 +289,35 @@ private val previewTasks = listOf(
     PhotoTask(2, "", TaskCategory.Buy, "Check this bulb size", "", null, null),
 )
 
+/** The camera FAB tucks away while the list scrolls down and pops back when it scrolls up. */
+@Stable
+private class FabScrollState {
+    var scrolledAway by mutableStateOf(false)
+        private set
+
+    val connection = object : NestedScrollConnection {
+        override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
+            if (available.y < -FAB_SCROLL_THRESHOLD) scrolledAway = true
+            if (available.y > FAB_SCROLL_THRESHOLD) scrolledAway = false
+            return Offset.Zero
+        }
+    }
+}
+
+private fun AnimatedContentTransitionScope<HomeTab>.homeTabTransition(
+    from: HomeTab,
+    to: HomeTab,
+): ContentTransform {
+    val direction = if (to.ordinal > from.ordinal) 1 else -1
+    val slideSpec = PicmorrowMotion.snappy<IntOffset>()
+    val enter = slideInHorizontally(slideSpec) { width -> direction * width / TAB_SLIDE_DIVISOR } + fadeIn()
+    val exit = slideOutHorizontally(slideSpec) { width -> -direction * width / TAB_SLIDE_DIVISOR } + fadeOut()
+    return enter togetherWith exit
+}
+
 private val SCREEN_HORIZONTAL_PADDING = 20.dp
+private const val TAB_SLIDE_DIVISOR = 5
+private const val FAB_SCROLL_THRESHOLD = 6f
 private val FILTER_TOP_SPACING = 20.dp
 private val COMPLETED_LIST_TOP_SPACING = 16.dp
 private val BOTTOM_BAR_HEIGHT = 72.dp

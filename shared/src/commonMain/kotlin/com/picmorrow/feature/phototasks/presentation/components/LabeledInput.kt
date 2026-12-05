@@ -1,7 +1,11 @@
 package com.picmorrow.feature.phototasks.presentation.components
 
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -13,6 +17,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.SolidColor
@@ -30,6 +36,7 @@ import com.picmorrow.resources.new_photo_task_notes_label
 import com.picmorrow.resources.new_photo_task_notes_placeholder
 import com.picmorrow.resources.new_photo_task_title_label
 import com.picmorrow.resources.new_photo_task_title_placeholder
+import com.picmorrow.ui.motion.PicmorrowMotion
 import com.picmorrow.ui.preview.PreviewUiMode
 import com.picmorrow.ui.theme.Coral
 import org.jetbrains.compose.resources.stringResource
@@ -48,6 +55,20 @@ fun LabeledInput(
 ) {
     val count = value.codePointLength()
     val atLimit = count == maxLength
+    // The border warms to coral and thickens a little while the field has focus.
+    val interactionSource = remember { MutableInteractionSource() }
+    val focused by interactionSource.collectIsFocusedAsState()
+    val borderColor by animateColorAsState(
+        when {
+            atLimit -> colors.limitReached
+            focused -> Coral
+            else -> colors.border
+        },
+    )
+    val borderWidth by animateDpAsState(
+        targetValue = if (focused) INPUT_FOCUSED_BORDER_WIDTH else INPUT_BORDER_WIDTH,
+        animationSpec = PicmorrowMotion.snappy(),
+    )
 
     FieldLabel(text = label, colors = colors)
 
@@ -61,6 +82,7 @@ fun LabeledInput(
             }
         },
         singleLine = singleLine,
+        interactionSource = interactionSource,
         cursorBrush = SolidColor(Coral),
         textStyle = TextStyle(
             color = colors.primaryText,
@@ -74,8 +96,8 @@ fun LabeledInput(
             .clip(RoundedCornerShape(INPUT_CORNER_RADIUS))
             .background(colors.inputBackground)
             .border(
-                width = INPUT_BORDER_WIDTH,
-                color = if (atLimit) colors.limitReached else colors.border,
+                width = borderWidth,
+                color = borderColor,
                 shape = RoundedCornerShape(INPUT_CORNER_RADIUS),
             )
             .padding(
@@ -163,6 +185,7 @@ private fun LabeledInputPreview() {
 private val LABEL_BOTTOM_SPACING = 8.dp
 private val INPUT_CORNER_RADIUS = 10.dp
 private val INPUT_BORDER_WIDTH = 1.dp
+private val INPUT_FOCUSED_BORDER_WIDTH = 1.5.dp
 private val INPUT_HORIZONTAL_PADDING = 16.dp
 private val INPUT_VERTICAL_PADDING = 15.dp
 private val INPUT_TEXT_SIZE = 16.sp

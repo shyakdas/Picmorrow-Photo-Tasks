@@ -3,6 +3,7 @@
 package com.picmorrow.feature.taskdetails.presentation.screen
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -56,6 +57,8 @@ import com.picmorrow.resources.task_details_completed
 import com.picmorrow.resources.task_details_completing
 import com.picmorrow.resources.task_details_mark_done
 import com.picmorrow.resources.task_details_notes
+import com.picmorrow.ui.motion.pressBounce
+import com.picmorrow.ui.motion.sharedTaskPhoto
 import com.picmorrow.ui.preview.PreviewUiMode
 import com.picmorrow.ui.theme.DarkBorder
 import com.picmorrow.ui.theme.DarkSecondaryText
@@ -250,6 +253,7 @@ private fun TaskDetailsContent(
                         .widthIn(max = DETAILS_IMAGE_MAX_WIDTH)
                         .fillMaxWidth()
                         .aspectRatio(1.1f)
+                        .sharedTaskPhoto(task.id)
                         .clip(RoundedCornerShape(16.dp)),
                 )
                 Spacer(Modifier.height(20.dp))
@@ -301,10 +305,13 @@ private fun TaskDetailsContent(
                 Spacer(Modifier.height(24.dp))
             }
             if (active) {
+                val markDoneInteraction = remember { MutableInteractionSource() }
                 Button(
                     onClick = onMarkDoneClick,
                     enabled = !isCompleting,
+                    interactionSource = markDoneInteraction,
                     modifier = Modifier
+                        .pressBounce(markDoneInteraction)
                         .align(Alignment.CenterHorizontally)
                         .padding(horizontal = 24.dp)
                         .widthIn(max = DETAILS_IMAGE_MAX_WIDTH)
