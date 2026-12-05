@@ -2,6 +2,9 @@
 
 package com.picmorrow.feature.phototasks.presentation.common.components
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.offset
@@ -15,6 +18,7 @@ import com.picmorrow.feature.phototasks.presentation.common.model.PhotoTaskEmpty
 import com.picmorrow.feature.phototasks.presentation.common.model.PhotoTaskListColors
 import com.picmorrow.ui.mascot.KaiClip
 import com.picmorrow.ui.mascot.KaiMascot
+import com.picmorrow.ui.mascot.LocalMascot
 import com.picmorrow.ui.motion.cascadeIn
 
 @Composable
@@ -26,13 +30,17 @@ fun PhotoTaskEmptyState(
 ) {
     Box(modifier = modifier.fillMaxWidth()) {
         if (config.showMascot && !LocalInspectionMode.current) {
-            KaiMascot(
-                clip = KaiClip.Hello,
+            // Only one Kai at a time: step aside while the overlay Kai is cheering.
+            AnimatedVisibility(
+                visible = LocalMascot.current.cheer == null,
+                enter = fadeIn(),
+                exit = fadeOut(),
                 modifier = Modifier
                     .align(Alignment.Center)
-                    .offset(y = EMPTY_MASCOT_CENTER_OFFSET)
-                    .size(EMPTY_MASCOT_SIZE),
-            )
+                    .offset(y = EMPTY_MASCOT_CENTER_OFFSET),
+            ) {
+                KaiMascot(clip = KaiClip.Hello, modifier = Modifier.size(EMPTY_MASCOT_SIZE))
+            }
         } else {
             EmptyIcon(
                 iconRes = config.iconRes,
