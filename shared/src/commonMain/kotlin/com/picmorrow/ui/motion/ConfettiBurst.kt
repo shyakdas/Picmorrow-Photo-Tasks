@@ -48,7 +48,11 @@ fun ConfettiBurst(
             val x = origin.x + cos(particle.angle) * distance * seconds
             val y = origin.y + sin(particle.angle) * distance * seconds + GRAVITY * size.height * seconds * seconds
             if (particle.round) {
-                drawCircle(color = particle.color.copy(alpha = fade), radius = particle.width / 2f, center = Offset(x, y))
+                drawCircle(
+                    color = particle.color.copy(alpha = fade),
+                    radius = particle.width / 2f,
+                    center = Offset(x, y),
+                )
             } else {
                 rotate(particle.spin * seconds, pivot = Offset(x, y)) {
                     drawRect(
