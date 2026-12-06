@@ -48,13 +48,17 @@ fun ConfettiBurst(
             val x = origin.x + cos(particle.angle) * distance * seconds
             val y = origin.y + sin(particle.angle) * distance * seconds + GRAVITY * size.height * seconds * seconds
             if (particle.round) {
-                drawCircle(color = particle.color.copy(alpha = fade), radius = particle.width / 2f, center = Offset(x, y))
+                drawCircle(
+                    color = particle.color.copy(alpha = fade),
+                    radius = particle.size.width / 2f,
+                    center = Offset(x, y),
+                )
             } else {
                 rotate(particle.spin * seconds, pivot = Offset(x, y)) {
                     drawRect(
                         color = particle.color.copy(alpha = fade),
-                        topLeft = Offset(x - particle.width / 2f, y - particle.height / 2f),
-                        size = Size(particle.width, particle.height),
+                        topLeft = Offset(x - particle.size.width / 2f, y - particle.size.height / 2f),
+                        size = particle.size,
                     )
                 }
             }
@@ -66,8 +70,7 @@ private class Particle(
     val angle: Float,
     val speed: Float,
     val spin: Float,
-    val width: Float,
-    val height: Float,
+    val size: Size,
     val color: Color,
     val round: Boolean,
 )
@@ -80,8 +83,10 @@ private fun createParticles(random: Random, colors: List<Color>): List<Particle>
             angle = angle,
             speed = MIN_SPEED + random.nextFloat() * SPEED_RANGE,
             spin = (random.nextFloat() - CENTER) * MAX_SPIN_DEGREES,
-            width = MIN_PIECE_PX + random.nextFloat() * PIECE_RANGE_PX,
-            height = MIN_PIECE_PX / 2f + random.nextFloat() * PIECE_RANGE_PX,
+            size = Size(
+                width = MIN_PIECE_PX + random.nextFloat() * PIECE_RANGE_PX,
+                height = MIN_PIECE_PX / 2f + random.nextFloat() * PIECE_RANGE_PX,
+            ),
             color = colors[random.nextInt(colors.size)],
             round = random.nextInt(ROUND_ONE_IN) == 0,
         )
