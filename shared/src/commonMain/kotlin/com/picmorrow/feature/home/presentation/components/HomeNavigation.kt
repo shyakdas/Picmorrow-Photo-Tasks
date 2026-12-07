@@ -7,20 +7,25 @@ import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -32,6 +37,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.font.FontWeight
@@ -49,6 +56,8 @@ import com.picmorrow.ui.motion.bumpOn
 import com.picmorrow.ui.motion.motionEnabled
 import com.picmorrow.ui.motion.pressBounce
 import com.picmorrow.ui.motion.rememberHaptics
+import com.picmorrow.ui.theme.Coral
+import com.picmorrow.ui.theme.CoralGradient
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
@@ -94,6 +103,11 @@ internal fun HomeSideNavigation(
     }
 }
 
+/**
+ * A floating dock instead of a flat bar: a rounded capsule lifted off the bottom edge with a coral
+ * glow, and a gradient pill that springs across to the tab you pick. The picked tab shows its icon
+ * and label in white on the pill; the other tab stays quiet.
+ */
 @Composable
 internal fun HomeBottomBar(
     selectedTab: HomeTab,
@@ -102,38 +116,98 @@ internal fun HomeBottomBar(
     modifier: Modifier = Modifier,
     completedBump: Int = 0,
 ) {
+    val shape = RoundedCornerShape(DOCK_HEIGHT / 2)
+    Box(
+        modifier = modifier
+            .fillMaxWidth()
+            .navigationBarsPadding()
+            .padding(start = DOCK_SIDE_MARGIN, end = DOCK_SIDE_MARGIN, bottom = DOCK_BOTTOM_MARGIN)
+            .height(DOCK_HEIGHT)
+            .shadow(DOCK_ELEVATION, shape, ambientColor = Coral, spotColor = Coral)
+            .clip(shape)
+            .background(colors.bottomBarBackground)
+            .border(BOTTOM_BAR_BORDER_WIDTH, colors.bottomBarBorder, shape)
+            .padding(DOCK_INNER_PADDING),
+    ) {
+        BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+            val half = maxWidth / 2
+            val pillOffset by animateDpAsState(
+                targetValue = if (selectedTab == HomeTab.Completed) half else 0.dp,
+                animationSpec = PicmorrowMotion.bouncy(),
+            )
+            Box(
+                modifier = Modifier
+                    .offset(x = pillOffset)
+                    .width(half)
+                    .fillMaxHeight()
+                    .clip(CircleShape)
+                    .background(CoralGradient),
+            )
+            Row(modifier = Modifier.fillMaxSize()) {
+                DockItem(
+                    item = HomeBottomBarItem(Res.drawable.ic_filter_grid, stringResource(Res.string.active_title)),
+                    selected = selectedTab == HomeTab.Active,
+                    inactiveColor = colors.inactiveBottomItem,
+                    onClick = { onTabSelected(HomeTab.Active) },
+                    modifier = Modifier.weight(1f),
+                )
+                DockItem(
+                    item = HomeBottomBarItem(
+                        iconRes = Res.drawable.ic_bottom_check,
+                        label = stringResource(Res.string.active_completed_tab),
+                        bump = completedBump,
+                    ),
+                    selected = selectedTab == HomeTab.Completed,
+                    inactiveColor = colors.inactiveBottomItem,
+                    onClick = { onTabSelected(HomeTab.Completed) },
+                    modifier = Modifier.weight(1f),
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun DockItem(
+    item: HomeBottomBarItem,
+    selected: Boolean,
+    inactiveColor: Color,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val contentColor by animateColorAsState(if (selected) Color.White else inactiveColor)
+    val haptics = rememberHaptics()
+    val interactionSource = remember { MutableInteractionSource() }
     Surface(
-        modifier = modifier.fillMaxWidth(),
-        color = colors.bottomBarBackground,
-        border = BorderStroke(BOTTOM_BAR_BORDER_WIDTH, colors.bottomBarBorder),
+        onClick = {
+            if (!selected) haptics.tick()
+            onClick()
+        },
+        modifier = modifier.fillMaxHeight(),
+        shape = CircleShape,
+        color = Color.Transparent,
+        interactionSource = interactionSource,
     ) {
         Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .navigationBarsPadding()
-                .height(BOTTOM_BAR_HEIGHT),
+            modifier = Modifier.pressBounce(interactionSource),
+            horizontalArrangement = Arrangement.Center,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            BottomBarItem(
-                item = HomeBottomBarItem(
-                    iconRes = Res.drawable.ic_filter_grid,
-                    label = stringResource(Res.string.active_title),
-                ),
-                selected = selectedTab == HomeTab.Active,
-                onClick = { onTabSelected(HomeTab.Active) },
-                colors = colors,
-                modifier = Modifier.weight(1f),
+            Icon(
+                painter = painterResource(item.iconRes),
+                contentDescription = null,
+                modifier = Modifier
+                    .bumpOn(item.bump)
+                    .size(BOTTOM_BAR_ICON_SIZE),
+                tint = contentColor,
             )
-            BottomBarItem(
-                item = HomeBottomBarItem(
-                    iconRes = Res.drawable.ic_bottom_check,
-                    label = stringResource(Res.string.active_completed_tab),
-                    bump = completedBump,
-                ),
-                selected = selectedTab == HomeTab.Completed,
-                onClick = { onTabSelected(HomeTab.Completed) },
-                colors = colors,
-                modifier = Modifier.weight(1f),
+            Spacer(modifier = Modifier.width(DOCK_LABEL_SPACING))
+            Text(
+                text = item.label,
+                color = contentColor,
+                fontSize = DOCK_LABEL_TEXT_SIZE,
+                lineHeight = BOTTOM_BAR_LABEL_LINE_HEIGHT,
+                fontWeight = if (selected) FontWeight.Bold else FontWeight.SemiBold,
             )
         }
     }
@@ -225,6 +299,15 @@ private data class HomeBottomBarItem(
 )
 
 private val BOTTOM_BAR_HEIGHT = 72.dp
+
+// The dock plus its bottom margin fill the same 72dp the flat bar did, so nothing above it moves.
+private val DOCK_HEIGHT = 60.dp
+private val DOCK_BOTTOM_MARGIN = 12.dp
+private val DOCK_SIDE_MARGIN = 16.dp
+private val DOCK_INNER_PADDING = 6.dp
+private val DOCK_ELEVATION = 14.dp
+private val DOCK_LABEL_SPACING = 8.dp
+private val DOCK_LABEL_TEXT_SIZE = 14.sp
 private val BOTTOM_BAR_BORDER_WIDTH = 1.dp
 private val BOTTOM_BAR_ICON_SIZE = 22.dp
 private val PILL_SELECTED_WIDTH = 56.dp
