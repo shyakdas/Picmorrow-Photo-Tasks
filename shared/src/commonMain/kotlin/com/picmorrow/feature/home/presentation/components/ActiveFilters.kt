@@ -26,7 +26,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -42,6 +41,7 @@ import com.picmorrow.resources.ic_filter_grid
 import com.picmorrow.ui.motion.pressBounce
 import com.picmorrow.ui.motion.rememberHaptics
 import com.picmorrow.ui.motion.wiggleOnSelect
+import com.picmorrow.ui.theme.CoralGradient
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
@@ -83,7 +83,7 @@ private fun FilterChip(
     // Every chip is filled with its category's gradient (a coral one for All); the active filter gets a ring.
     val label = stringResource(category?.labelRes ?: Res.string.filter_all)
     val iconRes = category.filterIcon()
-    val gradient = category?.gradientBrush ?: AllGradient
+    val gradient = category?.gradientBrush ?: CoralGradient
     val ring by animateColorAsState(if (selected) ringColor else Color.Transparent)
     val haptics = rememberHaptics()
     val interactionSource = remember { MutableInteractionSource() }
@@ -137,7 +137,6 @@ private val FILTER_SPACING = 8.dp
 private val CHIP_HEIGHT = 40.dp
 private val CHIP_CORNER_RADIUS = 20.dp
 private val CHIP_RING_WIDTH = 2.dp
-private val AllGradient = Brush.linearGradient(listOf(Color(0xFFFF8A5B), Color(0xFFD9406A)))
 private val CHIP_HORIZONTAL_PADDING = 14.dp
 private val CHIP_ICON_SIZE = 14.dp
 private val CHIP_ICON_SPACING = 6.dp

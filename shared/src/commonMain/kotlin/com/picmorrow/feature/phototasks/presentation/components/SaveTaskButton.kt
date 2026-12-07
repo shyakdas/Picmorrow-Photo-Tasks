@@ -52,6 +52,7 @@ import com.picmorrow.ui.motion.motionEnabled
 import com.picmorrow.ui.motion.pressBounce
 import com.picmorrow.ui.preview.PreviewUiMode
 import com.picmorrow.ui.theme.Coral
+import com.picmorrow.ui.theme.CoralGradientColors
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -170,7 +171,7 @@ private fun SaveTaskButtonPreview() {
 private val SAVE_BUTTON_HEIGHT = 56.dp
 private val SAVE_BUTTON_CORNER_RADIUS = 28.dp
 private val SAVE_GLOW_ELEVATION = 12.dp
-private val SaveGradient = Brush.horizontalGradient(listOf(Color(0xFFFF8A5B), Coral, Color(0xFFD9406A)))
+private val SaveGradient = Brush.horizontalGradient(CoralGradientColors)
 private const val SWEEP_START = -0.3f
 private const val SWEEP_END = 1.3f
 private const val SWEEP_PERIOD_MILLIS = 1_400
