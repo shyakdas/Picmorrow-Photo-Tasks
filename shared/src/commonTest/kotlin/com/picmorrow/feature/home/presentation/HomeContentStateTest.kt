@@ -37,5 +37,6 @@ class HomeContentStateTest {
         assertFalse(HomeContentState().hasActiveTasksIn(null))
     }
 
-    private fun task(id: Long, category: TaskCategory) = PhotoTask(id, "/p$id.jpg", category, "Task $id", "", null, null)
+    private fun task(id: Long, category: TaskCategory) =
+        PhotoTask(id, "/p$id.jpg", category, "Task $id", "", null, null)
 }
