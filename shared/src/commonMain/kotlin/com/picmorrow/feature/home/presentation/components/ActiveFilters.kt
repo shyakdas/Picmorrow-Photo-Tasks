@@ -4,6 +4,7 @@ package com.picmorrow.feature.home.presentation.components
 
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -25,11 +26,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.picmorrow.feature.home.presentation.model.HomeColors
 import com.picmorrow.feature.phototasks.presentation.common.model.PhotoTaskCategory
+import com.picmorrow.feature.phototasks.presentation.common.model.gradientBrush
 import com.picmorrow.resources.Res
 import com.picmorrow.resources.filter_all
 import com.picmorrow.resources.ic_filter_buy
@@ -53,22 +57,16 @@ internal fun ActiveFilters(
         horizontalArrangement = Arrangement.spacedBy(FILTER_SPACING),
     ) {
         FilterChip(
-            label = stringResource(Res.string.filter_all),
-            iconRes = Res.drawable.ic_filter_grid,
+            category = null,
             selected = selectedCategory == null,
-            colors = colors,
+            ringColor = colors.taskList.primaryText,
             onClick = { onCategorySelected(null) },
         )
         PhotoTaskCategory.entries.forEach { category ->
             FilterChip(
-                label = stringResource(category.labelRes),
-                iconRes = when (category) {
-                    PhotoTaskCategory.Parking -> Res.drawable.ic_filter_car
-                    PhotoTaskCategory.Buy -> Res.drawable.ic_filter_buy
-                    else -> category.iconRes
-                },
+                category = category,
                 selected = selectedCategory == category,
-                colors = colors,
+                ringColor = colors.taskList.primaryText,
                 onClick = { onCategorySelected(category) },
             )
         }
@@ -77,21 +75,16 @@ internal fun ActiveFilters(
 
 @Composable
 private fun FilterChip(
-    label: String,
-    iconRes: DrawableResource,
+    category: PhotoTaskCategory?,
     selected: Boolean,
-    colors: HomeColors,
+    ringColor: Color,
     onClick: () -> Unit,
 ) {
-    val contentColor by animateColorAsState(
-        if (selected) colors.selectedChipContent else colors.taskList.secondaryText,
-    )
-    val containerColor by animateColorAsState(
-        if (selected) colors.selectedChipBackground else colors.taskList.cardBackground,
-    )
-    val borderColor by animateColorAsState(
-        if (selected) colors.selectedChipBorder else colors.taskList.cardBorder,
-    )
+    // Every chip is filled with its category's gradient (a coral one for All); the active filter gets a ring.
+    val label = stringResource(category?.labelRes ?: Res.string.filter_all)
+    val iconRes = category.filterIcon()
+    val gradient = category?.gradientBrush ?: AllGradient
+    val ring by animateColorAsState(if (selected) ringColor else Color.Transparent)
     val haptics = rememberHaptics()
     val interactionSource = remember { MutableInteractionSource() }
 
@@ -103,11 +96,12 @@ private fun FilterChip(
         modifier = Modifier.pressBounce(interactionSource),
         interactionSource = interactionSource,
         shape = RoundedCornerShape(CHIP_CORNER_RADIUS),
-        color = containerColor,
-        border = BorderStroke(CHIP_BORDER_WIDTH, borderColor),
+        color = Color.Transparent,
+        border = BorderStroke(CHIP_RING_WIDTH, ring),
     ) {
         Row(
             modifier = Modifier
+                .background(gradient)
                 .height(CHIP_HEIGHT)
                 .padding(horizontal = CHIP_HORIZONTAL_PADDING),
             verticalAlignment = Alignment.CenterVertically,
@@ -116,26 +110,34 @@ private fun FilterChip(
                 painter = painterResource(iconRes),
                 contentDescription = null,
                 modifier = Modifier.size(CHIP_ICON_SIZE).wiggleOnSelect(selected),
-                tint = contentColor,
+                tint = Color.White,
             )
 
             Spacer(modifier = Modifier.width(CHIP_ICON_SPACING))
 
             Text(
                 text = label,
-                color = contentColor,
+                color = Color.White,
                 fontSize = CHIP_TEXT_SIZE,
                 lineHeight = CHIP_LINE_HEIGHT,
-                fontWeight = FontWeight.SemiBold,
+                fontWeight = FontWeight.Bold,
             )
         }
     }
 }
 
+private fun PhotoTaskCategory?.filterIcon(): DrawableResource = when (this) {
+    null -> Res.drawable.ic_filter_grid
+    PhotoTaskCategory.Parking -> Res.drawable.ic_filter_car
+    PhotoTaskCategory.Buy -> Res.drawable.ic_filter_buy
+    else -> iconRes
+}
+
 private val FILTER_SPACING = 8.dp
 private val CHIP_HEIGHT = 40.dp
 private val CHIP_CORNER_RADIUS = 20.dp
-private val CHIP_BORDER_WIDTH = 1.dp
+private val CHIP_RING_WIDTH = 2.dp
+private val AllGradient = Brush.linearGradient(listOf(Color(0xFFFF8A5B), Color(0xFFD9406A)))
 private val CHIP_HORIZONTAL_PADDING = 14.dp
 private val CHIP_ICON_SIZE = 14.dp
 private val CHIP_ICON_SPACING = 6.dp
