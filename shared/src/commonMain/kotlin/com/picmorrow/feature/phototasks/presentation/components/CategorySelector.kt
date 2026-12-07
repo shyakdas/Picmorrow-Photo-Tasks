@@ -22,16 +22,7 @@ fun CategorySelector(
     colors: NewPhotoTaskColors,
     onCategorySelected: (PhotoTaskCategory) -> Unit,
 ) {
-    val chipColors = remember(colors) {
-        CategoryChipColors(
-            background = colors.inputBackground,
-            border = colors.border,
-            content = colors.secondaryText,
-            selectedBackground = colors.selectedChipBackground,
-            selectedBorder = colors.selectedChipBorder,
-            selectedContent = colors.selectedChipContent,
-        )
-    }
+    val chipColors = remember(colors) { CategoryChipColors(selectedRing = colors.primaryText) }
     Row(
         modifier = Modifier
             .fillMaxWidth()

@@ -21,9 +21,6 @@ data class NewPhotoTaskColors(
     val inputBackground: Color,
     val border: Color,
     val limitReached: Color,
-    val selectedChipBackground: Color,
-    val selectedChipBorder: Color,
-    val selectedChipContent: Color,
 )
 
 fun newPhotoTaskColors(darkTheme: Boolean): NewPhotoTaskColors =
@@ -36,9 +33,6 @@ fun newPhotoTaskColors(darkTheme: Boolean): NewPhotoTaskColors =
             inputBackground = DarkSurfaceRaised,
             border = DarkBorder,
             limitReached = Color(0xFFFF6B61),
-            selectedChipBackground = Color.Transparent,
-            selectedChipBorder = Color(0xFF00A7A1),
-            selectedChipContent = Color(0xFF22B7B2),
         )
     } else {
         NewPhotoTaskColors(
@@ -49,8 +43,5 @@ fun newPhotoTaskColors(darkTheme: Boolean): NewPhotoTaskColors =
             inputBackground = Color.White,
             border = LightBorder,
             limitReached = Color(0xFFBE3E37),
-            selectedChipBackground = Color(0xFFE8FFFD),
-            selectedChipBorder = Color(0xFF00A7A1),
-            selectedChipContent = Color(0xFF087A77),
         )
     }
