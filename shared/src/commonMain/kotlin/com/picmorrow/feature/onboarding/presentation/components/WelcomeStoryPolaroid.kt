@@ -5,13 +5,16 @@ package com.picmorrow.feature.onboarding.presentation.components
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.geometry.lerp
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.ClipOp
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.withTransform
 import com.picmorrow.feature.onboarding.presentation.model.WelcomeStoryTimeline.lerp
@@ -46,7 +49,9 @@ internal fun DrawScope.drawPhone(story: WelcomeStoryDrawContext) {
     val height = min(size.height * 0.84f, width * 2f)
     val top = lerp(size.height, (size.height - height) / 2f, rise)
     val phone = Rect(Offset((size.width - width) / 2f, top), Size(width, height))
-    clipRect(phone.left, phone.top, phone.right, phone.bottom, clipOp = ClipOp.Difference) {
+    val phoneCorner = CornerRadius(width * 0.16f)
+    val screen = Path().apply { addRoundRect(RoundRect(phone, phoneCorner)) }
+    clipPath(screen, clipOp = ClipOp.Difference) {
         drawRect(Color.Black, alpha = 0.22f * rise)
     }
     val bezel = width * 0.06f
@@ -54,7 +59,7 @@ internal fun DrawScope.drawPhone(story: WelcomeStoryDrawContext) {
         color = story.colors.phone,
         topLeft = phone.topLeft,
         size = phone.size,
-        cornerRadius = CornerRadius(width * 0.16f),
+        cornerRadius = phoneCorner,
         style = Stroke(bezel),
     )
     drawRoundRect(

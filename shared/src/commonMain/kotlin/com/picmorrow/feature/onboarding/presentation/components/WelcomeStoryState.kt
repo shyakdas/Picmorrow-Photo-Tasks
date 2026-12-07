@@ -84,6 +84,8 @@ fun Modifier.welcomeStoryScroll(state: WelcomeStoryState): Modifier = composed {
         launch {
             snapshotFlow { state.scrollableState.isScrollInProgress }
                 .distinctUntilChanged()
+                // Skip the first "not scrolling" so a story opened mid-chapter is not snapped back.
+                .drop(1)
                 .filter { inProgress -> !inProgress }
                 // A new drag cancels a running settle; that only ends the child job.
                 .collect { launch { state.settle(animate) } }

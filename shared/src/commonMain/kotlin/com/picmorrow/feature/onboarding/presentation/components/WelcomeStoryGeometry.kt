@@ -17,15 +17,15 @@ internal class PolaroidPose(
     val bottom: Float get() = center.y + height * scale / 2f
 }
 
-/** Where the three task cards sit once the story lands, leaving the right side free for Kai. */
+/** Where the three task cards sit once the story lands: full width, high enough to leave Kai's corner free. */
 internal class TaskListLayout(size: Size) {
-    val cardLeft = size.width * 0.07f
-    val cardWidth = size.width * 0.62f
-    val cardHeight = size.height * 0.2f
+    val cardLeft = size.width * 0.06f
+    val cardWidth = size.width * 0.88f
+    val cardHeight = size.height * 0.17f
     val padding = cardHeight * 0.14f
     val thumb = cardHeight - padding * 2f
-    private val top = size.height * 0.12f
-    private val gap = size.height * 0.05f
+    private val top = size.height * 0.07f
+    private val gap = size.height * 0.04f
 
     fun cardTop(index: Int): Float = top + index * (cardHeight + gap)
 

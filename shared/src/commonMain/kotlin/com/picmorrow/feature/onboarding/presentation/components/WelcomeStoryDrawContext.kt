@@ -37,7 +37,7 @@ internal class WelcomeStoryDrawContext(
 ) {
     val snap = WelcomeStoryTimeline.segment(progress, 0f, 1f)
     val lockIn = WelcomeStoryTimeline.segment(progress, 1f, 2f)
-    val landing = WelcomeStoryTimeline.segment(progress, 2f, 3f)
+    val landing = WelcomeStoryTimeline.segment(progress, 2f, WelcomeStoryTimeline.LastProgress)
 
     /** The night tint comes in with the reminder and gives way to morning paper when the card lands. */
     val night = ease(WelcomeStoryTimeline.segment(lockIn, 0f, NIGHT_FADE_END))
