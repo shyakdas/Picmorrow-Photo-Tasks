@@ -31,6 +31,7 @@ import com.picmorrow.feature.onboarding.presentation.components.WelcomeStoryCapt
 import com.picmorrow.feature.onboarding.presentation.components.WelcomeStoryProgress
 import com.picmorrow.feature.onboarding.presentation.components.WelcomeStoryStage
 import com.picmorrow.feature.onboarding.presentation.components.WelcomeStoryState
+import com.picmorrow.feature.onboarding.presentation.components.WelcomeSwipeUpArrow
 import com.picmorrow.feature.onboarding.presentation.components.rememberWelcomeStoryState
 import com.picmorrow.feature.onboarding.presentation.components.welcomeStoryScroll
 import com.picmorrow.feature.onboarding.presentation.model.WelcomeUiState
@@ -123,6 +124,7 @@ private fun WelcomeWideContent(
             Spacer(modifier = Modifier.height(STORY_PROGRESS_SPACING))
             WelcomeStoryCaption(storyState, uiState.secondaryTextColor, modifier = Modifier.cascadeIn(index = 2))
             Spacer(modifier = Modifier.height(WIDE_CONTENT_SPACING))
+            WelcomeSwipeUpArrow(storyState, modifier = Modifier.padding(bottom = ARROW_BOTTOM_SPACING))
             RevealedWelcomeActions(storyState, uiState, onTakeFirstPhotoClick, onExploreFirstClick)
         }
     }
@@ -184,6 +186,7 @@ private fun WelcomePortraitContent(
         Spacer(modifier = Modifier.height(STORY_PROGRESS_SPACING))
         WelcomeStoryCaption(storyState, uiState.secondaryTextColor, modifier = Modifier.cascadeIn(index = 2))
         Spacer(modifier = Modifier.height(STORY_CAPTION_SPACING))
+        WelcomeSwipeUpArrow(storyState, modifier = Modifier.padding(bottom = ARROW_BOTTOM_SPACING))
         RevealedWelcomeActions(storyState, uiState, onTakeFirstPhotoClick, onExploreFirstClick)
     }
 }
@@ -261,3 +264,4 @@ private val WIDE_CONTENT_SPACING = 32.dp
 private val WIDE_CONTENT_MAX_WIDTH = 520.dp
 private val COMPACT_LANDSCAPE_SPACING = 24.dp
 private val ACTIONS_RISE = 32.dp
+private val ARROW_BOTTOM_SPACING = 12.dp

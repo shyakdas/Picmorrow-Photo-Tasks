@@ -48,10 +48,33 @@ object WelcomeStoryTimeline {
         return next.coerceAtMost(ActionsProgress.toInt())
     }
 
+    /**
+     * The step a swipe that started on step [start] lands on: one step forward or back, never more.
+     * A quick flick (a [velocity] in steps per second, positive is forward) moves one step its way;
+     * a slow drag moves one step once it has gone past [SwipeDistance] of the way, otherwise it
+     * springs back to [start].
+     */
+    fun swipeTarget(start: Int, position: Float, velocity: Float): Int {
+        val target = when {
+            velocity > SwipeVelocity -> start + 1
+            velocity < -SwipeVelocity -> start - 1
+            position - start > SwipeDistance -> start + 1
+            start - position > SwipeDistance -> start - 1
+            else -> start
+        }
+        return target.coerceIn(0, ActionsProgress.toInt())
+    }
+
     /** True once [progress] rests on a chapter rather than between two. */
     fun isSettled(progress: Float): Boolean = abs(progress - progress.roundToInt()) < SettleTolerance
 
     fun lerp(start: Float, stop: Float, fraction: Float): Float = start + (stop - start) * fraction
 
     private const val SettleTolerance = 0.001f
+
+    /** Steps per second above which a lifted finger counts as a flick. */
+    private const val SwipeVelocity = 0.6f
+
+    /** Share of a step a slow drag must cover to move on to the next one. */
+    private const val SwipeDistance = 0.2f
 }

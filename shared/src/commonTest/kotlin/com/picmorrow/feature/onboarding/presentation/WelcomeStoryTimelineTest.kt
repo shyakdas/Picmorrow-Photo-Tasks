@@ -53,6 +53,19 @@ class WelcomeStoryTimelineTest {
     }
 
     @Test
+    fun swipeTarget_movesOneStepAtMost() {
+        // A hard flick forward from step 1 lands on step 2, not further.
+        assertEquals(2, WelcomeStoryTimeline.swipeTarget(start = 1, position = 1.9f, velocity = 12f))
+        assertEquals(0, WelcomeStoryTimeline.swipeTarget(start = 1, position = 0.95f, velocity = -5f))
+        // A slow drag needs to pass a fifth of the way, or it springs back.
+        assertEquals(1, WelcomeStoryTimeline.swipeTarget(start = 1, position = 1.1f, velocity = 0f))
+        assertEquals(2, WelcomeStoryTimeline.swipeTarget(start = 1, position = 1.3f, velocity = 0f))
+        // It never leaves the story's range.
+        assertEquals(0, WelcomeStoryTimeline.swipeTarget(start = 0, position = 0f, velocity = -9f))
+        assertEquals(4, WelcomeStoryTimeline.swipeTarget(start = 4, position = 4f, velocity = 9f))
+    }
+
+    @Test
     fun isSettled_onlyOnWholeChapters() {
         assertTrue(WelcomeStoryTimeline.isSettled(2f))
         assertFalse(WelcomeStoryTimeline.isSettled(2.2f))
