@@ -40,6 +40,7 @@ import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
+@Suppress("LongParameterList")
 internal fun HomeTopBar(
     titleRes: StringResource,
     iconTint: Color,
