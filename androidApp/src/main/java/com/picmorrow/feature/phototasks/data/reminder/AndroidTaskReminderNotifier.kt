@@ -12,7 +12,9 @@ import com.picmorrow.R
 import com.picmorrow.core.common.areNotificationsAllowed
 import com.picmorrow.navigation.AppDestination
 
-internal class AndroidTaskReminderNotifier(private val context: Context) : TaskReminderNotificationPublisher {
+internal class AndroidTaskReminderNotifier(private val context: Context) :
+    TaskReminderNotificationPublisher,
+    TaskReminderNotificationCanceller {
     override fun show(taskId: Long, taskTitle: String) {
         createChannel()
         if (!context.areNotificationsAllowed()) return
@@ -38,6 +40,17 @@ internal class AndroidTaskReminderNotifier(private val context: Context) : TaskR
         }
     }
 
+    override fun cancel(taskId: Long) {
+        NotificationManagerCompat.from(context).cancel(notificationId(taskId))
+    }
+
+    /** The broadcast the "Mark as done" button sends. */
+    internal fun completeTaskIntent(taskId: Long): Intent =
+        Intent(context, TaskReminderActionReceiver::class.java).apply {
+            action = TaskReminderActionHandler.ActionComplete
+            putExtra(TaskReminderActionHandler.ExtraTaskId, taskId)
+        }
+
     private fun createChannel() {
         val channel = NotificationChannel(
             ChannelId,
@@ -62,20 +75,14 @@ internal class AndroidTaskReminderNotifier(private val context: Context) : TaskR
         )
     }
 
-    private fun completeTaskPendingIntent(taskId: Long): PendingIntent {
-        val intent = Intent(context, TaskReminderActionReceiver::class.java).apply {
-            action = TaskReminderActionReceiver.ActionComplete
-            putExtra(TaskReminderActionReceiver.ExtraTaskId, taskId)
-        }
-        return PendingIntent.getBroadcast(
-            context,
-            notificationId(taskId),
-            intent,
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
-        )
-    }
+    private fun completeTaskPendingIntent(taskId: Long): PendingIntent = PendingIntent.getBroadcast(
+        context,
+        notificationId(taskId),
+        completeTaskIntent(taskId),
+        PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+    )
 
-    private fun notificationId(taskId: Long): Int = reminderNotificationId(taskId)
+    private fun notificationId(taskId: Long): Int = (taskId xor (taskId ushr Int.SIZE_BITS)).toInt()
 
     private companion object {
         const val ChannelId = "task_reminders"

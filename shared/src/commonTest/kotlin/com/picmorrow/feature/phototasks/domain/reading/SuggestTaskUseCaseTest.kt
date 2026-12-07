@@ -98,6 +98,19 @@ class SuggestTaskUseCaseTest {
     }
 
     @Test
+    fun parkingSpotWithoutAnyWordsStillGivesATitle() {
+        val reading = reading(
+            line("P2", top = 0.1f, height = 0.1f),
+            line("B42", top = 0.4f, height = 0.2f),
+        )
+
+        val suggestion = suggest(reading, TaskCategory.Parking)
+
+        assertEquals("Parked at level 2, B42", suggestion?.title)
+        assertEquals("P2", suggestion?.notes)
+    }
+
+    @Test
     fun aLoneCodeWithoutWordsGivesNoSuggestion() {
         assertNull(suggest(reading(line("S50", top = 0.3f, height = 0.2f)), chosenCategory = null))
     }

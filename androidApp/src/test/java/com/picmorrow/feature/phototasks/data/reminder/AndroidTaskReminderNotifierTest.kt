@@ -38,4 +38,28 @@ class AndroidTaskReminderNotifierTest {
         assertEquals(NotificationManager.IMPORTANCE_DEFAULT, channel.value.importance)
         Mockito.verify(context, Mockito.never()).getString(R.string.reminder_notification_title)
     }
+
+    @Test
+    fun markAsDoneIntentTargetsTheActionReceiverWithTheTaskId() {
+        val context = Mockito.mock(Context::class.java)
+        Mockito.`when`(context.packageName).thenReturn("com.picmorrow")
+
+        val intent = AndroidTaskReminderNotifier(context).completeTaskIntent(taskId = 7L)
+
+        assertEquals(TaskReminderActionHandler.ActionComplete, intent.action)
+        assertEquals(7L, intent.getLongExtra(TaskReminderActionHandler.ExtraTaskId, 0L))
+        assertEquals(TaskReminderActionReceiver::class.java.name, intent.component?.className)
+    }
+
+    @Test
+    fun cancelClearsTheTasksNotification() {
+        val context = Mockito.mock(Context::class.java)
+        val notificationManager = Mockito.mock(NotificationManager::class.java)
+        Mockito.`when`(context.getSystemService(Context.NOTIFICATION_SERVICE)).thenReturn(notificationManager)
+        Mockito.`when`(context.getSystemService(NotificationManager::class.java)).thenReturn(notificationManager)
+
+        AndroidTaskReminderNotifier(context).cancel(taskId = 7L)
+
+        Mockito.verify(notificationManager).cancel(null, 7)
+    }
 }

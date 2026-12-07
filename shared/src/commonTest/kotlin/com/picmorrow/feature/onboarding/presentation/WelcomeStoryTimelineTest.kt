@@ -60,6 +60,7 @@ class WelcomeStoryTimelineTest {
         // A slow drag needs to pass a fifth of the way, or it springs back.
         assertEquals(1, WelcomeStoryTimeline.swipeTarget(start = 1, position = 1.1f, velocity = 0f))
         assertEquals(2, WelcomeStoryTimeline.swipeTarget(start = 1, position = 1.3f, velocity = 0f))
+        assertEquals(1, WelcomeStoryTimeline.swipeTarget(start = 2, position = 1.7f, velocity = 0f))
         // It never leaves the story's range.
         assertEquals(0, WelcomeStoryTimeline.swipeTarget(start = 0, position = 0f, velocity = -9f))
         assertEquals(4, WelcomeStoryTimeline.swipeTarget(start = 4, position = 4f, velocity = 9f))
