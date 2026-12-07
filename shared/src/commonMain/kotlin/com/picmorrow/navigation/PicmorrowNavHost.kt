@@ -3,7 +3,9 @@ package com.picmorrow.navigation
 import androidx.compose.animation.AnimatedContentScope
 import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.animation.SharedTransitionLayout
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -57,7 +59,9 @@ fun PicmorrowNavHost(
 
     // Kai lives above every screen so a cheer survives the navigation that follows it.
     val mascot = remember { MascotController() }
-    Box(modifier = modifier) {
+    // Painted behind the screens so one that sinks back during a push fades into the app's own
+    // background, not the platform window colour (white on Android, even in dark theme).
+    Box(modifier = modifier.background(MaterialTheme.colorScheme.background)) {
         CompositionLocalProvider(LocalMascot provides mascot) {
             // The shared-transition scope lets a task photo fly from its list card into Task details.
             SharedTransitionLayout {

@@ -2,13 +2,9 @@
 
 package com.picmorrow.feature.phototasks.presentation.common.components
 
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.offset
-import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -16,9 +12,7 @@ import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.unit.dp
 import com.picmorrow.feature.phototasks.presentation.common.model.PhotoTaskEmptyStateConfig
 import com.picmorrow.feature.phototasks.presentation.common.model.PhotoTaskListColors
-import com.picmorrow.ui.mascot.KaiClip
-import com.picmorrow.ui.mascot.KaiMascot
-import com.picmorrow.ui.mascot.LocalMascot
+import com.picmorrow.ui.mascot.InlineKai
 import com.picmorrow.ui.motion.cascadeIn
 
 @Composable
@@ -28,19 +22,17 @@ fun PhotoTaskEmptyState(
     onActionClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Box(modifier = modifier.fillMaxWidth()) {
+    BoxWithConstraints(modifier = modifier.fillMaxWidth()) {
         if (config.showMascot && !LocalInspectionMode.current) {
-            // Only one Kai at a time: step aside while the overlay Kai is cheering.
-            AnimatedVisibility(
-                visible = LocalMascot.current.cheer == null,
-                enter = fadeIn(),
-                exit = fadeOut(),
+            // Kai waves here, and plays "Wow, done!" in place when the last task was just completed.
+            // On short screens he shrinks so he and his bubble stay clear of the header above.
+            val mascotSize = (maxHeight / 2 - MASCOT_HEADROOM).coerceIn(MIN_MASCOT_SIZE, MAX_MASCOT_SIZE)
+            InlineKai(
+                size = mascotSize,
                 modifier = Modifier
                     .align(Alignment.Center)
-                    .offset(y = EMPTY_MASCOT_CENTER_OFFSET),
-            ) {
-                KaiMascot(clip = KaiClip.Hello, modifier = Modifier.size(EMPTY_MASCOT_SIZE))
-            }
+                    .offset(y = -(COPY_HALF_HEIGHT + mascotSize / 2)),
+            )
         } else {
             EmptyIcon(
                 iconRes = config.iconRes,
@@ -67,6 +59,10 @@ fun PhotoTaskEmptyState(
 }
 
 private val EMPTY_ICON_CENTER_OFFSET = (-118).dp
-private val EMPTY_MASCOT_CENTER_OFFSET = (-150).dp
-private val EMPTY_MASCOT_SIZE = 180.dp
+private val MAX_MASCOT_SIZE = 180.dp
+private val MIN_MASCOT_SIZE = 72.dp
+
+// Room the centred copy takes above the middle, and that plus the lift of Kai's bubble.
+private val COPY_HALF_HEIGHT = 60.dp
+private val MASCOT_HEADROOM = 92.dp
 private val EMPTY_BUTTON_CENTER_OFFSET = 116.dp

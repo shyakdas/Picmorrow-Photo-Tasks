@@ -87,8 +87,10 @@ private fun Modifier.rolodexDepth(enabled: Boolean, gridState: LazyGridState, ke
         if (viewport <= 0f) return@graphicsLayer
         val band = viewport * EDGE_BAND_FRACTION
         val center = item.offset.y + item.size.height / 2f
-        val nearTop = ((band - (center - info.viewportStartOffset)) / band).coerceIn(0f, 1f)
-        val nearBottom = ((band - (info.viewportEndOffset - center)) / band).coerceIn(0f, 1f)
+        // Only an edge the list can scroll past tips cards back, so a list resting at the top (or a
+        // short list) keeps its first and last cards flat.
+        val nearTop = if (gridState.canScrollBackward) edgeAmount(center - info.viewportStartOffset, band) else 0f
+        val nearBottom = if (gridState.canScrollForward) edgeAmount(info.viewportEndOffset - center, band) else 0f
         val edge = maxOf(nearTop, nearBottom)
         rotationX = (nearBottom - nearTop) * EDGE_TILT_DEGREES
         val scale = 1f - edge * EDGE_SHRINK
@@ -98,6 +100,9 @@ private fun Modifier.rolodexDepth(enabled: Boolean, gridState: LazyGridState, ke
         transformOrigin = TransformOrigin(CENTER, if (nearBottom > nearTop) 0f else 1f)
     }
 }
+
+private fun edgeAmount(distanceFromEdge: Float, band: Float): Float =
+    ((band - distanceFromEdge) / band).coerceIn(0f, 1f)
 
 private val MIN_TASK_COLUMN_WIDTH = 360.dp
 private const val EDGE_BAND_FRACTION = 0.18f
