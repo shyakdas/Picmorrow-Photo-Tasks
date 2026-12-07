@@ -89,7 +89,6 @@ fun HomeScreen(
     val celebration = remember { HomeCelebration() }
     val mascot = LocalMascot.current
     val completeWithConfetti = celebration.celebrating(onCompleteClick) { mascot.cheer(KaiClip.Wow) }
-    val showsTaskList = contentState.hasActiveTasksIn(selectedCategory?.taskCategory)
 
     Surface(
         modifier = modifier.fillMaxSize(),
@@ -126,8 +125,7 @@ fun HomeScreen(
                 HomeCameraFab(
                     onTakePhotoClick = onTakePhotoClick,
                     showBottomBar = !useSideNavigation,
-                    // The empty state has its own camera button, so the FAB only shows over a list.
-                    visible = selectedTab == HomeTab.Active && showsTaskList && !fabScroll.scrolledAway,
+                    visible = showsCameraFab(selectedTab, contentState, selectedCategory, fabScroll),
                     modifier = Modifier.align(Alignment.BottomEnd),
                 )
 
@@ -341,6 +339,17 @@ private class HomeCelebration {
         onComplete(taskId)
     }
 }
+
+/**
+ * The camera FAB shows on the Active tab over a task list. The empty state has its own camera
+ * button, and the FAB tucks away while the list scrolls down.
+ */
+private fun showsCameraFab(
+    tab: HomeTab,
+    contentState: HomeContentState,
+    category: PhotoTaskCategory?,
+    fabScroll: FabScrollState,
+): Boolean = tab == HomeTab.Active && contentState.hasActiveTasksIn(category?.taskCategory) && !fabScroll.scrolledAway
 
 /** The camera FAB tucks away while the list scrolls down and pops back when it scrolls up. */
 @Stable
