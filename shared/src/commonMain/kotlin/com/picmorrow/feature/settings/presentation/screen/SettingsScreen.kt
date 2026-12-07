@@ -3,6 +3,8 @@
 package com.picmorrow.feature.settings.presentation.screen
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -21,12 +23,19 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.outlined.WarningAmber
+import androidx.compose.material.icons.rounded.AddToHomeScreen
+import androidx.compose.material.icons.rounded.Info
+import androidx.compose.material.icons.rounded.NotificationsActive
+import androidx.compose.material.icons.rounded.Palette
+import androidx.compose.material.icons.rounded.PhotoCamera
+import androidx.compose.material.icons.rounded.PrivacyTip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -39,11 +48,17 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.picmorrow.feature.phototasks.presentation.common.model.PhotoTaskCategory
+import com.picmorrow.feature.phototasks.presentation.common.model.gradientBrush
 import com.picmorrow.feature.settings.domain.model.AppThemeMode
 import com.picmorrow.feature.settings.presentation.components.ThemeBottomSheet
 import com.picmorrow.feature.settings.presentation.components.labelRes
@@ -67,7 +82,10 @@ import com.picmorrow.resources.settings_storage_notice_body
 import com.picmorrow.resources.settings_storage_notice_title
 import com.picmorrow.resources.settings_theme
 import com.picmorrow.resources.settings_title
+import com.picmorrow.resources.welcome_title
 import com.picmorrow.ui.preview.PreviewUiMode
+import com.picmorrow.ui.theme.Coral
+import com.picmorrow.ui.theme.CoralGradient
 import com.picmorrow.ui.theme.DarkBorder
 import com.picmorrow.ui.theme.DarkSecondaryText
 import com.picmorrow.ui.theme.DarkSurfaceRaised
@@ -113,9 +131,13 @@ fun SettingsScreen(
                         .verticalScroll(rememberScrollState())
                         .padding(horizontal = 20.dp),
                 ) {
+                    SettingsHero()
+                    Spacer(Modifier.height(26.dp))
                     SettingsSectionLabel(Res.string.settings_appearance, colors.secondaryText)
                     Spacer(Modifier.height(10.dp))
                     SettingsRow(
+                        icon = Icons.Rounded.Palette,
+                        accent = PhotoTaskCategory.Parking,
                         title = stringResource(Res.string.settings_theme),
                         value = stringResource(uiState.selectedThemeMode.labelRes),
                         colors = colors,
@@ -126,6 +148,8 @@ fun SettingsScreen(
                     SettingsSectionLabel(Res.string.settings_reminders, colors.secondaryText)
                     Spacer(Modifier.height(10.dp))
                     SettingsRow(
+                        icon = Icons.Rounded.NotificationsActive,
+                        accent = PhotoTaskCategory.Buy,
                         title = stringResource(Res.string.settings_permission_status),
                         value = stringResource(
                             if (notificationsAllowed) Res.string.settings_allowed else Res.string.settings_not_allowed,
@@ -140,6 +164,8 @@ fun SettingsScreen(
                         SettingsSectionLabel(Res.string.settings_camera_shortcut, colors.secondaryText)
                         Spacer(Modifier.height(10.dp))
                         SettingsRow(
+                            icon = Icons.Rounded.AddToHomeScreen,
+                            accent = PhotoTaskCategory.Collect,
                             title = stringResource(Res.string.settings_add_to_home_screen),
                             subtitle = stringResource(Res.string.settings_camera_shortcut_body),
                             showStatusDot = isCameraShortcutPinned,
@@ -164,12 +190,16 @@ fun SettingsScreen(
                     SettingsSectionLabel(Res.string.settings_about, colors.secondaryText)
                     Spacer(Modifier.height(10.dp))
                     SettingsRow(
+                        icon = Icons.Rounded.Info,
+                        accent = PhotoTaskCategory.Remember,
                         title = stringResource(Res.string.settings_about_picmorrow),
                         colors = colors,
                         onClick = onAboutClick,
                     )
                     Spacer(Modifier.height(10.dp))
                     SettingsRow(
+                        icon = Icons.Rounded.PrivacyTip,
+                        accent = PhotoTaskCategory.Remember,
                         title = stringResource(Res.string.settings_privacy_policy),
                         colors = colors,
                         onClick = onPrivacyPolicyClick,
@@ -211,6 +241,73 @@ private fun SettingsTopBar(onBackClick: () -> Unit) {
     }
 }
 
+/**
+ * A coral banner at the top: the camera mark in a frosted circle, the tagline, and a row of the
+ * category colors, over soft light circles.
+ */
+@Composable
+private fun SettingsHero() {
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(124.dp)
+            .shadow(16.dp, RoundedCornerShape(24.dp), ambientColor = Coral, spotColor = Coral)
+            .background(CoralGradient, RoundedCornerShape(24.dp))
+            .drawBehind {
+                drawCircle(
+                    Color.White.copy(alpha = 0.12f),
+                    radius = size.height * 0.75f,
+                    center = Offset(size.width, 0f),
+                )
+                drawCircle(
+                    Color.White.copy(alpha = 0.08f),
+                    radius = size.height * 0.45f,
+                    center = Offset(0f, size.height),
+                )
+            }
+            .padding(horizontal = 20.dp),
+        contentAlignment = Alignment.CenterStart,
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(
+                modifier = Modifier
+                    .size(60.dp)
+                    .background(Color.White.copy(alpha = 0.22f), CircleShape)
+                    .border(1.dp, Color.White.copy(alpha = 0.5f), CircleShape),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    Icons.Rounded.PhotoCamera,
+                    contentDescription = null,
+                    tint = Color.White,
+                    modifier = Modifier.size(30.dp),
+                )
+            }
+            Spacer(Modifier.width(16.dp))
+            Column {
+                Text(
+                    text = stringResource(Res.string.welcome_title),
+                    color = Color.White,
+                    fontSize = 22.sp,
+                    lineHeight = 26.sp,
+                    fontWeight = FontWeight.ExtraBold,
+                )
+                Spacer(Modifier.height(10.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    PhotoTaskCategory.entries.forEach { category ->
+                        Box(
+                            modifier = Modifier
+                                .size(width = 22.dp, height = 8.dp)
+                                .background(category.gradientBrush, CircleShape)
+                                .border(1.dp, Color.White.copy(alpha = 0.6f), CircleShape),
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
 @Composable
 private fun SettingsSectionLabel(labelRes: StringResource, color: Color) {
     Text(
@@ -224,6 +321,8 @@ private fun SettingsSectionLabel(labelRes: StringResource, color: Color) {
 
 @Composable
 private fun SettingsRow(
+    icon: ImageVector,
+    accent: PhotoTaskCategory,
     title: String,
     colors: SettingsColors,
     onClick: () -> Unit,
@@ -235,23 +334,33 @@ private fun SettingsRow(
     Surface(
         onClick = onClick,
         modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(10.dp),
+        shape = RoundedCornerShape(18.dp),
         color = colors.rowBackground,
         border = BorderStroke(1.dp, colors.rowBorder),
     ) {
         Row(
             modifier = Modifier
-                .heightIn(min = if (subtitle == null) 52.dp else 80.dp)
-                .padding(horizontal = 16.dp, vertical = 12.dp),
+                .heightIn(min = if (subtitle == null) 60.dp else 84.dp)
+                .padding(horizontal = 12.dp, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
+            // Each setting wears its own gradient tile, in the same colors as the categories.
+            Box(
+                modifier = Modifier
+                    .size(38.dp)
+                    .background(accent.gradientBrush, RoundedCornerShape(12.dp)),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(imageVector = icon, contentDescription = null, modifier = Modifier.size(20.dp), tint = Color.White)
+            }
+            Spacer(Modifier.width(14.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = title,
                     color = colors.primaryText,
                     fontSize = 16.sp,
                     lineHeight = 21.sp,
-                    fontWeight = FontWeight.Medium,
+                    fontWeight = FontWeight.SemiBold,
                 )
                 if (subtitle != null) {
                     Spacer(Modifier.height(5.dp))
