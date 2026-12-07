@@ -79,7 +79,7 @@ class WelcomeScreenUiTest {
             node.config.getOrNull(SemanticsActions.OnClick)?.label == nextStepLabel
         }
         repeat(WelcomeStoryTimeline.ChapterCount) {
-            composeRule.onNode(storyStage).performClick()
+            composeRule.onAllNodes(storyStage).onFirst().performClick()
             composeRule.waitForIdle()
         }
     }
