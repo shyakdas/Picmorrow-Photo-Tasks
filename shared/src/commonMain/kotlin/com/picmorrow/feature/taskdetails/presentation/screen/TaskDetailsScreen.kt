@@ -299,7 +299,7 @@ private fun TaskDetailsContent(
                     )
                 }
                 Spacer(Modifier.height(20.dp))
-                CategoryBadge(category = PhotoTaskCategory.of(task.category), darkTheme = darkTheme)
+                CategoryBadge(category = PhotoTaskCategory.of(task.category))
                 Spacer(Modifier.height(18.dp))
                 Text(task.title, fontSize = 28.sp, lineHeight = 34.sp, fontWeight = FontWeight.Bold)
                 if (task.capturedAtMillis > 0) {

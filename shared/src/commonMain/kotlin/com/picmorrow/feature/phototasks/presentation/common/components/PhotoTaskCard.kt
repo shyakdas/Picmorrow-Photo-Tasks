@@ -2,8 +2,12 @@
 
 package com.picmorrow.feature.phototasks.presentation.common.components
 
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.isSystemInDarkTheme
@@ -17,6 +21,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.NotificationsActive
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -26,7 +33,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
@@ -34,13 +44,15 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.picmorrow.core.common.AppDateFormat
 import com.picmorrow.core.common.formatDate
+import com.picmorrow.core.common.rememberTimeFormatter
 import com.picmorrow.feature.phototasks.domain.model.PhotoTask
 import com.picmorrow.feature.phototasks.domain.model.TaskCategory
 import com.picmorrow.feature.phototasks.presentation.common.model.PhotoTaskCategory
 import com.picmorrow.feature.phototasks.presentation.common.model.PhotoTaskListColors
+import com.picmorrow.feature.phototasks.presentation.common.model.gradientBrush
+import com.picmorrow.feature.phototasks.presentation.common.model.gradientColors
 import com.picmorrow.feature.phototasks.presentation.common.model.photoTaskListColors
 import com.picmorrow.resources.Res
-import com.picmorrow.resources.ic_task_check
 import com.picmorrow.resources.task_complete_content_description
 import com.picmorrow.resources.task_completed_on
 import com.picmorrow.resources.task_saved_to_gallery
@@ -57,7 +69,6 @@ import com.picmorrow.ui.theme.DarkCoral
 import com.picmorrow.ui.theme.DarkEmptyIconBackground
 import com.picmorrow.ui.theme.LightEmptyIconBackground
 import com.picmorrow.ui.theme.PicmorrowTheme
-import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -79,6 +90,11 @@ fun PhotoTaskCard(
         targetValue = if (pressed && motionEnabled()) LiftedElevation else restingElevation,
         animationSpec = PicmorrowMotion.snappy(),
     )
+    val edge = Brush.linearGradient(category.gradientColors.map { it.copy(alpha = BORDER_ALPHA) })
+    // A wash of the category's color glows in from behind the photo and fades across the card.
+    val wash = Brush.horizontalGradient(
+        listOf(category.gradientColors.first().copy(alpha = WASH_ALPHA), Color.Transparent),
+    )
     Surface(
         onClick = onClick,
         modifier = modifier
@@ -87,20 +103,16 @@ fun PhotoTaskCard(
             .tiltOnTouch()
             .then(if (task.completedAtMillis != null) Modifier.sheenOnce(16.dp) else Modifier),
         interactionSource = cardInteraction,
-        shape = RoundedCornerShape(16.dp),
+        shape = RoundedCornerShape(20.dp),
         color = colors.cardBackground,
-        border = BorderStroke(1.dp, colors.cardBorder),
+        border = BorderStroke(1.dp, edge),
         shadowElevation = elevation,
     ) {
         Row(
-            modifier = Modifier.padding(12.dp),
+            modifier = Modifier.background(wash).padding(12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            CapturedPhotoImage(
-                photoPath = task.photoPath,
-                modifier = Modifier.size(88.dp).sharedTaskPhoto(task.id).clip(RoundedCornerShape(12.dp)),
-                maxPreviewSize = 256,
-            )
+            PhotoWithRing(task = task, category = category)
             Spacer(Modifier.width(16.dp))
             PhotoTaskCardDetails(
                 task = task,
@@ -111,32 +123,72 @@ fun PhotoTaskCard(
             )
             if (onCompleteClick != null) {
                 Spacer(Modifier.width(8.dp))
-                CompleteTaskButton(taskTitle = task.title, borderColor = colors.cardBorder, onClick = onCompleteClick)
+                CompleteTaskButton(
+                    taskTitle = task.title,
+                    category = category,
+                    idleColor = colors.cardBorder,
+                    onClick = onCompleteClick,
+                )
             }
         }
     }
 }
 
+/** The photo framed by a ring in the category's gradient, like a story bubble. */
 @Composable
-private fun CompleteTaskButton(taskTitle: String, borderColor: Color, onClick: () -> Unit) {
+private fun PhotoWithRing(task: PhotoTask, category: PhotoTaskCategory) {
+    Box(
+        modifier = Modifier
+            .size(PHOTO_SIZE + RING_GAP * 2)
+            .border(RING_WIDTH, category.gradientBrush, RoundedCornerShape(PHOTO_CORNER + RING_GAP))
+            .padding(RING_GAP),
+    ) {
+        CapturedPhotoImage(
+            photoPath = task.photoPath,
+            modifier = Modifier.size(PHOTO_SIZE).sharedTaskPhoto(task.id).clip(RoundedCornerShape(PHOTO_CORNER)),
+            maxPreviewSize = 256,
+        )
+    }
+}
+
+/**
+ * An empty circle that fills with the category's gradient as you press it, so the tick is already
+ * "done" by the time you let go.
+ */
+@Composable
+private fun CompleteTaskButton(
+    taskTitle: String,
+    category: PhotoTaskCategory,
+    idleColor: Color,
+    onClick: () -> Unit,
+) {
     val haptics = rememberHaptics()
     val interactionSource = remember { MutableInteractionSource() }
+    val pressed by interactionSource.collectIsPressedAsState()
+    val fill by animateFloatAsState(if (pressed) 1f else 0f, PicmorrowMotion.snappy())
+    val tickColor by animateColorAsState(if (pressed) Color.White else category.gradientColors.last())
+    val ring = Brush.linearGradient(category.gradientColors.map { lerp(idleColor, it, IDLE_RING_TINT) })
     Surface(
         onClick = {
             haptics.confirm()
             onClick()
         },
-        modifier = Modifier.size(40.dp).pressBounce(interactionSource, pressedScale = CheckPressedScale),
+        modifier = Modifier.size(44.dp).pressBounce(interactionSource, pressedScale = CheckPressedScale),
         interactionSource = interactionSource,
         shape = CircleShape,
         color = Color.Transparent,
-        border = BorderStroke(1.5.dp, borderColor),
+        border = BorderStroke(2.dp, ring),
     ) {
+        Box(
+            modifier = Modifier
+                .graphicsLayer { alpha = fill }
+                .background(category.gradientBrush),
+        )
         Icon(
-            painter = painterResource(Res.drawable.ic_task_check),
+            imageVector = Icons.Rounded.Check,
             contentDescription = stringResource(Res.string.task_complete_content_description, taskTitle),
-            modifier = Modifier.padding(7.dp),
-            tint = Color.Unspecified,
+            modifier = Modifier.padding(10.dp),
+            tint = tickColor,
         )
     }
 }
@@ -163,7 +215,7 @@ private fun PhotoTaskCardDetails(
             modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            CategoryBadge(category = category, darkTheme = darkTheme)
+            CategoryBadge(category = category)
             task.completedAtMillis?.let { completedAt ->
                 Spacer(Modifier.width(6.dp))
                 Text(
@@ -180,6 +232,11 @@ private fun PhotoTaskCardDetails(
                     softWrap = false,
                 )
             }
+        }
+        val reminderAt = task.reminderAtMillis
+        if (reminderAt != null && task.completedAtMillis == null) {
+            Spacer(Modifier.size(6.dp))
+            ReminderChip(reminderAtMillis = reminderAt, color = colors.secondaryText)
         }
         if (task.isSavedToGallery) {
             Spacer(Modifier.size(6.dp))
@@ -205,25 +262,39 @@ private fun SavedToGalleryBadge(darkTheme: Boolean) {
     }
 }
 
+/** When the reminder will ring, with a small bell, under the category badge. */
 @Composable
-fun CategoryBadge(category: PhotoTaskCategory, darkTheme: Boolean) {
-    val (background, foreground) = when (category) {
-        PhotoTaskCategory.Parking ->
-            if (darkTheme) Color(0xFF263A4A) to Color(0xFF8EC3F4) else Color(0xFFFFE7E1) to Color(0xFF25558E)
-        PhotoTaskCategory.Buy ->
-            if (darkTheme) Color(0xFF493B24) to Color(0xFFF6C982) else Color(0xFFFFF8E9) to Color(0xFF95600C)
-        PhotoTaskCategory.Collect ->
-            if (darkTheme) Color(0xFF26433B) to Color(0xFF8ED7B9) else Color(0xFFE8F5ED) to Color(0xFF237454)
-        PhotoTaskCategory.Remember ->
-            if (darkTheme) Color(0xFF224344) to Color(0xFF83D5D3) else Color(0xFFE7F5F3) to Color(0xFF167B7E)
+private fun ReminderChip(reminderAtMillis: Long, color: Color) {
+    val formatTime = rememberTimeFormatter()
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Icon(
+            imageVector = Icons.Rounded.NotificationsActive,
+            contentDescription = null,
+            tint = Coral,
+            modifier = Modifier.size(13.dp),
+        )
+        Spacer(Modifier.width(4.dp))
+        Text(
+            text = "${formatDate(reminderAtMillis, AppDateFormat.MonthDay)}, ${formatTime(reminderAtMillis)}",
+            color = color,
+            fontSize = 12.sp,
+            lineHeight = 15.sp,
+            fontWeight = FontWeight.SemiBold,
+            maxLines = 1,
+        )
     }
-    Surface(
-        shape = RoundedCornerShape(6.dp),
-        color = background,
+}
+
+/** The category as a small pill filled with its gradient and a white label. */
+@Composable
+fun CategoryBadge(category: PhotoTaskCategory) {
+    Box(
+        modifier = Modifier
+            .clip(RoundedCornerShape(8.dp))
+            .background(category.gradientBrush)
+            .padding(horizontal = 8.dp, vertical = 4.dp),
     ) {
-        Box(modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)) {
-            CategoryLabel(category = category, color = foreground, compact = true)
-        }
+        CategoryLabel(category = category, color = Color.White, compact = true)
     }
 }
 
@@ -247,3 +318,10 @@ private fun PhotoTaskCardPreview() {
 private const val CardPressedScale = 0.97f
 private val LiftedElevation = 10.dp
 private const val CheckPressedScale = 0.8f
+private const val BORDER_ALPHA = 0.35f
+private const val WASH_ALPHA = 0.14f
+private const val IDLE_RING_TINT = 0.45f
+private val PHOTO_SIZE = 84.dp
+private val PHOTO_CORNER = 12.dp
+private val RING_GAP = 3.dp
+private val RING_WIDTH = 2.dp
