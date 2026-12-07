@@ -115,6 +115,8 @@ tasks.register<JacocoReport>("jacocoTestReport") {
             "**/presentation/screen/**",
             // Camera hardware glue (CameraX / AVFoundation); its size math lives in camera/domain.
             "**/feature/camera/platform/**",
+            // On-device text recognition glue (ML Kit / Apple Vision); its text rules live in domain/reading.
+            "**/feature/phototasks/data/reading/**",
             "**/ui/theme/**",
             // Compose animation modifiers and nav transitions: visual only, checked by snapshots and by hand.
             "**/ui/motion/**",

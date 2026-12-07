@@ -212,6 +212,22 @@ class NewPhotoTaskViewModelTest {
     }
 
     @Test
+    fun unreadablePhotoReportsNothingFoundAndIsReadOnlyOnce() = runTest(dispatcher) {
+        var reads = 0
+        val viewModel = readingViewModel {
+            reads++
+            null
+        }
+
+        viewModel.readPhoto("/private/capture.jpg", TaskCategory.Remember)
+        viewModel.readPhoto("/private/capture.jpg", TaskCategory.Remember)
+        advanceUntilIdle()
+
+        assertEquals(PhotoReadingUiState.NothingFound, viewModel.readingState.value)
+        assertEquals(1, reads)
+    }
+
+    @Test
     fun readerFailureReportsNothingFound() = runTest(dispatcher) {
         Mockito.mockStatic(Log::class.java).use {
             val viewModel = readingViewModel { throw IllegalStateException("Unreadable") }

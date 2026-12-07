@@ -95,38 +95,49 @@ fun CapturedPhotoCard(
                 .padding(RETAKE_PADDING),
         )
 
-        Surface(
+        RetakeButton(
             onClick = onRetakeClick,
             modifier = Modifier
                 .align(Alignment.TopStart)
                 .padding(RETAKE_PADDING),
-            shape = RoundedCornerShape(RETAKE_CORNER_RADIUS),
-            color = RetakeBackground,
+        )
+    }
+}
+
+@Composable
+private fun RetakeButton(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Surface(
+        onClick = onClick,
+        modifier = modifier,
+        shape = RoundedCornerShape(RETAKE_CORNER_RADIUS),
+        color = RetakeBackground,
+    ) {
+        Row(
+            modifier = Modifier.padding(
+                horizontal = RETAKE_HORIZONTAL_PADDING,
+                vertical = RETAKE_VERTICAL_PADDING,
+            ),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
-            Row(
-                modifier = Modifier.padding(
-                    horizontal = RETAKE_HORIZONTAL_PADDING,
-                    vertical = RETAKE_VERTICAL_PADDING,
-                ),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Icon(
-                    painter = painterResource(Res.drawable.ic_camera_off),
-                    contentDescription = null,
-                    modifier = Modifier.size(RETAKE_ICON_SIZE),
-                    tint = Color.White,
-                )
+            Icon(
+                painter = painterResource(Res.drawable.ic_camera_off),
+                contentDescription = null,
+                modifier = Modifier.size(RETAKE_ICON_SIZE),
+                tint = Color.White,
+            )
 
-                Spacer(modifier = Modifier.width(RETAKE_ICON_SPACING))
+            Spacer(modifier = Modifier.width(RETAKE_ICON_SPACING))
 
-                Text(
-                    text = stringResource(Res.string.new_photo_task_retake),
-                    color = Color.White,
-                    fontSize = RETAKE_TEXT_SIZE,
-                    lineHeight = RETAKE_LINE_HEIGHT,
-                    fontWeight = FontWeight.Bold,
-                )
-            }
+            Text(
+                text = stringResource(Res.string.new_photo_task_retake),
+                color = Color.White,
+                fontSize = RETAKE_TEXT_SIZE,
+                lineHeight = RETAKE_LINE_HEIGHT,
+                fontWeight = FontWeight.Bold,
+            )
         }
     }
 }
