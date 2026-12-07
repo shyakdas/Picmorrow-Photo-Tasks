@@ -4,7 +4,11 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import co.touchlab.kermit.Logger
 import com.picmorrow.feature.phototasks.domain.model.PhotoTaskDraft
+import com.picmorrow.feature.phototasks.domain.model.TaskCategory
+import com.picmorrow.feature.phototasks.domain.reading.PhotoTextReader
+import com.picmorrow.feature.phototasks.domain.reading.SuggestTaskUseCase
 import com.picmorrow.feature.phototasks.domain.usecase.SavePhotoTaskUseCase
+import com.picmorrow.feature.phototasks.presentation.model.PhotoReadingUiState
 import com.picmorrow.feature.phototasks.presentation.model.PhotoTaskSaveUiState
 import com.picmorrow.feature.taskdetails.domain.TaskPhotoStorage
 import com.picmorrow.resources.Res
@@ -21,14 +25,42 @@ import kotlinx.coroutines.launch
 class NewPhotoTaskViewModel(
     private val savePhotoTask: SavePhotoTaskUseCase,
     private val taskPhotoStorage: TaskPhotoStorage,
+    private val photoTextReader: PhotoTextReader = PhotoTextReader { null },
+    private val suggestTask: SuggestTaskUseCase = SuggestTaskUseCase(),
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(PhotoTaskSaveUiState())
     val uiState = _uiState.asStateFlow()
+
+    private val _readingState = MutableStateFlow<PhotoReadingUiState>(PhotoReadingUiState.Idle)
+    val readingState = _readingState.asStateFlow()
 
     private val _exitActions = Channel<NewPhotoTaskExitAction>(Channel.BUFFERED)
     val exitActions = _exitActions.receiveAsFlow()
 
     private var isDiscarding = false
+
+    /** Reads the photo's text on the device once, and suggests a title and notes from it. */
+    @Suppress("TooGenericExceptionCaught")
+    fun readPhoto(photoPath: String, category: TaskCategory) {
+        if (_readingState.value != PhotoReadingUiState.Idle) return
+
+        _readingState.value = PhotoReadingUiState.Reading
+        viewModelScope.launch {
+            _readingState.value = try {
+                val reading = photoTextReader.read(photoPath)
+                if (reading == null || reading.lines.isEmpty()) {
+                    PhotoReadingUiState.NothingFound
+                } else {
+                    PhotoReadingUiState.Found(reading, suggestTask(reading, category))
+                }
+            } catch (exception: CancellationException) {
+                throw exception
+            } catch (exception: Exception) {
+                Logger.withTag(TAG).w(exception) { "Could not read the photo's text" }
+                PhotoReadingUiState.NothingFound
+            }
+        }
+    }
 
     @Suppress("TooGenericExceptionCaught")
     fun save(draft: PhotoTaskDraft) {

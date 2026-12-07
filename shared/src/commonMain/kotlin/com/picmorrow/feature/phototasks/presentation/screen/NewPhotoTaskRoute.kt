@@ -22,6 +22,11 @@ fun NewPhotoTaskRoute(
 ) {
     val viewModel: NewPhotoTaskViewModel = koinViewModel()
     val saveState by viewModel.uiState.collectAsStateWithLifecycle()
+    val readingState by viewModel.readingState.collectAsStateWithLifecycle()
+
+    LaunchedEffect(viewModel, photoPath) {
+        viewModel.readPhoto(photoPath, selectedCategory.taskCategory)
+    }
 
     LaunchedEffect(saveState.isSaved) {
         if (saveState.isSaved) onSaved()
@@ -56,5 +61,6 @@ fun NewPhotoTaskRoute(
         onSaveClick = viewModel::save,
         onFormChanged = viewModel::clearError,
         saveState = saveState,
+        readingState = readingState,
     )
 }

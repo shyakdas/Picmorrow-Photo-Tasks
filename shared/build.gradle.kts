@@ -79,6 +79,7 @@ kotlin {
             implementation(libs.androidx.camera.core)
             implementation(libs.androidx.camera.lifecycle)
             implementation(libs.androidx.camera.view)
+            implementation(libs.mlkit.text.recognition)
         }
         iosMain.dependencies {
             implementation(libs.androidx.sqlite.bundled)

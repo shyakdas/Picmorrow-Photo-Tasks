@@ -39,6 +39,7 @@ import com.picmorrow.feature.phototasks.presentation.components.ReminderBottomSh
 import com.picmorrow.feature.phototasks.presentation.components.ReminderDateTimePicker
 import com.picmorrow.feature.phototasks.presentation.components.ReminderRow
 import com.picmorrow.feature.phototasks.presentation.components.SaveTaskButton
+import com.picmorrow.feature.phototasks.presentation.model.PhotoReadingUiState
 import com.picmorrow.feature.phototasks.presentation.model.PhotoTaskSaveUiState
 import com.picmorrow.resources.Res
 import com.picmorrow.resources.new_photo_task_category_label
@@ -46,11 +47,13 @@ import com.picmorrow.resources.new_photo_task_notes_label
 import com.picmorrow.resources.new_photo_task_notes_placeholder
 import com.picmorrow.resources.new_photo_task_title_label
 import com.picmorrow.resources.new_photo_task_title_placeholder
+import com.picmorrow.ui.motion.motionEnabled
 import com.picmorrow.ui.motion.rememberHaptics
 import com.picmorrow.ui.motion.shakeOn
 import com.picmorrow.ui.preview.PreviewUiMode
 import com.picmorrow.ui.theme.PicmorrowTheme
 import com.picmorrow.ui.theme.isPicmorrowDarkTheme
+import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.stringResource
 
 @Suppress("LongMethod", "LongParameterList")
@@ -65,6 +68,7 @@ fun NewPhotoTaskScreen(
     darkTheme: Boolean = isPicmorrowDarkTheme(),
     saveState: PhotoTaskSaveUiState = PhotoTaskSaveUiState(),
     onFormChanged: () -> Unit = {},
+    readingState: PhotoReadingUiState = PhotoReadingUiState.Idle,
 ) {
     val colors = newPhotoTaskColors(darkTheme)
     val haptics = rememberHaptics()
@@ -77,6 +81,29 @@ fun NewPhotoTaskScreen(
     var reminderAtMillis by rememberSaveable { mutableStateOf<Long?>(null) }
     var showReminderSheet by rememberSaveable { mutableStateOf(false) }
     var showDateTimePicker by rememberSaveable { mutableStateOf(false) }
+    var readingRevealed by rememberSaveable { mutableStateOf(false) }
+    var suggestionApplied by rememberSaveable { mutableStateOf(false) }
+    val animateTyping = motionEnabled()
+
+    // Once the overlay has shown where the text came from, the suggestion types itself into any
+    // field the user has left empty. It never overwrites something they typed.
+    val suggestion = (readingState as? PhotoReadingUiState.Found)?.suggestion
+    LaunchedEffect(readingRevealed, suggestion) {
+        if (!readingRevealed || suggestion == null || suggestionApplied) return@LaunchedEffect
+        suggestionApplied = true
+        if (notes.isBlank()) notes = suggestion.notes
+        if (title.isNotBlank()) return@LaunchedEffect
+        haptics.tick()
+        if (animateTyping) {
+            for (length in 1..suggestion.title.length) {
+                if (title != suggestion.title.take(length - 1)) return@LaunchedEffect
+                title = suggestion.title.take(length)
+                delay(TYPING_STEP_MILLIS)
+            }
+        } else {
+            title = suggestion.title
+        }
+    }
 
     Surface(
         modifier = modifier.fillMaxSize(),
@@ -110,6 +137,8 @@ fun NewPhotoTaskScreen(
                         photoPath = photoPath,
                         colors = colors,
                         onRetakeClick = onRetakeClick,
+                        readingState = readingState,
+                        onReadingRevealed = { readingRevealed = true },
                     )
 
                     Spacer(modifier = Modifier.height(SECTION_TOP_SPACING))
@@ -283,3 +312,4 @@ private const val TITLE_MAX_LENGTH = 60
 private const val NOTES_MAX_LENGTH = 200
 private val SAVE_ERROR_TEXT_SIZE = 13.sp
 private val SAVE_ERROR_BOTTOM_SPACING = 8.dp
+private const val TYPING_STEP_MILLIS = 28L

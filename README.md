@@ -7,6 +7,8 @@
 [![Dependabot](https://img.shields.io/badge/dependabot-enabled-brightgreen)](https://github.com/shyakdas/Picmorrow-Photo-Tasks/security/dependabot)
 [![Coverage](https://codecov.io/gh/shyakdas/Picmorrow-Photo-Tasks/branch/main/graph/badge.svg)](https://codecov.io/gh/shyakdas/Picmorrow-Photo-Tasks)
 
+**Point. Snap. Done.**
+
 Picmorrow is an open-source Android and iOS app for turning photos into clear, lightweight tasks.
 
 - Brand name: `Picmorrow`
@@ -24,6 +26,7 @@ Picmorrow is for users who want:
 ### Features
 
 - Capture a photo and turn it into a task with a category (Parking, Buy, Collect), title and notes
+- The photo fills in the task: its text is read on the device (ML Kit on Android, Apple Vision on iOS, free and offline), shown with a scan animation, and typed into the title and notes
 - Optional reminders: quick presets or a custom date and time, delivered as a notification that opens the task
 - Active and Completed lists with category filters
 - Complete a task and optionally save its photo to the device gallery

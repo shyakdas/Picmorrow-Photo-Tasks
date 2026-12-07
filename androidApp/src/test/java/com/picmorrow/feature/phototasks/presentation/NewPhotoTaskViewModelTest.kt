@@ -4,8 +4,13 @@ import android.util.Log
 import com.picmorrow.feature.phototasks.domain.model.PhotoTaskDraft
 import com.picmorrow.feature.phototasks.domain.model.TaskCategory
 import com.picmorrow.feature.phototasks.domain.photo.PhotoFileChecker
+import com.picmorrow.feature.phototasks.domain.reading.PhotoReading
+import com.picmorrow.feature.phototasks.domain.reading.PhotoTextReader
+import com.picmorrow.feature.phototasks.domain.reading.ReadTextLine
+import com.picmorrow.feature.phototasks.domain.reading.SuggestTaskUseCase
 import com.picmorrow.feature.phototasks.domain.repository.PhotoTaskRepository
 import com.picmorrow.feature.phototasks.domain.usecase.SavePhotoTaskUseCase
+import com.picmorrow.feature.phototasks.presentation.model.PhotoReadingUiState
 import com.picmorrow.feature.taskdetails.domain.TaskPhotoStorage
 import com.picmorrow.resources.Res
 import com.picmorrow.resources.new_photo_task_save_failed
@@ -179,6 +184,51 @@ class NewPhotoTaskViewModelTest {
         repository.allowSave.complete(Unit)
         advanceUntilIdle()
     }
+
+    @Test
+    fun readingPhotoSuggestsTitleFromItsText() = runTest(dispatcher) {
+        val reading = PhotoReading(
+            imageAspectRatio = 0.75f,
+            lines = listOf(ReadTextLine("OAT MILK 1L", left = 0.1f, top = 0.3f, right = 0.9f, bottom = 0.4f)),
+        )
+        val viewModel = readingViewModel { reading }
+
+        viewModel.readPhoto("/private/capture.jpg", TaskCategory.Buy)
+        assertEquals(PhotoReadingUiState.Reading, viewModel.readingState.value)
+        advanceUntilIdle()
+
+        val state = viewModel.readingState.value as PhotoReadingUiState.Found
+        assertEquals("Buy oat milk 1L", state.suggestion?.title)
+    }
+
+    @Test
+    fun photoWithoutTextReportsNothingFound() = runTest(dispatcher) {
+        val viewModel = readingViewModel { PhotoReading(imageAspectRatio = 1f, lines = emptyList()) }
+
+        viewModel.readPhoto("/private/capture.jpg", TaskCategory.Remember)
+        advanceUntilIdle()
+
+        assertEquals(PhotoReadingUiState.NothingFound, viewModel.readingState.value)
+    }
+
+    @Test
+    fun readerFailureReportsNothingFound() = runTest(dispatcher) {
+        Mockito.mockStatic(Log::class.java).use {
+            val viewModel = readingViewModel { throw IllegalStateException("Unreadable") }
+
+            viewModel.readPhoto("/private/capture.jpg", TaskCategory.Remember)
+            advanceUntilIdle()
+
+            assertEquals(PhotoReadingUiState.NothingFound, viewModel.readingState.value)
+        }
+    }
+
+    private fun readingViewModel(reader: PhotoTextReader) = NewPhotoTaskViewModel(
+        SavePhotoTaskUseCase(RecordingRepository(), FilePhotoChecker),
+        RecordingPhotoStorage(),
+        reader,
+        SuggestTaskUseCase(),
+    )
 
     private fun newViewModel(
         repository: PhotoTaskRepository,
