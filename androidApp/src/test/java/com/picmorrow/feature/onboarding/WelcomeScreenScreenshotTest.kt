@@ -5,6 +5,7 @@ import app.cash.paparazzi.DeviceConfig
 import app.cash.paparazzi.Paparazzi
 import com.android.resources.Density
 import com.android.resources.ScreenOrientation
+import com.picmorrow.feature.onboarding.presentation.components.rememberWelcomeStoryState
 import com.picmorrow.feature.onboarding.presentation.model.WelcomeUiState
 import com.picmorrow.feature.onboarding.presentation.screen.WelcomeScreen
 import com.picmorrow.resources.Res
@@ -40,6 +41,34 @@ class WelcomeScreenScreenshotTest {
     }
 
     @Test
+    fun welcome_story_snap_light() {
+        paparazzi.stillSnapshot {
+            WelcomeSnapshotContent(darkTheme = false, storyProgress = 1f)
+        }
+    }
+
+    @Test
+    fun welcome_story_reminder_dark() {
+        paparazzi.stillSnapshot {
+            WelcomeSnapshotContent(darkTheme = true, storyProgress = 2f)
+        }
+    }
+
+    @Test
+    fun welcome_story_list_light() {
+        paparazzi.stillSnapshot {
+            WelcomeSnapshotContent(darkTheme = false, storyProgress = 3f)
+        }
+    }
+
+    @Test
+    fun welcome_story_mid_transition_light() {
+        paparazzi.stillSnapshot {
+            WelcomeSnapshotContent(darkTheme = false, storyProgress = 0.4f)
+        }
+    }
+
+    @Test
     fun welcome_compact_landscape_split_screen() {
         paparazzi.unsafeUpdateConfig(
             DeviceConfig.PIXEL_5.copy(
@@ -60,12 +89,13 @@ class WelcomeScreenScreenshotTest {
 }
 
 @Composable
-private fun WelcomeSnapshotContent(darkTheme: Boolean) {
+private fun WelcomeSnapshotContent(darkTheme: Boolean, storyProgress: Float = 0f) {
     PicmorrowTheme(darkTheme = darkTheme) {
         WelcomeScreen(
             uiState = welcomeUiState(darkTheme),
             onTakeFirstPhotoClick = {},
             onExploreFirstClick = {},
+            storyState = rememberWelcomeStoryState(initialProgress = storyProgress),
         )
     }
 }

@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
@@ -22,6 +23,12 @@ import androidx.compose.ui.unit.dp
 import com.picmorrow.feature.onboarding.presentation.components.WelcomeActions
 import com.picmorrow.feature.onboarding.presentation.components.WelcomeCopy
 import com.picmorrow.feature.onboarding.presentation.components.WelcomeHero
+import com.picmorrow.feature.onboarding.presentation.components.WelcomeStoryCaption
+import com.picmorrow.feature.onboarding.presentation.components.WelcomeStoryProgress
+import com.picmorrow.feature.onboarding.presentation.components.WelcomeStoryStage
+import com.picmorrow.feature.onboarding.presentation.components.WelcomeStoryState
+import com.picmorrow.feature.onboarding.presentation.components.rememberWelcomeStoryState
+import com.picmorrow.feature.onboarding.presentation.components.welcomeStoryScroll
 import com.picmorrow.feature.onboarding.presentation.model.WelcomeUiState
 import com.picmorrow.resources.Res
 import com.picmorrow.resources.onboarding_hero_dark
@@ -46,12 +53,17 @@ fun WelcomeRoute(
     )
 }
 
+/**
+ * The first screen. On phones and tablets it tells a short scroll-driven story (car park photo, Polaroid,
+ * reminder, task list) above the actions; in short landscape windows it falls back to the static hero.
+ */
 @Composable
 fun WelcomeScreen(
     uiState: WelcomeUiState,
     onTakeFirstPhotoClick: () -> Unit,
     onExploreFirstClick: () -> Unit,
     modifier: Modifier = Modifier,
+    storyState: WelcomeStoryState = rememberWelcomeStoryState(),
 ) {
     val adaptiveInfo = LocalAdaptiveLayoutInfo.current
     val useHorizontalLayout = adaptiveInfo.useWideLayout && !adaptiveInfo.isTabletop
@@ -61,11 +73,11 @@ fun WelcomeScreen(
         color = MaterialTheme.colorScheme.background,
     ) {
         if (useHorizontalLayout) {
-            WelcomeWideContent(uiState, onTakeFirstPhotoClick, onExploreFirstClick)
+            WelcomeWideContent(uiState, storyState, onTakeFirstPhotoClick, onExploreFirstClick)
         } else if (adaptiveInfo.isShortHeight) {
             WelcomeShortContent(uiState, onTakeFirstPhotoClick, onExploreFirstClick)
         } else {
-            WelcomePortraitContent(uiState, onTakeFirstPhotoClick, onExploreFirstClick)
+            WelcomePortraitContent(uiState, storyState, onTakeFirstPhotoClick, onExploreFirstClick)
         }
     }
 }
@@ -73,6 +85,7 @@ fun WelcomeScreen(
 @Composable
 private fun WelcomeWideContent(
     uiState: WelcomeUiState,
+    storyState: WelcomeStoryState,
     onTakeFirstPhotoClick: () -> Unit,
     onExploreFirstClick: () -> Unit,
 ) {
@@ -83,10 +96,13 @@ private fun WelcomeWideContent(
             .navigationBarsPadding()
             .padding(horizontal = WIDE_SCREEN_PADDING, vertical = WIDE_VERTICAL_PADDING),
     ) {
-        WelcomeHero(
-            heroRes = uiState.heroRes,
-            compact = true,
-            modifier = Modifier.weight(1f).fillMaxHeight().cascadeIn(index = 0),
+        WelcomeStoryStage(
+            state = storyState,
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxHeight()
+                .welcomeStoryScroll(storyState)
+                .cascadeIn(index = 0),
         )
         Column(
             modifier = Modifier
@@ -97,7 +113,9 @@ private fun WelcomeWideContent(
                 .padding(horizontal = WIDE_PANE_PADDING),
         ) {
             Spacer(Modifier.height(WIDE_CONTENT_SPACING))
-            WelcomeCopy(secondaryTextColor = uiState.secondaryTextColor, modifier = Modifier.cascadeIn(index = 2))
+            WelcomeStoryProgress(storyState, uiState.secondaryTextColor, modifier = Modifier.cascadeIn(index = 1))
+            Spacer(modifier = Modifier.height(STORY_PROGRESS_SPACING))
+            WelcomeStoryCaption(storyState, uiState.secondaryTextColor, modifier = Modifier.cascadeIn(index = 2))
             Spacer(modifier = Modifier.height(WIDE_CONTENT_SPACING))
             WelcomeActions(
                 onTakeFirstPhotoClick,
@@ -139,20 +157,32 @@ private fun WelcomeShortContent(
 @Composable
 private fun WelcomePortraitContent(
     uiState: WelcomeUiState,
+    storyState: WelcomeStoryState,
     onTakeFirstPhotoClick: () -> Unit,
     onExploreFirstClick: () -> Unit,
 ) {
+    // A vertical drag anywhere on the screen scrubs the story; the buttons stay put and tappable.
     Column(
         modifier = Modifier
             .fillMaxSize()
             .statusBarsPadding()
             .navigationBarsPadding()
+            .welcomeStoryScroll(storyState)
             .padding(horizontal = SCREEN_HORIZONTAL_PADDING),
     ) {
-        WelcomeHero(heroRes = uiState.heroRes, modifier = Modifier.cascadeIn(index = 0))
-        Spacer(modifier = Modifier.height(CONTENT_TOP_SPACING))
-        WelcomeCopy(secondaryTextColor = uiState.secondaryTextColor, modifier = Modifier.cascadeIn(index = 2))
-        Spacer(modifier = Modifier.weight(1f))
+        Spacer(modifier = Modifier.height(STAGE_TOP_SPACING))
+        WelcomeStoryStage(
+            state = storyState,
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxWidth()
+                .cascadeIn(index = 0),
+        )
+        Spacer(modifier = Modifier.height(STORY_PROGRESS_SPACING))
+        WelcomeStoryProgress(storyState, uiState.secondaryTextColor, modifier = Modifier.cascadeIn(index = 1))
+        Spacer(modifier = Modifier.height(STORY_PROGRESS_SPACING))
+        WelcomeStoryCaption(storyState, uiState.secondaryTextColor, modifier = Modifier.cascadeIn(index = 2))
+        Spacer(modifier = Modifier.height(STORY_CAPTION_SPACING))
         WelcomeActions(
             onTakeFirstPhotoClick,
             onExploreFirstClick,
@@ -195,7 +225,9 @@ private fun WelcomeScreenDarkPreview() {
 }
 
 private val SCREEN_HORIZONTAL_PADDING = 32.dp
-private val CONTENT_TOP_SPACING = 72.dp
+private val STAGE_TOP_SPACING = 16.dp
+private val STORY_PROGRESS_SPACING = 16.dp
+private val STORY_CAPTION_SPACING = 20.dp
 private val WIDE_SCREEN_PADDING = 48.dp
 private val WIDE_VERTICAL_PADDING = 20.dp
 private val WIDE_PANE_PADDING = 32.dp
