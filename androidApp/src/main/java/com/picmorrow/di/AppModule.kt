@@ -21,20 +21,10 @@ import org.koin.androidx.workmanager.dsl.workerOf
 import org.koin.core.module.dsl.singleOf
 import org.koin.dsl.module
 
-val appModule = module {
-    includes(sharedDataModule, sharedUiModule, reminderNotificationModule)
-
-    single { CameraPermissionRequestTracker(androidContext()) }
-
-    single<TaskReminderScheduler> { AndroidTaskReminderScheduler(androidContext()) }
-    singleOf(::TaskReminderDelivery)
-    workerOf(::TaskReminderWorker)
-
-    single<TaskPhotoStorage> { AndroidTaskPhotoStorage(androidContext()) }
-    single<PhotoTextReader> { MlKitPhotoTextReader(androidContext()) }
-}
-
-/** Reminder notifications and the work behind their "Mark as done" button. */
+/**
+ * Reminder notifications and the work behind their "Mark as done" button. Declared before [appModule],
+ * which includes it, so it is initialised first.
+ */
 internal val reminderNotificationModule = module {
     single { AndroidTaskReminderNotifier(androidContext()) }
     single<TaskReminderNotificationPublisher> { get<AndroidTaskReminderNotifier>() }
@@ -47,4 +37,17 @@ internal val reminderNotificationModule = module {
             nowMillis = System::currentTimeMillis,
         )
     }
+}
+
+val appModule = module {
+    includes(sharedDataModule, sharedUiModule, reminderNotificationModule)
+
+    single { CameraPermissionRequestTracker(androidContext()) }
+
+    single<TaskReminderScheduler> { AndroidTaskReminderScheduler(androidContext()) }
+    singleOf(::TaskReminderDelivery)
+    workerOf(::TaskReminderWorker)
+
+    single<TaskPhotoStorage> { AndroidTaskPhotoStorage(androidContext()) }
+    single<PhotoTextReader> { MlKitPhotoTextReader(androidContext()) }
 }
