@@ -1,11 +1,13 @@
 package com.picmorrow.di
 
 import com.picmorrow.feature.camera.data.CameraPermissionRequestTracker
+import com.picmorrow.feature.phototasks.data.reading.MlKitPhotoTextReader
 import com.picmorrow.feature.phototasks.data.reminder.AndroidTaskReminderNotifier
 import com.picmorrow.feature.phototasks.data.reminder.AndroidTaskReminderScheduler
 import com.picmorrow.feature.phototasks.data.reminder.TaskReminderDelivery
 import com.picmorrow.feature.phototasks.data.reminder.TaskReminderNotificationPublisher
 import com.picmorrow.feature.phototasks.data.reminder.TaskReminderWorker
+import com.picmorrow.feature.phototasks.domain.reading.PhotoTextReader
 import com.picmorrow.feature.phototasks.domain.reminder.TaskReminderScheduler
 import com.picmorrow.feature.taskdetails.data.AndroidTaskPhotoStorage
 import com.picmorrow.feature.taskdetails.domain.TaskPhotoStorage
@@ -25,4 +27,5 @@ val appModule = module {
     workerOf(::TaskReminderWorker)
 
     single<TaskPhotoStorage> { AndroidTaskPhotoStorage(androidContext()) }
+    single<PhotoTextReader> { MlKitPhotoTextReader(androidContext()) }
 }

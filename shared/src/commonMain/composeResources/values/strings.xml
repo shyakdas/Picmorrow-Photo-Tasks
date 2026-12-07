@@ -1,7 +1,7 @@
 <resources>
     <string name="app_name">Picmorrow</string>
-    <string name="welcome_title">Photos for things you need to do.</string>
-    <string name="welcome_body">Keep everyday reminders together, then clear them when you're done. No accounts, no cloud, fully local.</string>
+    <string name="welcome_title">Point. Snap. Done.</string>
+    <string name="welcome_body">Take a photo of anything you need to do. Picmorrow reads it and sets up the task for you. Your photos stay on your phone.</string>
     <string name="welcome_take_first_photo">Take my first photo</string>
     <string name="welcome_explore_first">Explore first</string>
     <string name="welcome_story_snap_title">Snap it. It becomes a task.</string>
@@ -56,6 +56,9 @@
     <string name="new_photo_task_title">New Photo-Task</string>
     <string name="new_photo_task_cancel">Cancel</string>
     <string name="new_photo_task_retake">Retake</string>
+    <string name="new_photo_task_reading">Reading your photo…</string>
+    <string name="new_photo_task_reading_found">Filled in from your photo</string>
+    <string name="new_photo_task_reading_none">No text to read. Add a title below.</string>
     <string name="new_photo_task_photo_content_description">Captured photo</string>
     <string name="new_photo_task_category_label">Category</string>
     <string name="new_photo_task_title_label">Title</string>
