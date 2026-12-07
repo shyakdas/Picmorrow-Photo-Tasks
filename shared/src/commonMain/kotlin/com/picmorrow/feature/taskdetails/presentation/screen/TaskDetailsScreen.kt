@@ -71,13 +71,13 @@ import com.picmorrow.ui.mascot.LocalMascot
 import com.picmorrow.ui.motion.ConfettiBurst
 import com.picmorrow.ui.motion.FlipCard
 import com.picmorrow.ui.motion.PicmorrowMotion
+import com.picmorrow.ui.motion.glassBackdrop
 import com.picmorrow.ui.motion.motionEnabled
 import com.picmorrow.ui.motion.pressBounce
 import com.picmorrow.ui.motion.rememberHaptics
 import com.picmorrow.ui.motion.sharedTaskPhoto
 import com.picmorrow.ui.preview.PreviewUiMode
 import com.picmorrow.ui.scroll.collapseFraction
-import com.picmorrow.ui.scroll.glassBackdrop
 import com.picmorrow.ui.theme.ConfettiColors
 import com.picmorrow.ui.theme.Coral
 import com.picmorrow.ui.theme.DarkBorder

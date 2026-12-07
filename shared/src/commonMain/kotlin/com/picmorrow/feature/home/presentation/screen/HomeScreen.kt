@@ -66,11 +66,11 @@ import com.picmorrow.ui.mascot.KaiClip
 import com.picmorrow.ui.mascot.LocalMascot
 import com.picmorrow.ui.motion.CompletionFlight
 import com.picmorrow.ui.motion.ConfettiBurst
+import com.picmorrow.ui.motion.GlassHeaderLayout
 import com.picmorrow.ui.motion.PicmorrowMotion
+import com.picmorrow.ui.motion.glassBackdrop
+import com.picmorrow.ui.motion.rememberCollapsingHeaderState
 import com.picmorrow.ui.scroll.CollapsingHeaderState
-import com.picmorrow.ui.scroll.GlassHeaderLayout
-import com.picmorrow.ui.scroll.glassBackdrop
-import com.picmorrow.ui.scroll.rememberCollapsingHeaderState
 import com.picmorrow.ui.theme.ConfettiColors
 import com.picmorrow.ui.theme.PicmorrowTheme
 import com.picmorrow.ui.theme.isPicmorrowDarkTheme

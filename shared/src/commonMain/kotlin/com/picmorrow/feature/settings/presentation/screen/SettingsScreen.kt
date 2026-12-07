@@ -87,9 +87,9 @@ import com.picmorrow.resources.settings_storage_notice_title
 import com.picmorrow.resources.settings_theme
 import com.picmorrow.resources.settings_title
 import com.picmorrow.resources.welcome_title
+import com.picmorrow.ui.motion.glassBackdrop
 import com.picmorrow.ui.preview.PreviewUiMode
 import com.picmorrow.ui.scroll.collapseFraction
-import com.picmorrow.ui.scroll.glassBackdrop
 import com.picmorrow.ui.theme.Coral
 import com.picmorrow.ui.theme.CoralGradient
 import com.picmorrow.ui.theme.DarkBorder
