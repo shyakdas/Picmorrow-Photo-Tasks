@@ -12,7 +12,10 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
+import androidx.compose.foundation.background
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -26,12 +29,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.picmorrow.resources.Res
 import com.picmorrow.resources.active_camera_content_description
@@ -39,6 +44,7 @@ import com.picmorrow.ui.motion.PicmorrowMotion
 import com.picmorrow.ui.motion.motionEnabled
 import com.picmorrow.ui.motion.pressBounce
 import com.picmorrow.ui.motion.rememberHaptics
+import com.picmorrow.ui.theme.CoralGradient
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -86,15 +92,20 @@ private fun CameraFab(
             .size(FAB_SIZE)
             .fabPulse()
             .pressBounce(interactionSource, pressedScale = FAB_PRESSED_SCALE),
-        containerColor = MaterialTheme.colorScheme.primary,
-        contentColor = MaterialTheme.colorScheme.onPrimary,
+        containerColor = Color.Transparent,
+        contentColor = Color.White,
         shape = RoundedCornerShape(FAB_CORNER_RADIUS),
     ) {
-        Icon(
-            imageVector = Icons.Filled.CameraAlt,
-            contentDescription = stringResource(Res.string.active_camera_content_description),
-            modifier = Modifier.size(FAB_ICON_SIZE),
-        )
+        Box(
+            modifier = Modifier.fillMaxSize().background(CoralGradient),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(
+                imageVector = Icons.Filled.CameraAlt,
+                contentDescription = stringResource(Res.string.active_camera_content_description),
+                modifier = Modifier.size(FAB_ICON_SIZE),
+            )
+        }
     }
 }
 

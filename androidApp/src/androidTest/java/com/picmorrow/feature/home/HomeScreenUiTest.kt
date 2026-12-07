@@ -67,14 +67,24 @@ class HomeScreenUiTest {
     fun homeScreen_actionsAreClickable() {
         showHome()
         composeRule
-            .onNodeWithText(string(Res.string.active_take_photo))
-            .assertHasClickAction()
-        composeRule
-            .onNodeWithContentDescription(string(Res.string.active_camera_content_description))
+            .onNodeWithContentDescription(string(Res.string.active_take_photo))
             .assertHasClickAction()
         composeRule
             .onNodeWithContentDescription(string(Res.string.active_settings_content_description))
             .assertHasClickAction()
+        // The empty state has its own camera button, so the floating one stays hidden.
+        composeRule
+            .onNodeWithContentDescription(string(Res.string.active_camera_content_description))
+            .assertDoesNotExist()
+    }
+
+    @Test
+    fun homeScreen_showsCameraFabOverTaskList() {
+        showHome(HomeContentState(activeTasks = listOf(task(7, TaskCategory.Parking, "Find car"))))
+        composeRule
+            .onNodeWithContentDescription(string(Res.string.active_camera_content_description))
+            .assertHasClickAction()
+        composeRule.onNodeWithContentDescription(string(Res.string.active_take_photo)).assertDoesNotExist()
     }
 
     @Test

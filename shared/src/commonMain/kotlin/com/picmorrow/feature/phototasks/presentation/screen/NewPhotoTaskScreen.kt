@@ -33,20 +33,16 @@ import com.picmorrow.feature.phototasks.presentation.common.model.PhotoTaskCateg
 import com.picmorrow.feature.phototasks.presentation.components.CapturedPhotoCard
 import com.picmorrow.feature.phototasks.presentation.components.CategorySelector
 import com.picmorrow.feature.phototasks.presentation.components.FieldLabel
-import com.picmorrow.feature.phototasks.presentation.components.LabeledInput
 import com.picmorrow.feature.phototasks.presentation.components.NewPhotoTaskTopBar
 import com.picmorrow.feature.phototasks.presentation.components.ReminderBottomSheet
 import com.picmorrow.feature.phototasks.presentation.components.ReminderDateTimePicker
 import com.picmorrow.feature.phototasks.presentation.components.ReminderRow
 import com.picmorrow.feature.phototasks.presentation.components.SaveTaskButton
+import com.picmorrow.feature.phototasks.presentation.components.TaskNoteCard
 import com.picmorrow.feature.phototasks.presentation.model.PhotoReadingUiState
 import com.picmorrow.feature.phototasks.presentation.model.PhotoTaskSaveUiState
 import com.picmorrow.resources.Res
 import com.picmorrow.resources.new_photo_task_category_label
-import com.picmorrow.resources.new_photo_task_notes_label
-import com.picmorrow.resources.new_photo_task_notes_placeholder
-import com.picmorrow.resources.new_photo_task_title_label
-import com.picmorrow.resources.new_photo_task_title_placeholder
 import com.picmorrow.ui.motion.motionEnabled
 import com.picmorrow.ui.motion.rememberHaptics
 import com.picmorrow.ui.motion.shakeOn
@@ -168,33 +164,19 @@ fun NewPhotoTaskScreen(
 
                     Spacer(modifier = Modifier.height(FIELD_TOP_SPACING))
 
-                    LabeledInput(
-                        label = stringResource(Res.string.new_photo_task_title_label),
-                        value = title,
-                        onValueChange = {
+                    TaskNoteCard(
+                        title = title,
+                        onTitleChange = {
                             title = it
                             onFormChanged()
                         },
-                        placeholder = stringResource(Res.string.new_photo_task_title_placeholder),
-                        minHeight = TITLE_INPUT_HEIGHT,
-                        maxLength = TITLE_MAX_LENGTH,
-                        colors = colors,
-                    )
-
-                    Spacer(modifier = Modifier.height(FIELD_TOP_SPACING))
-
-                    LabeledInput(
-                        label = stringResource(Res.string.new_photo_task_notes_label),
-                        value = notes,
-                        onValueChange = {
+                        notes = notes,
+                        onNotesChange = {
                             notes = it
                             onFormChanged()
                         },
-                        placeholder = stringResource(Res.string.new_photo_task_notes_placeholder),
-                        minHeight = NOTES_INPUT_HEIGHT,
-                        maxLength = NOTES_MAX_LENGTH,
+                        category = currentCategory,
                         colors = colors,
-                        singleLine = false,
                     )
 
                     Spacer(modifier = Modifier.height(REMINDER_TOP_SPACING))
@@ -326,10 +308,6 @@ private val CATEGORY_LABEL_BOTTOM_SPACING = 8.dp
 private val FIELD_TOP_SPACING = 20.dp
 private val REMINDER_TOP_SPACING = 20.dp
 private val BOTTOM_SPACING = 22.dp
-private val TITLE_INPUT_HEIGHT = 52.dp
-private val NOTES_INPUT_HEIGHT = 80.dp
-private const val TITLE_MAX_LENGTH = 60
-private const val NOTES_MAX_LENGTH = 200
 private val SAVE_ERROR_TEXT_SIZE = 13.sp
 private val SAVE_ERROR_BOTTOM_SPACING = 8.dp
 private const val TYPING_STEP_MILLIS = 28L

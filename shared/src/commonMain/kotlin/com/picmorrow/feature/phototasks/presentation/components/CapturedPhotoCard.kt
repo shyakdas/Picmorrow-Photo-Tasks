@@ -4,19 +4,23 @@ package com.picmorrow.feature.phototasks.presentation.components
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Replay
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -29,6 +33,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.font.FontWeight
@@ -39,17 +44,16 @@ import com.picmorrow.feature.phototasks.presentation.common.components.CapturedP
 import com.picmorrow.feature.phototasks.presentation.model.PhotoReadingUiState
 import com.picmorrow.feature.phototasks.presentation.screen.NewPhotoTaskColors
 import com.picmorrow.resources.Res
-import com.picmorrow.resources.ic_camera_off
 import com.picmorrow.resources.new_photo_task_reading
 import com.picmorrow.resources.new_photo_task_reading_found
 import com.picmorrow.resources.new_photo_task_reading_none
 import com.picmorrow.resources.new_photo_task_retake
 import com.picmorrow.ui.motion.PicmorrowMotion
 import com.picmorrow.ui.motion.motionEnabled
+import com.picmorrow.ui.motion.pressBounce
 import com.picmorrow.ui.preview.PreviewUiMode
 import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.StringResource
-import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -98,45 +102,48 @@ fun CapturedPhotoCard(
         RetakeButton(
             onClick = onRetakeClick,
             modifier = Modifier
-                .align(Alignment.TopStart)
+                .align(Alignment.TopEnd)
                 .padding(RETAKE_PADDING),
         )
     }
 }
 
+/**
+ * A frosted-glass coin in the photo's corner. Pressing it winds the arrow back half a turn, like
+ * rewinding a film camera, and the label lives in its content description.
+ */
 @Composable
 private fun RetakeButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val interactionSource = remember { MutableInteractionSource() }
+    val pressed by interactionSource.collectIsPressedAsState()
+    val rewind by animateFloatAsState(
+        targetValue = if (pressed && motionEnabled()) REWIND_DEGREES else 0f,
+        animationSpec = PicmorrowMotion.bouncy(),
+    )
     Surface(
         onClick = onClick,
-        modifier = modifier,
-        shape = RoundedCornerShape(RETAKE_CORNER_RADIUS),
-        color = RetakeBackground,
+        modifier = modifier
+            .size(RETAKE_SIZE)
+            .pressBounce(interactionSource),
+        interactionSource = interactionSource,
+        shape = CircleShape,
+        color = Color.Transparent,
+        border = BorderStroke(RETAKE_RING_WIDTH, Color.White.copy(alpha = RETAKE_RING_ALPHA)),
     ) {
-        Row(
-            modifier = Modifier.padding(
-                horizontal = RETAKE_HORIZONTAL_PADDING,
-                vertical = RETAKE_VERTICAL_PADDING,
-            ),
-            verticalAlignment = Alignment.CenterVertically,
+        Box(
+            modifier = Modifier.fillMaxSize().background(RetakeGlass),
+            contentAlignment = Alignment.Center,
         ) {
             Icon(
-                painter = painterResource(Res.drawable.ic_camera_off),
-                contentDescription = null,
-                modifier = Modifier.size(RETAKE_ICON_SIZE),
+                imageVector = Icons.Rounded.Replay,
+                contentDescription = stringResource(Res.string.new_photo_task_retake),
+                modifier = Modifier
+                    .size(RETAKE_ICON_SIZE)
+                    .graphicsLayer { rotationZ = rewind },
                 tint = Color.White,
-            )
-
-            Spacer(modifier = Modifier.width(RETAKE_ICON_SPACING))
-
-            Text(
-                text = stringResource(Res.string.new_photo_task_retake),
-                color = Color.White,
-                fontSize = RETAKE_TEXT_SIZE,
-                lineHeight = RETAKE_LINE_HEIGHT,
-                fontWeight = FontWeight.Bold,
             )
         }
     }
@@ -212,8 +219,12 @@ private val RETAKE_PADDING = 12.dp
 private val RETAKE_CORNER_RADIUS = 20.dp
 private val RETAKE_HORIZONTAL_PADDING = 10.dp
 private val RETAKE_VERTICAL_PADDING = 7.dp
-private val RETAKE_ICON_SIZE = 14.dp
-private val RETAKE_ICON_SPACING = 5.dp
+private val RETAKE_SIZE = 46.dp
+private val RETAKE_ICON_SIZE = 24.dp
+private val RETAKE_RING_WIDTH = 1.dp
+private const val RETAKE_RING_ALPHA = 0.45f
+private const val REWIND_DEGREES = -180f
+private val RetakeGlass = Brush.linearGradient(listOf(Color(0x66FFFFFF), Color(0x33000000), Color(0x80000000)))
 private val RETAKE_TEXT_SIZE = 13.sp
 private val RETAKE_LINE_HEIGHT = 16.sp
 private val RetakeBackground = Color(0xCC171717)

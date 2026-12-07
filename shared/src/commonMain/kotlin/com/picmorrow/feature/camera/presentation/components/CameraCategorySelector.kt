@@ -80,14 +80,7 @@ private fun CameraCategorySelectorPreview() {
 private val CATEGORY_ROW_HORIZONTAL_PADDING = 0.dp
 private val CATEGORY_CHIP_SPACING = 8.dp
 
-// The camera always has a dark preview behind it, so its chips use fixed colors in both themes.
-private val CameraChipColors = CategoryChipColors(
-    background = Color.White,
-    border = Color(0xFFE8E5E1),
-    content = Color(0xFF615E5B),
-    selectedBackground = Color(0xFFE8FFFD),
-    selectedBorder = Color(0xFF00A7A1),
-    selectedContent = Color(0xFF087A77),
-)
+// The camera always has a dark preview behind it, so the selected chip gets a white ring in both themes.
+private val CameraChipColors = CategoryChipColors(selectedRing = Color.White)
 private val CHIP_HORIZONTAL_PADDING = 12.dp
 private val CHIP_VERTICAL_PADDING = 10.dp

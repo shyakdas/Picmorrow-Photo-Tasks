@@ -28,7 +28,6 @@ import com.picmorrow.feature.onboarding.presentation.components.WelcomeActions
 import com.picmorrow.feature.onboarding.presentation.components.WelcomeCopy
 import com.picmorrow.feature.onboarding.presentation.components.WelcomeHero
 import com.picmorrow.feature.onboarding.presentation.components.WelcomeStoryCaption
-import com.picmorrow.feature.onboarding.presentation.components.WelcomeStoryProgress
 import com.picmorrow.feature.onboarding.presentation.components.WelcomeStoryStage
 import com.picmorrow.feature.onboarding.presentation.components.WelcomeStoryState
 import com.picmorrow.feature.onboarding.presentation.components.WelcomeSwipeUpArrow
@@ -120,9 +119,7 @@ private fun WelcomeWideContent(
                 .padding(horizontal = WIDE_PANE_PADDING),
         ) {
             Spacer(Modifier.height(WIDE_CONTENT_SPACING))
-            WelcomeStoryProgress(storyState, uiState.secondaryTextColor, modifier = Modifier.cascadeIn(index = 1))
-            Spacer(modifier = Modifier.height(STORY_PROGRESS_SPACING))
-            WelcomeStoryCaption(storyState, uiState.secondaryTextColor, modifier = Modifier.cascadeIn(index = 2))
+            WelcomeStoryCaption(storyState, uiState.secondaryTextColor, modifier = Modifier.cascadeIn(index = 1))
             Spacer(modifier = Modifier.height(WIDE_CONTENT_SPACING))
             WelcomeSwipeUpArrow(storyState, modifier = Modifier.padding(bottom = ARROW_BOTTOM_SPACING))
             RevealedWelcomeActions(storyState, uiState, onTakeFirstPhotoClick, onExploreFirstClick)
@@ -181,10 +178,8 @@ private fun WelcomePortraitContent(
                 .fillMaxWidth()
                 .cascadeIn(index = 0),
         )
-        Spacer(modifier = Modifier.height(STORY_PROGRESS_SPACING))
-        WelcomeStoryProgress(storyState, uiState.secondaryTextColor, modifier = Modifier.cascadeIn(index = 1))
-        Spacer(modifier = Modifier.height(STORY_PROGRESS_SPACING))
-        WelcomeStoryCaption(storyState, uiState.secondaryTextColor, modifier = Modifier.cascadeIn(index = 2))
+        Spacer(modifier = Modifier.height(STORY_CAPTION_TOP_SPACING))
+        WelcomeStoryCaption(storyState, uiState.secondaryTextColor, modifier = Modifier.cascadeIn(index = 1))
         Spacer(modifier = Modifier.height(STORY_CAPTION_SPACING))
         WelcomeSwipeUpArrow(storyState, modifier = Modifier.padding(bottom = ARROW_BOTTOM_SPACING))
         RevealedWelcomeActions(storyState, uiState, onTakeFirstPhotoClick, onExploreFirstClick)
@@ -255,7 +250,7 @@ private fun WelcomeScreenDarkPreview() {
 
 private val SCREEN_HORIZONTAL_PADDING = 32.dp
 private val STAGE_TOP_SPACING = 16.dp
-private val STORY_PROGRESS_SPACING = 16.dp
+private val STORY_CAPTION_TOP_SPACING = 16.dp
 private val STORY_CAPTION_SPACING = 20.dp
 private val WIDE_SCREEN_PADDING = 48.dp
 private val WIDE_VERTICAL_PADDING = 20.dp

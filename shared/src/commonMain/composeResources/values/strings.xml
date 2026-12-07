@@ -10,9 +10,6 @@
     <string name="welcome_story_reminder_body">Add a reminder and Picmorrow lets you know, even late in the evening.</string>
     <string name="welcome_story_list_title">Clear it when you're done.</string>
     <string name="welcome_story_list_body">Your tasks wait in one list. Finish one and Kai cheers you on.</string>
-    <string name="welcome_story_hint">Swipe up to see how it works</string>
-    <string name="welcome_story_start_hint">Swipe up to get started</string>
-    <string name="welcome_story_step">Step %1$d of %2$d</string>
     <string name="welcome_story_next">Show the next step</string>
     <string name="welcome_story_sign_level">LEVEL 3</string>
     <string name="welcome_story_sign_bay">B42</string>
@@ -37,6 +34,12 @@
     <string name="active_settings_content_description">Settings</string>
     <string name="active_camera_content_description">Camera</string>
     <string name="task_complete_content_description">Complete %1$s</string>
+    <string name="task_section_today">Today</string>
+    <string name="task_section_yesterday">Yesterday</string>
+    <string name="task_section_this_week">Earlier this week</string>
+    <string name="task_section_earlier">Earlier</string>
+    <string name="home_layout_show_wall">Show as photo wall</string>
+    <string name="home_layout_show_cards">Show as cards</string>
     <string name="camera_close_content_description">Close camera</string>
     <string name="camera_flash_on_content_description">Flash on</string>
     <string name="camera_flash_off_content_description">Flash off</string>
@@ -76,6 +79,9 @@
     <string name="reminder_choose_date_time">Choose date &amp; time</string>
     <string name="reminder_remove">Remove reminder</string>
     <string name="reminder_choose_future_time">Choose a future time</string>
+    <string name="reminder_pick_day">Pick a day</string>
+    <string name="reminder_pick_time">Pick a time</string>
+    <string name="reminder_change_day">Change day</string>
     <string name="new_photo_task_save">Save task</string>
     <string name="new_photo_task_saving">Saving&#8230;</string>
     <string name="new_photo_task_title_required">Add a title to save this task.</string>

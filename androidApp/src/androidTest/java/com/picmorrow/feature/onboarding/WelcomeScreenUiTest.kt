@@ -8,6 +8,7 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -69,7 +70,7 @@ class WelcomeScreenUiTest {
 
         composeRule.onAllNodesWithText(string(Res.string.active_title)).onFirst().assertIsDisplayed()
         composeRule.onNodeWithText(string(Res.string.active_empty_title)).assertIsDisplayed()
-        composeRule.onNodeWithText(string(Res.string.active_take_photo)).assertIsDisplayed()
+        composeRule.onNodeWithContentDescription(string(Res.string.active_take_photo)).assertIsDisplayed()
     }
 
     /** Taps the story through its four chapters and once more, which brings in the start buttons. */
