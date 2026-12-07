@@ -4,6 +4,7 @@ package com.picmorrow.feature.phototasks.presentation.components
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -15,7 +16,15 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.ChevronRight
+import androidx.compose.material.icons.rounded.HourglassTop
+import androidx.compose.material.icons.rounded.NightsStay
+import androidx.compose.material.icons.rounded.NotificationsActive
+import androidx.compose.material.icons.rounded.NotificationsOff
+import androidx.compose.material.icons.rounded.WbSunny
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ModalBottomSheet
@@ -27,8 +36,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -44,6 +56,9 @@ import com.picmorrow.resources.reminder_sheet_title
 import com.picmorrow.resources.reminder_this_evening
 import com.picmorrow.resources.reminder_tomorrow_evening
 import com.picmorrow.resources.reminder_tomorrow_morning
+import com.picmorrow.ui.motion.cascadeIn
+import com.picmorrow.ui.motion.pressBounce
+import com.picmorrow.ui.theme.Coral
 import com.picmorrow.ui.theme.PicmorrowTheme
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
@@ -118,37 +133,52 @@ fun ReminderSheetContent(
             .navigationBarsPadding()
             .padding(horizontal = 23.dp),
     ) {
-        Text(
-            text = stringResource(Res.string.reminder_sheet_title),
-            color = textColor,
-            fontSize = 20.sp,
-            lineHeight = 26.sp,
-            fontWeight = FontWeight.Bold,
-        )
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(
+                modifier = Modifier
+                    .size(36.dp)
+                    .background(Coral.copy(alpha = 0.16f), CircleShape),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    imageVector = Icons.Rounded.NotificationsActive,
+                    contentDescription = null,
+                    tint = Coral,
+                    modifier = Modifier.size(20.dp),
+                )
+            }
+            Spacer(modifier = Modifier.width(12.dp))
+            Text(
+                text = stringResource(Res.string.reminder_sheet_title),
+                color = textColor,
+                fontSize = 22.sp,
+                lineHeight = 28.sp,
+                fontWeight = FontWeight.ExtraBold,
+            )
+        }
 
-        Spacer(modifier = Modifier.height(18.dp))
+        Spacer(modifier = Modifier.height(20.dp))
 
         val options = listOf(
             ReminderPreset.InOneHour to Res.string.reminder_in_one_hour,
             ReminderPreset.ThisEvening to eveningLabel,
             ReminderPreset.TomorrowMorning to Res.string.reminder_tomorrow_morning,
         )
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            options.forEach { (preset, labelRes) ->
+        // Three "time of day" tiles side by side, each painted like its part of the sky.
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            options.forEachIndexed { index, (preset, labelRes) ->
                 val time = reminderTime(now, timeZone, preset)
-                ReminderOptionRow(
+                ReminderPresetTile(
+                    preset = preset,
                     label = stringResource(labelRes),
                     time = formatTime(time.toEpochMilliseconds()),
-                    textColor = textColor,
-                    secondaryColor = secondaryColor,
-                    background = optionColor,
-                    border = borderColor,
                     onClick = { onPresetSelected(preset) },
+                    modifier = Modifier.weight(1f).cascadeIn(index = index),
                 )
             }
         }
 
-        Spacer(modifier = Modifier.height(8.dp))
+        Spacer(modifier = Modifier.height(12.dp))
 
         ChooseDateTimeRow(
             textColor = textColor,
@@ -176,32 +206,44 @@ private fun ChooseDateTimeRow(
 ) {
     Surface(
         onClick = onClick,
-        shape = RoundedCornerShape(11.dp),
+        shape = RoundedCornerShape(18.dp),
         color = background,
         border = BorderStroke(1.dp, border),
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(48.dp)
-                .padding(horizontal = 14.dp),
+                .height(60.dp)
+                .padding(horizontal = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Icon(
-                painter = painterResource(Res.drawable.ic_calendar),
-                contentDescription = null,
-                tint = Color.Unspecified,
-                modifier = Modifier.size(20.dp),
-            )
+            Box(
+                modifier = Modifier
+                    .size(36.dp)
+                    .background(Coral.copy(alpha = 0.16f), CircleShape),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    painter = painterResource(Res.drawable.ic_calendar),
+                    contentDescription = null,
+                    tint = Color.Unspecified,
+                    modifier = Modifier.size(20.dp),
+                )
+            }
             Spacer(modifier = Modifier.width(12.dp))
             Text(
                 text = stringResource(Res.string.reminder_choose_date_time),
                 color = textColor,
                 fontSize = 15.sp,
-                fontWeight = FontWeight.SemiBold,
+                fontWeight = FontWeight.Bold,
             )
             Spacer(modifier = Modifier.weight(1f))
-            Text(text = "›", color = secondaryColor, fontSize = 26.sp)
+            Icon(
+                imageVector = Icons.Rounded.ChevronRight,
+                contentDescription = null,
+                tint = secondaryColor,
+                modifier = Modifier.size(24.dp),
+            )
         }
     }
 }
@@ -215,45 +257,92 @@ private fun RemoveReminderButton(darkTheme: Boolean, onClick: () -> Unit) {
                 .height(48.dp),
             contentAlignment = Alignment.Center,
         ) {
+            val color = if (darkTheme) DarkRemoveText else LightRemoveText
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(
+                    imageVector = Icons.Rounded.NotificationsOff,
+                    contentDescription = null,
+                    tint = color,
+                    modifier = Modifier.size(16.dp),
+                )
+                Spacer(modifier = Modifier.width(6.dp))
+                Text(
+                    text = stringResource(Res.string.reminder_remove),
+                    color = color,
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.SemiBold,
+                )
+            }
+        }
+    }
+}
+
+/**
+ * A tall tile for one preset, painted like its part of the sky: a warm coral for "in an hour", a
+ * dusky rose for the evening, and a sunrise gold for the morning. The time is the hero, the words
+ * sit under it, and an icon floats in the corner.
+ */
+@Composable
+private fun ReminderPresetTile(
+    preset: ReminderPreset,
+    label: String,
+    time: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val interactionSource = remember { MutableInteractionSource() }
+    Surface(
+        onClick = onClick,
+        modifier = modifier.pressBounce(interactionSource),
+        interactionSource = interactionSource,
+        shape = RoundedCornerShape(20.dp),
+        color = Color.Transparent,
+    ) {
+        Column(
+            modifier = Modifier
+                .background(Brush.linearGradient(preset.skyColors()))
+                .fillMaxWidth()
+                .height(124.dp)
+                .padding(12.dp),
+        ) {
+            Icon(
+                imageVector = preset.icon(),
+                contentDescription = null,
+                tint = Color.White.copy(alpha = 0.9f),
+                modifier = Modifier.size(22.dp),
+            )
+            Spacer(modifier = Modifier.weight(1f))
             Text(
-                text = stringResource(Res.string.reminder_remove),
-                color = if (darkTheme) DarkRemoveText else LightRemoveText,
-                fontSize = 14.sp,
+                text = time,
+                color = Color.White,
+                fontSize = 22.sp,
+                lineHeight = 26.sp,
+                fontWeight = FontWeight.ExtraBold,
+                maxLines = 1,
+            )
+            Text(
+                text = label,
+                color = Color.White.copy(alpha = 0.92f),
+                fontSize = 12.sp,
+                lineHeight = 15.sp,
                 fontWeight = FontWeight.SemiBold,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
             )
         }
     }
 }
 
-@Suppress("LongParameterList")
-@Composable
-private fun ReminderOptionRow(
-    label: String,
-    time: String,
-    textColor: Color,
-    secondaryColor: Color,
-    background: Color,
-    border: Color,
-    onClick: () -> Unit,
-) {
-    Surface(
-        onClick = onClick,
-        shape = RoundedCornerShape(11.dp),
-        color = background,
-        border = BorderStroke(1.dp, border),
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(48.dp)
-                .padding(horizontal = 14.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(text = label, color = textColor, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
-            Spacer(modifier = Modifier.weight(1f))
-            Text(text = time, color = secondaryColor, fontSize = 14.sp)
-        }
-    }
+private fun ReminderPreset.skyColors(): List<Color> = when (this) {
+    ReminderPreset.InOneHour -> listOf(Color(0xFFFF8A5B), Color(0xFFE0533A))
+    ReminderPreset.ThisEvening -> listOf(Color(0xFFE0507A), Color(0xFF8E2F5C))
+    ReminderPreset.TomorrowMorning -> listOf(Color(0xFFF2A93B), Color(0xFFD9701A))
+}
+
+private fun ReminderPreset.icon(): ImageVector = when (this) {
+    ReminderPreset.InOneHour -> Icons.Rounded.HourglassTop
+    ReminderPreset.ThisEvening -> Icons.Rounded.NightsStay
+    ReminderPreset.TomorrowMorning -> Icons.Rounded.WbSunny
 }
 
 @OptIn(ExperimentalTime::class)

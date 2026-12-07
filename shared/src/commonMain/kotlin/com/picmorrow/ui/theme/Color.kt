@@ -34,3 +34,13 @@ val ConfettiColors = listOf(
     Color(0xFF6C8CFF),
     Color(0xFFFF8FB1),
 )
+
+// Coral containers and warm neutral surfaces that fill Material's remaining color roles.
+val LightCoralContainer = Color(0xFFFFDDD4)
+val OnLightCoralContainer = Color(0xFF5C1B0E)
+val DarkCoralContainer = Color(0xFF5C2A20)
+val OnDarkCoralContainer = Color(0xFFFFDAD1)
+val LightSurfaceVariant = Color(0xFFF2EDE9)
+val DarkSurfaceVariant = Color(0xFF323130)
+val LightDialogSurface = Color(0xFFFEFCFA)
+val DarkDialogSurface = Color(0xFF272727)

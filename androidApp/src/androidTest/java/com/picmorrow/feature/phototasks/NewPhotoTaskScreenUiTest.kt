@@ -4,6 +4,7 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -46,7 +47,7 @@ class NewPhotoTaskScreenUiTest {
         }
 
         composeRule.onNodeWithText("New Photo-Task").assertIsDisplayed()
-        composeRule.onNodeWithText("Retake").performClick()
+        composeRule.onNodeWithContentDescription("Retake").performClick()
         assertEquals(1, retakeCount)
     }
 
