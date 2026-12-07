@@ -308,13 +308,17 @@ private fun reminderPickerColors(): ReminderPickerColors {
         time = TimePickerDefaults.colors(
             clockDialColor = scheme.surfaceVariant,
             clockDialSelectedContentColor = Color.White,
+            clockDialContentColor = scheme.onSurface,
             selectorColor = accent,
             containerColor = container,
             periodSelectorSelectedContainerColor = scheme.primaryContainer,
             periodSelectorSelectedContentColor = scheme.onPrimaryContainer,
+            periodSelectorContentColor = scheme.onSurfaceVariant,
             periodSelectorBorderColor = scheme.outline,
             timeSelectorSelectedContainerColor = accent,
             timeSelectorSelectedContentColor = Color.White,
+            timeSelectorContainerColor = scheme.surfaceVariant,
+            timeSelectorContentColor = scheme.onSurface,
         ),
     )
 }
