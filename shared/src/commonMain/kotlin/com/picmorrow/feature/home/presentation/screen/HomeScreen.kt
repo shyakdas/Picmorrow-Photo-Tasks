@@ -125,7 +125,10 @@ fun HomeScreen(
                 HomeCameraFab(
                     onTakePhotoClick = onTakePhotoClick,
                     showBottomBar = !useSideNavigation,
-                    visible = selectedTab == HomeTab.Active && !fabScroll.scrolledAway,
+                    // The empty state has its own camera button, so the FAB only shows over a list.
+                    visible = selectedTab == HomeTab.Active &&
+                        contentState.hasActiveTasksIn(selectedCategory?.taskCategory) &&
+                        !fabScroll.scrolledAway,
                     modifier = Modifier.align(Alignment.BottomEnd),
                 )
 
@@ -195,9 +198,7 @@ private fun HomeContent(
                 when (tab) {
                     HomeTab.Active -> {
                         ActiveScreen(
-                            tasks = contentState.activeTasks.filter {
-                                selectedCategory == null || it.category == selectedCategory.taskCategory
-                            },
+                            tasks = contentState.activeTasksIn(selectedCategory?.taskCategory),
                             colors = colors.taskList,
                             darkTheme = darkTheme,
                             onCompleteClick = onCompleteClick,

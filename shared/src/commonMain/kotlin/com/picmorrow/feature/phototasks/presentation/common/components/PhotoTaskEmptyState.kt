@@ -65,4 +65,5 @@ private val MIN_MASCOT_SIZE = 72.dp
 // Room the centred copy takes above the middle, and that plus the lift of Kai's bubble.
 private val COPY_HALF_HEIGHT = 60.dp
 private val MASCOT_HEADROOM = 92.dp
-private val EMPTY_BUTTON_CENTER_OFFSET = 116.dp
+// Keeps the button's top edge where the old 46dp pill had it, now that it is a 72dp circle.
+private val EMPTY_BUTTON_CENTER_OFFSET = 129.dp
