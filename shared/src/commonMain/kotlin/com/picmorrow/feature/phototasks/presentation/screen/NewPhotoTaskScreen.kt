@@ -92,11 +92,8 @@ fun NewPhotoTaskScreen(
 
     // With no category picked before the shot, the photo's text picks one once it has been read, and
     // Remember is the fallback when the text names none. A category the user tapped is never changed.
-    val readingDone = readingState is PhotoReadingUiState.Found || readingState == PhotoReadingUiState.NothingFound
-    LaunchedEffect(readingDone, suggestion) {
-        if (readingDone && currentCategory == null) {
-            currentCategory = suggestion?.category?.let(PhotoTaskCategory::of) ?: PhotoTaskCategory.Remember
-        }
+    LaunchedEffect(readingState) {
+        if (currentCategory == null) currentCategory = categoryFromReading(readingState)
     }
     LaunchedEffect(readingRevealed, suggestion) {
         if (!readingRevealed || suggestion == null || suggestionApplied) return@LaunchedEffect
@@ -225,7 +222,7 @@ fun NewPhotoTaskScreen(
                         onSaveClick(
                             PhotoTaskDraft(
                                 photoPath = photoPath,
-                                category = (currentCategory ?: PhotoTaskCategory.Remember).taskCategory,
+                                category = currentCategory.orRemember().taskCategory,
                                 title = title,
                                 notes = notes,
                                 reminderAtMillis = reminderAtMillis,
@@ -306,6 +303,19 @@ private fun NewPhotoTaskScreenDarkPreview() {
         )
     }
 }
+
+/**
+ * The category the read photo text points to once reading has finished, with Remember as the
+ * fallback when the text names none; null while the photo is still being read.
+ */
+private fun categoryFromReading(readingState: PhotoReadingUiState): PhotoTaskCategory? = when (readingState) {
+    is PhotoReadingUiState.Found ->
+        readingState.suggestion?.category?.let(PhotoTaskCategory::of) ?: PhotoTaskCategory.Remember
+    PhotoReadingUiState.NothingFound -> PhotoTaskCategory.Remember
+    else -> null
+}
+
+private fun PhotoTaskCategory?.orRemember(): PhotoTaskCategory = this ?: PhotoTaskCategory.Remember
 
 private val SCREEN_HORIZONTAL_PADDING = 20.dp
 private val FORM_CONTENT_MAX_WIDTH = 720.dp

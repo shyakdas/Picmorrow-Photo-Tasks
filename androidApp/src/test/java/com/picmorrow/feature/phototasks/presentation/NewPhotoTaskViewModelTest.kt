@@ -234,7 +234,7 @@ class NewPhotoTaskViewModelTest {
             readPaths += path
             PhotoReading(
                 imageAspectRatio = 1f,
-                lines = listOf(ReadTextLine("Pick up keys", left = 0.1f, top = 0.3f, right = 0.9f, bottom = 0.4f)),
+                lines = listOf(ReadTextLine("Water the plants", left = 0.1f, top = 0.3f, right = 0.9f, bottom = 0.4f)),
             )
         }
 
@@ -245,7 +245,7 @@ class NewPhotoTaskViewModelTest {
 
         assertEquals(listOf("/private/first.jpg", "/private/second.jpg"), readPaths)
         val state = viewModel.readingState.value as PhotoReadingUiState.Found
-        assertEquals("Pick up keys", state.suggestion?.title)
+        assertEquals("Water the plants", state.suggestion?.title)
     }
 
     @Test
