@@ -98,21 +98,7 @@ fun ReminderRow(
                 .padding(horizontal = REMINDER_HORIZONTAL_PADDING),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Box(
-                modifier = Modifier
-                    .size(BUBBLE_SIZE)
-                    .background(Coral.copy(alpha = BUBBLE_ALPHA), CircleShape),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(
-                    painter = painterResource(Res.drawable.ic_alarm_clock),
-                    contentDescription = null,
-                    modifier = Modifier
-                        .size(REMINDER_ICON_SIZE)
-                        .wiggleOnSelect(isSet),
-                    tint = Color.Unspecified,
-                )
-            }
+            AlarmBubble(ringing = isSet)
 
             Spacer(modifier = Modifier.width(REMINDER_TEXT_SPACING))
 
@@ -135,6 +121,26 @@ fun ReminderRow(
 
             TrailingBadge(isSet = isSet, colors = colors)
         }
+    }
+}
+
+/** The alarm clock in a soft coral circle; it rings once when a reminder is set. */
+@Composable
+private fun AlarmBubble(ringing: Boolean) {
+    Box(
+        modifier = Modifier
+            .size(BUBBLE_SIZE)
+            .background(Coral.copy(alpha = BUBBLE_ALPHA), CircleShape),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(
+            painter = painterResource(Res.drawable.ic_alarm_clock),
+            contentDescription = null,
+            modifier = Modifier
+                .size(REMINDER_ICON_SIZE)
+                .wiggleOnSelect(ringing),
+            tint = Color.Unspecified,
+        )
     }
 }
 

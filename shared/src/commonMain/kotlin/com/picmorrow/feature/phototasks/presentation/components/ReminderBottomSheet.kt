@@ -133,29 +133,7 @@ fun ReminderSheetContent(
             .navigationBarsPadding()
             .padding(horizontal = 23.dp),
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(
-                modifier = Modifier
-                    .size(36.dp)
-                    .background(Coral.copy(alpha = 0.16f), CircleShape),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(
-                    imageVector = Icons.Rounded.NotificationsActive,
-                    contentDescription = null,
-                    tint = Coral,
-                    modifier = Modifier.size(20.dp),
-                )
-            }
-            Spacer(modifier = Modifier.width(12.dp))
-            Text(
-                text = stringResource(Res.string.reminder_sheet_title),
-                color = textColor,
-                fontSize = 22.sp,
-                lineHeight = 28.sp,
-                fontWeight = FontWeight.ExtraBold,
-            )
-        }
+        SheetTitle(textColor = textColor)
 
         Spacer(modifier = Modifier.height(20.dp))
 
@@ -193,6 +171,34 @@ fun ReminderSheetContent(
         RemoveReminderButton(darkTheme = darkTheme, onClick = onRemove)
 
         Spacer(modifier = Modifier.height(8.dp))
+    }
+}
+
+/** "Set reminder" beside a ringing bell in a coral circle. */
+@Composable
+private fun SheetTitle(textColor: Color) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Box(
+            modifier = Modifier
+                .size(36.dp)
+                .background(Coral.copy(alpha = 0.16f), CircleShape),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(
+                imageVector = Icons.Rounded.NotificationsActive,
+                contentDescription = null,
+                tint = Coral,
+                modifier = Modifier.size(20.dp),
+            )
+        }
+        Spacer(modifier = Modifier.width(12.dp))
+        Text(
+            text = stringResource(Res.string.reminder_sheet_title),
+            color = textColor,
+            fontSize = 22.sp,
+            lineHeight = 28.sp,
+            fontWeight = FontWeight.ExtraBold,
+        )
     }
 }
 

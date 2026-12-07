@@ -89,6 +89,7 @@ fun HomeScreen(
     val celebration = remember { HomeCelebration() }
     val mascot = LocalMascot.current
     val completeWithConfetti = celebration.celebrating(onCompleteClick) { mascot.cheer(KaiClip.Wow) }
+    val showsTaskList = contentState.hasActiveTasksIn(selectedCategory?.taskCategory)
 
     Surface(
         modifier = modifier.fillMaxSize(),
@@ -126,9 +127,7 @@ fun HomeScreen(
                     onTakePhotoClick = onTakePhotoClick,
                     showBottomBar = !useSideNavigation,
                     // The empty state has its own camera button, so the FAB only shows over a list.
-                    visible = selectedTab == HomeTab.Active &&
-                        contentState.hasActiveTasksIn(selectedCategory?.taskCategory) &&
-                        !fabScroll.scrolledAway,
+                    visible = selectedTab == HomeTab.Active && showsTaskList && !fabScroll.scrolledAway,
                     modifier = Modifier.align(Alignment.BottomEnd),
                 )
 

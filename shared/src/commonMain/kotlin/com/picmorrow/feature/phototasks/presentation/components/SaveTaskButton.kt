@@ -1,3 +1,5 @@
+@file:Suppress("MagicNumber")
+
 package com.picmorrow.feature.phototasks.presentation.components
 
 import androidx.compose.animation.AnimatedContent

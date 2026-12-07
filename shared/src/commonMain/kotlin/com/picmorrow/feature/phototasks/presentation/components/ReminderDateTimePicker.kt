@@ -159,6 +159,7 @@ private fun ReminderDatePickerDialog(
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalTime::class)
 @Composable
+@Suppress("LongParameterList") // The chosen day, its zone and the three ways out of the dialog.
 private fun ReminderTimePickerDialog(
     date: LocalDate,
     initialTime: LocalTime,
