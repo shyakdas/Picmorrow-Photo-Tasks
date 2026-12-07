@@ -45,12 +45,15 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.picmorrow.feature.phototasks.domain.model.PhotoTask
 import com.picmorrow.feature.phototasks.presentation.common.components.PhotoTaskList
 import com.picmorrow.feature.phototasks.presentation.common.model.PhotoTaskCategory
 import com.picmorrow.feature.phototasks.presentation.common.model.PhotoTaskListColors
+import com.picmorrow.feature.phototasks.presentation.common.model.TaskListLayout
+import com.picmorrow.feature.phototasks.presentation.common.model.completedSectionTime
 import com.picmorrow.feature.phototasks.presentation.common.model.gradientColors
 import com.picmorrow.resources.Res
 import com.picmorrow.resources.completed_empty_body
@@ -72,6 +75,8 @@ fun CompletedScreen(
     darkTheme: Boolean,
     onTaskClick: (Long) -> Unit,
     modifier: Modifier = Modifier,
+    layout: TaskListLayout = TaskListLayout.Cards,
+    topPadding: Dp = 8.dp,
 ) {
     if (tasks.isNotEmpty()) {
         PhotoTaskList(
@@ -80,14 +85,17 @@ fun CompletedScreen(
             darkTheme = darkTheme,
             onCompleteClick = null,
             onTaskClick = onTaskClick,
+            sectionTimeOf = { it.completedSectionTime() },
             modifier = modifier,
+            layout = layout,
+            topPadding = topPadding,
             bottomPadding = 16.dp,
         )
     } else {
         CompletedEmptyState(
             colors = colors,
             darkTheme = darkTheme,
-            modifier = modifier.fillMaxSize(),
+            modifier = modifier.fillMaxSize().padding(top = topPadding),
         )
     }
 }

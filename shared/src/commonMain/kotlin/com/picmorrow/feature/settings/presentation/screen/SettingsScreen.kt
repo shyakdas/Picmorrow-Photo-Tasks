@@ -52,11 +52,15 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.lerp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.zIndex
 import com.picmorrow.feature.phototasks.presentation.common.model.PhotoTaskCategory
 import com.picmorrow.feature.phototasks.presentation.common.model.gradientBrush
 import com.picmorrow.feature.settings.domain.model.AppThemeMode
@@ -84,6 +88,8 @@ import com.picmorrow.resources.settings_theme
 import com.picmorrow.resources.settings_title
 import com.picmorrow.resources.welcome_title
 import com.picmorrow.ui.preview.PreviewUiMode
+import com.picmorrow.ui.scroll.collapseFraction
+import com.picmorrow.ui.scroll.glassBackdrop
 import com.picmorrow.ui.theme.Coral
 import com.picmorrow.ui.theme.CoralGradient
 import com.picmorrow.ui.theme.DarkBorder
@@ -113,6 +119,8 @@ fun SettingsScreen(
 ) {
     var showThemeSheet by remember { mutableStateOf(false) }
     val colors = settingsColors(darkTheme)
+    val scrollState = rememberScrollState()
+    val glassRangePx = with(LocalDensity.current) { GLASS_RANGE.toPx() }
 
     Surface(modifier = modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
@@ -124,14 +132,20 @@ fun SettingsScreen(
                     .statusBarsPadding()
                     .navigationBarsPadding(),
             ) {
-                SettingsTopBar(onBackClick)
+                SettingsTopBar(onBackClick, glass = { scrollState.collapseFraction(glassRangePx) })
                 Column(
                     modifier = Modifier
                         .weight(1f)
-                        .verticalScroll(rememberScrollState())
+                        .verticalScroll(scrollState)
                         .padding(horizontal = 20.dp),
                 ) {
-                    SettingsHero()
+                    // The banner drifts up slower than the page and fades, so scrolling feels layered.
+                    SettingsHero(
+                        modifier = Modifier.graphicsLayer {
+                            translationY = scrollState.value * HERO_PARALLAX
+                            alpha = 1f - (scrollState.value / HERO_FADE_DISTANCE).coerceIn(0f, HERO_MAX_FADE)
+                        },
+                    )
                     Spacer(Modifier.height(26.dp))
                     SettingsSectionLabel(Res.string.settings_appearance, colors.secondaryText)
                     Spacer(Modifier.height(10.dp))
@@ -223,9 +237,16 @@ fun SettingsScreen(
 }
 
 @Composable
-private fun SettingsTopBar(onBackClick: () -> Unit) {
+private fun SettingsTopBar(onBackClick: () -> Unit, glass: () -> Float) {
+    val fraction = glass()
+    // Drawn above the scrolling page so its glass fade falls over the rows passing beneath.
     Row(
-        modifier = Modifier.fillMaxWidth().height(72.dp).padding(horizontal = 12.dp),
+        modifier = Modifier
+            .zIndex(1f)
+            .fillMaxWidth()
+            .glassBackdrop(fraction, MaterialTheme.colorScheme.background, MaterialTheme.colorScheme.outlineVariant)
+            .height(lerp(72.dp, 60.dp, fraction))
+            .padding(horizontal = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween,
     ) {
@@ -234,7 +255,7 @@ private fun SettingsTopBar(onBackClick: () -> Unit) {
         }
         Text(
             text = stringResource(Res.string.settings_title),
-            fontSize = 24.sp,
+            fontSize = lerp(24.sp, 19.sp, fraction),
             fontWeight = FontWeight.Bold,
         )
         Spacer(Modifier.size(48.dp))
@@ -246,9 +267,9 @@ private fun SettingsTopBar(onBackClick: () -> Unit) {
  * category colors, over soft light circles.
  */
 @Composable
-private fun SettingsHero() {
+private fun SettingsHero(modifier: Modifier = Modifier) {
     Box(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
             .height(124.dp)
             .shadow(16.dp, RoundedCornerShape(24.dp), ambientColor = Coral, spotColor = Coral)
@@ -482,3 +503,8 @@ private val AllowedGreen = Color(0xFF18AF7A)
 private val NoticeBorder = Color(0xFFF0B800)
 private val NoticeText = Color(0xFFC75A00)
 private val SETTINGS_CONTENT_MAX_WIDTH = 720.dp
+
+private val GLASS_RANGE = 48.dp
+private const val HERO_PARALLAX = 0.35f
+private const val HERO_FADE_DISTANCE = 600f
+private const val HERO_MAX_FADE = 0.6f

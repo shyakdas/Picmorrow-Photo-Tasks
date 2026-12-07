@@ -42,10 +42,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.zIndex
 import com.picmorrow.core.common.AppDateFormat
 import com.picmorrow.core.common.formatDate
 import com.picmorrow.feature.phototasks.domain.model.PhotoTask
@@ -74,6 +76,8 @@ import com.picmorrow.ui.motion.pressBounce
 import com.picmorrow.ui.motion.rememberHaptics
 import com.picmorrow.ui.motion.sharedTaskPhoto
 import com.picmorrow.ui.preview.PreviewUiMode
+import com.picmorrow.ui.scroll.collapseFraction
+import com.picmorrow.ui.scroll.glassBackdrop
 import com.picmorrow.ui.theme.ConfettiColors
 import com.picmorrow.ui.theme.Coral
 import com.picmorrow.ui.theme.DarkBorder
@@ -242,6 +246,7 @@ private fun TaskDetailsContent(
     val cardBackground = if (darkTheme) DarkSurfaceRaised else LightNavigationBar
     val border = if (darkTheme) DarkBorder else LightBorder
     val scrollState = rememberScrollState()
+    val glassRangePx = with(LocalDensity.current) { GLASS_RANGE.toPx() }
     val parallax = motionEnabled()
     val haptics = rememberHaptics()
     val mascot = LocalMascot.current
@@ -266,6 +271,13 @@ private fun TaskDetailsContent(
                 .navigationBarsPadding(),
         ) {
             TaskDetailsTopBar(
+                modifier = Modifier
+                    .zIndex(1f)
+                    .glassBackdrop(
+                        fraction = scrollState.collapseFraction(glassRangePx),
+                        color = MaterialTheme.colorScheme.background,
+                        hairline = MaterialTheme.colorScheme.outlineVariant,
+                    ),
                 onBackClick = onBackClick,
                 showDeleteAction = !active,
                 deleteActionEnabled = !isCompleting,
@@ -422,3 +434,5 @@ private const val STAMP_START_SCALE = 1.8f
 private const val STAMP_ROTATION = -14f
 private const val STAMP_BACKGROUND_ALPHA = 0.85f
 private const val DONE_PHOTO_ALPHA = 0.55f
+
+private val GLASS_RANGE = 48.dp
