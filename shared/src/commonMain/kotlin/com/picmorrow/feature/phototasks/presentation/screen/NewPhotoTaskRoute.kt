@@ -15,7 +15,7 @@ import org.koin.compose.viewmodel.koinViewModel
 @Composable
 fun NewPhotoTaskRoute(
     photoPath: String,
-    selectedCategory: PhotoTaskCategory,
+    selectedCategory: PhotoTaskCategory?,
     onCancelClick: () -> Unit,
     onRetakeClick: () -> Unit,
     onSaved: () -> Unit,
@@ -25,7 +25,7 @@ fun NewPhotoTaskRoute(
     val readingState by viewModel.readingState.collectAsStateWithLifecycle()
 
     LaunchedEffect(viewModel, photoPath) {
-        viewModel.readPhoto(photoPath, selectedCategory.taskCategory)
+        viewModel.readPhoto(photoPath, selectedCategory?.taskCategory)
     }
 
     LaunchedEffect(saveState.isSaved) {

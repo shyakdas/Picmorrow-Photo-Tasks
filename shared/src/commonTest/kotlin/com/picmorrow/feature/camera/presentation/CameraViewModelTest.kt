@@ -7,17 +7,18 @@ import com.picmorrow.resources.camera_photo_saved
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class CameraViewModelTest {
     private val viewModel = CameraViewModel()
 
     @Test
-    fun uiState_defaultsToParkingCategoryAndFlashOff() {
+    fun uiState_defaultsToNoCategoryAndFlashOff() {
         val uiState = viewModel.uiState.value
 
         assertFalse(uiState.contentUiState.flashEnabled)
-        assertEquals(PhotoTaskCategory.Parking, uiState.contentUiState.selectedCategory)
+        assertNull(uiState.contentUiState.selectedCategory)
         assertEquals(null, uiState.captureStatusRes)
     }
 
@@ -37,6 +38,14 @@ class CameraViewModelTest {
         viewModel.selectCategory(PhotoTaskCategory.Remember)
 
         assertEquals(PhotoTaskCategory.Remember, viewModel.uiState.value.contentUiState.selectedCategory)
+    }
+
+    @Test
+    fun selectCategory_again_clearsTheCategory() {
+        viewModel.selectCategory(PhotoTaskCategory.Buy)
+        viewModel.selectCategory(PhotoTaskCategory.Buy)
+
+        assertNull(viewModel.uiState.value.contentUiState.selectedCategory)
     }
 
     @Test

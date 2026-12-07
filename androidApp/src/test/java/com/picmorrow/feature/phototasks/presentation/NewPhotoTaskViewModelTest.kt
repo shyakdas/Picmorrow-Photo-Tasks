@@ -228,6 +228,27 @@ class NewPhotoTaskViewModelTest {
     }
 
     @Test
+    fun aNewPhotoIsReadAgain() = runTest(dispatcher) {
+        val readPaths = mutableListOf<String>()
+        val viewModel = readingViewModel { path ->
+            readPaths += path
+            PhotoReading(
+                imageAspectRatio = 1f,
+                lines = listOf(ReadTextLine("Pick up keys", left = 0.1f, top = 0.3f, right = 0.9f, bottom = 0.4f)),
+            )
+        }
+
+        viewModel.readPhoto("/private/first.jpg", chosenCategory = null)
+        advanceUntilIdle()
+        viewModel.readPhoto("/private/second.jpg", chosenCategory = null)
+        advanceUntilIdle()
+
+        assertEquals(listOf("/private/first.jpg", "/private/second.jpg"), readPaths)
+        val state = viewModel.readingState.value as PhotoReadingUiState.Found
+        assertEquals("Pick up keys", state.suggestion?.title)
+    }
+
+    @Test
     fun readerFailureReportsNothingFound() = runTest(dispatcher) {
         Mockito.mockStatic(Log::class.java).use {
             val viewModel = readingViewModel { throw IllegalStateException("Unreadable") }

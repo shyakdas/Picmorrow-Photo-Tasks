@@ -22,6 +22,11 @@ internal class AndroidTaskReminderNotifier(private val context: Context) : TaskR
             .setContentTitle(context.getString(R.string.reminder_notification_title))
             .setContentText(taskTitle)
             .setContentIntent(taskDetailsPendingIntent(taskId))
+            .addAction(
+                R.drawable.ic_notification_done,
+                context.getString(R.string.reminder_action_done),
+                completeTaskPendingIntent(taskId),
+            )
             .setCategory(NotificationCompat.CATEGORY_REMINDER)
             .setAutoCancel(true)
             .build()
@@ -57,7 +62,20 @@ internal class AndroidTaskReminderNotifier(private val context: Context) : TaskR
         )
     }
 
-    private fun notificationId(taskId: Long): Int = (taskId xor (taskId ushr Int.SIZE_BITS)).toInt()
+    private fun completeTaskPendingIntent(taskId: Long): PendingIntent {
+        val intent = Intent(context, TaskReminderActionReceiver::class.java).apply {
+            action = TaskReminderActionReceiver.ActionComplete
+            putExtra(TaskReminderActionReceiver.ExtraTaskId, taskId)
+        }
+        return PendingIntent.getBroadcast(
+            context,
+            notificationId(taskId),
+            intent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        )
+    }
+
+    private fun notificationId(taskId: Long): Int = reminderNotificationId(taskId)
 
     private companion object {
         const val ChannelId = "task_reminders"

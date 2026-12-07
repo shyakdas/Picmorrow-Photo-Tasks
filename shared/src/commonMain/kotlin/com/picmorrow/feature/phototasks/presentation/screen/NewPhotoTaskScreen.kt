@@ -60,7 +60,7 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 fun NewPhotoTaskScreen(
     photoPath: String,
-    selectedCategory: PhotoTaskCategory,
+    selectedCategory: PhotoTaskCategory?,
     onCancelClick: () -> Unit,
     onRetakeClick: () -> Unit,
     onSaveClick: (PhotoTaskDraft) -> Unit,
@@ -77,6 +77,7 @@ fun NewPhotoTaskScreen(
     }
     var title by rememberSaveable { mutableStateOf("") }
     var notes by rememberSaveable { mutableStateOf("") }
+    // Null until the user picks one or the photo's text has been read; see the effect below.
     var currentCategory by rememberSaveable { mutableStateOf(selectedCategory) }
     var reminderAtMillis by rememberSaveable { mutableStateOf<Long?>(null) }
     var showReminderSheet by rememberSaveable { mutableStateOf(false) }
@@ -88,6 +89,15 @@ fun NewPhotoTaskScreen(
     // Once the overlay has shown where the text came from, the suggestion types itself into any
     // field the user has left empty. It never overwrites something they typed.
     val suggestion = (readingState as? PhotoReadingUiState.Found)?.suggestion
+
+    // With no category picked before the shot, the photo's text picks one once it has been read, and
+    // Remember is the fallback when the text names none. A category the user tapped is never changed.
+    val readingDone = readingState is PhotoReadingUiState.Found || readingState == PhotoReadingUiState.NothingFound
+    LaunchedEffect(readingDone, suggestion) {
+        if (readingDone && currentCategory == null) {
+            currentCategory = suggestion?.category?.let(PhotoTaskCategory::of) ?: PhotoTaskCategory.Remember
+        }
+    }
     LaunchedEffect(readingRevealed, suggestion) {
         if (!readingRevealed || suggestion == null || suggestionApplied) return@LaunchedEffect
         suggestionApplied = true
@@ -215,7 +225,7 @@ fun NewPhotoTaskScreen(
                         onSaveClick(
                             PhotoTaskDraft(
                                 photoPath = photoPath,
-                                category = currentCategory.taskCategory,
+                                category = (currentCategory ?: PhotoTaskCategory.Remember).taskCategory,
                                 title = title,
                                 notes = notes,
                                 reminderAtMillis = reminderAtMillis,

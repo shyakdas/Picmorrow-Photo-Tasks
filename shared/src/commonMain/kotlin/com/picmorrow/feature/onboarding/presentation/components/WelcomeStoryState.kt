@@ -29,36 +29,43 @@ import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 
 /**
- * Holds the welcome story's scroll position as a chapter [progress]. Dragging up moves forward, the
- * story settles on the nearest chapter when the finger lifts, and [showNext] steps one chapter on tap.
+ * Holds the welcome story's scroll position. [progress] is the story's chapter position (0 to the last
+ * chapter); one more swipe up past the last chapter fills [actionsReveal], which brings in the start
+ * buttons. Dragging up moves forward, the scroll settles on the nearest step when the finger lifts, and
+ * [showNext] steps forward on tap.
  */
 @Stable
 class WelcomeStoryState(initialProgress: Float = 0f) {
-    var progress by mutableFloatStateOf(WelcomeStoryTimeline.clamp(initialProgress))
-        private set
+    private var position by mutableFloatStateOf(WelcomeStoryTimeline.clampScroll(initialProgress))
+
+    /** The story's chapter position; stays on the last chapter while the buttons come in. */
+    val progress: Float get() = WelcomeStoryTimeline.clamp(position)
+
+    /** How far the start buttons have come in, from 0 (hidden) to 1 (shown). */
+    val actionsReveal: Float get() = WelcomeStoryTimeline.actionsReveal(position)
 
     /** Pixels of drag that move the story by one chapter; set from the scroll area's height. */
     internal var pixelsPerChapter: Float = DEFAULT_PIXELS_PER_CHAPTER
 
     internal val scrollableState = ScrollableState { delta ->
-        val before = progress
+        val before = position
         // A drag up (negative delta) moves the story forward.
-        progress = WelcomeStoryTimeline.clamp(before - delta / pixelsPerChapter)
-        (before - progress) * pixelsPerChapter
+        position = WelcomeStoryTimeline.clampScroll(before - delta / pixelsPerChapter)
+        (before - position) * pixelsPerChapter
     }
 
     /** Moves to the nearest chapter. Interrupted (and cancelled) as soon as the user drags again. */
     internal suspend fun settle(animate: Boolean) {
-        goTo(progress.roundToInt(), animate)
+        goTo(position.roundToInt(), animate)
     }
 
-    /** Moves to the next chapter, or back to the first one after the last. */
+    /** Moves to the next chapter, and after the last one brings in the start buttons. */
     suspend fun showNext(animate: Boolean) {
-        goTo(WelcomeStoryTimeline.nextChapter(progress), animate)
+        goTo(WelcomeStoryTimeline.nextChapter(position), animate)
     }
 
     private suspend fun goTo(chapter: Int, animate: Boolean) {
-        val distance = (chapter - progress) * pixelsPerChapter
+        val distance = (chapter - position) * pixelsPerChapter
         if (distance == 0f) return
         val spec: AnimationSpec<Float> = if (animate) spring(stiffness = Spring.StiffnessMediumLow) else snap()
         scrollableState.animateScrollBy(value = -distance, animationSpec = spec)
@@ -90,7 +97,7 @@ fun Modifier.welcomeStoryScroll(state: WelcomeStoryState): Modifier = composed {
                 // A new drag cancels a running settle; that only ends the child job.
                 .collect { launch { state.settle(animate) } }
         }
-        snapshotFlow { WelcomeStoryTimeline.isSettled(state.progress) }
+        snapshotFlow { WelcomeStoryTimeline.isSettled(state.progress + state.actionsReveal) }
             .distinctUntilChanged()
             .drop(1)
             .filter { settled -> settled }

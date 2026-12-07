@@ -27,7 +27,7 @@ import org.koin.compose.viewmodel.koinViewModel
 @Composable
 fun CameraScreen(
     onCloseClick: () -> Unit,
-    onPhotoCaptured: (photoPath: String, PhotoTaskCategory) -> Unit,
+    onPhotoCaptured: (photoPath: String, PhotoTaskCategory?) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: CameraViewModel = koinViewModel(),
 ) {

@@ -36,10 +36,20 @@ class WelcomeStoryTimelineTest {
     }
 
     @Test
-    fun nextChapter_advancesAndWrapsAround() {
+    fun nextChapter_advancesThenRevealsTheButtons() {
         assertEquals(1, WelcomeStoryTimeline.nextChapter(0f))
         assertEquals(2, WelcomeStoryTimeline.nextChapter(1.4f))
-        assertEquals(0, WelcomeStoryTimeline.nextChapter(WelcomeStoryTimeline.LastProgress))
+        assertEquals(4, WelcomeStoryTimeline.nextChapter(WelcomeStoryTimeline.LastProgress))
+        assertEquals(4, WelcomeStoryTimeline.nextChapter(WelcomeStoryTimeline.ActionsProgress))
+    }
+
+    @Test
+    fun actionsReveal_onlyAfterTheLastChapter() {
+        assertEquals(0f, WelcomeStoryTimeline.actionsReveal(1f))
+        assertEquals(0f, WelcomeStoryTimeline.actionsReveal(WelcomeStoryTimeline.LastProgress))
+        assertEquals(0.5f, WelcomeStoryTimeline.actionsReveal(WelcomeStoryTimeline.LastProgress + 0.5f))
+        assertEquals(1f, WelcomeStoryTimeline.actionsReveal(WelcomeStoryTimeline.ActionsProgress))
+        assertEquals(WelcomeStoryTimeline.ActionsProgress, WelcomeStoryTimeline.clampScroll(9f))
     }
 
     @Test

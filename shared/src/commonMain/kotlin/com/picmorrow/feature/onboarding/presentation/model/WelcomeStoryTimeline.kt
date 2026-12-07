@@ -7,16 +7,26 @@ import kotlin.math.roundToInt
 /**
  * The welcome story's timeline. Scrolling moves one [progress] value from 0 to [LastProgress]; each whole
  * number is a chapter that rests on screen (the car park, the snap, the reminder, the list), and the
- * fractions in between are the transitions the stage draws. Everything here is pure so it can be tested.
+ * fractions in between are the transitions the stage draws. One more swipe past the last chapter moves the
+ * scroll to [ActionsProgress], which reveals the start buttons. Everything here is pure so it can be tested.
  */
 object WelcomeStoryTimeline {
     const val ChapterCount = 4
     const val LastProgress = (ChapterCount - 1).toFloat()
 
+    /** The scroll position past the last chapter where the start buttons are fully shown. */
+    const val ActionsProgress = LastProgress + 1f
+
     /** How far into a chapter's fade a caption is fully gone (0.5 would be the midpoint). */
     private const val CaptionFadeDistance = 0.35f
 
     fun clamp(progress: Float): Float = progress.coerceIn(0f, LastProgress)
+
+    /** Clamps a scroll position, which can go one step past the story to reveal the buttons. */
+    fun clampScroll(position: Float): Float = position.coerceIn(0f, ActionsProgress)
+
+    /** How far the start buttons have come in (0 to 1) at scroll [position]. */
+    fun actionsReveal(position: Float): Float = segment(position, LastProgress, ActionsProgress)
 
     /** Where [progress] sits inside the window [start]..[end], clamped to 0..1. */
     fun segment(progress: Float, start: Float, end: Float): Float =
@@ -32,10 +42,10 @@ object WelcomeStoryTimeline {
         return (1f - distance / CaptionFadeDistance).coerceIn(0f, 1f)
     }
 
-    /** The chapter a "next" tap goes to: the following one, or back to the start after the last. */
-    fun nextChapter(progress: Float): Int {
-        val next = floor(clamp(progress) + SettleTolerance).toInt() + 1
-        return if (next > LastProgress) 0 else next
+    /** The step a "next" tap goes to: the following chapter, and after the last one the start buttons. */
+    fun nextChapter(position: Float): Int {
+        val next = floor(clampScroll(position) + SettleTolerance).toInt() + 1
+        return next.coerceAtMost(ActionsProgress.toInt())
     }
 
     /** True once [progress] rests on a chapter rather than between two. */

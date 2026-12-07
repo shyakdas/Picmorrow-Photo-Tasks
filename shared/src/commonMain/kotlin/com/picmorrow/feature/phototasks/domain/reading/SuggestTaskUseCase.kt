@@ -3,40 +3,66 @@ package com.picmorrow.feature.phototasks.domain.reading
 import com.picmorrow.feature.phototasks.domain.model.TaskCategory
 
 /**
- * Turns the text read from a photo into a task title and notes. The most prominent line (the
- * tallest text, like a headline or a sign) becomes the title, phrased for the category; the next
- * few lines become the notes. Parking photos look for a level and bay, like "Level 3" and "B42".
+ * Turns the text read from a photo into a task title, notes and, when the text makes it clear, a
+ * category. The most prominent line with real words in it (the tallest one, like a headline or a
+ * sign) becomes the title, phrased for the category; the next few lines become the notes. Parking
+ * photos look for a level and bay, like "Level 3" and "B42".
+ *
+ * Nothing is made up: a category is only suggested when the text names it (a car park word, a price,
+ * a parcel word), and when no line has real words in it there is no suggestion at all.
  */
 class SuggestTaskUseCase {
-    operator fun invoke(reading: PhotoReading, category: TaskCategory): TaskSuggestion? {
+    /**
+     * @param chosenCategory the category the user picked before taking the photo, or null to let the
+     * text decide.
+     */
+    operator fun invoke(reading: PhotoReading, chosenCategory: TaskCategory?): TaskSuggestion? {
         val lines = reading.lines
             .map { it.copy(text = cleanLine(it.text)) }
             .filter { it.text.count(Char::isLetterOrDigit) >= MIN_LINE_CHARACTERS }
-        if (lines.isEmpty()) return null
+        return if (lines.isEmpty()) null else suggestFrom(lines, chosenCategory)
+    }
 
+    private fun suggestFrom(lines: List<ReadTextLine>, chosenCategory: TaskCategory?): TaskSuggestion? {
+        val detectedCategory = detectCategory(lines)
+        val category = chosenCategory ?: detectedCategory ?: TaskCategory.Remember
         val parkingSpot = if (category == TaskCategory.Parking) findParkingSpot(lines) else null
-        val headline = lines.filter { it.text.count(Char::isLetter) >= MIN_HEADLINE_LETTERS }
+        val headline = lines
+            .filter { it.text.count(Char::isLetter) >= MIN_HEADLINE_LETTERS }
             .maxByOrNull { it.height }
-            ?: lines.maxBy { it.height }
-        val subject = parkingSpot ?: sentenceCase(headline.text)
-        val title = titleFor(category, subject).take(TITLE_MAX_LENGTH).trim()
+        if (headline == null && parkingSpot == null) return null
+
+        val subject = parkingSpot ?: sentenceCase(requireNotNull(headline).text)
+        val title = titleFor(category, subject)
+            .take(TITLE_MAX_LENGTH)
+            .trim()
 
         val notes = lines
             .sortedBy { it.top }
             .map { it.text }
-            .filter { it != headline.text && (parkingSpot == null || !parkingSpot.contains(it, ignoreCase = true)) }
+            .filter { it != headline?.text && (parkingSpot == null || !parkingSpot.contains(it, ignoreCase = true)) }
             .take(NOTE_LINE_COUNT)
             .joinToString(separator = NOTE_SEPARATOR)
             .take(NOTES_MAX_LENGTH)
             .trim()
-        return TaskSuggestion(title = title, notes = notes)
+        return TaskSuggestion(title = title, notes = notes, category = detectedCategory)
     }
 
     private fun titleFor(category: TaskCategory, subject: String): String = when (category) {
         TaskCategory.Parking -> "Parked at $subject"
         TaskCategory.Buy -> "Buy $subject"
         TaskCategory.Collect -> "Collect $subject"
-        TaskCategory.Remember -> subject.replaceFirstChar(Char::uppercaseChar)
+        TaskCategory.Remember -> capitalised(subject)
+    }
+
+    /** The category whose clue words appear most often in the text, or null when none appear. */
+    private fun detectCategory(lines: List<ReadTextLine>): TaskCategory? {
+        val text = lines.joinToString(" ") { it.text }
+        return CategoryClues
+            .map { (category, clues) -> category to clues.sumOf { clue -> clue.findAll(text).count() } }
+            .filter { (_, score) -> score > 0 }
+            .maxByOrNull { (_, score) -> score }
+            ?.first
     }
 
     private fun findParkingSpot(lines: List<ReadTextLine>): String? {
@@ -54,6 +80,8 @@ class SuggestTaskUseCase {
     }
 
     private fun cleanLine(text: String): String = text.replace(Whitespace, " ").trim()
+
+    private fun capitalised(text: String): String = text.replaceFirstChar(Char::uppercaseChar)
 
     /** Signs and labels are often in capitals; "OAT MILK 1L" reads better as "oat milk 1L" in a title. */
     private fun sentenceCase(text: String): String {
@@ -78,5 +106,24 @@ class SuggestTaskUseCase {
         val Whitespace = Regex("\\s+")
         val LevelPattern = Regex("(?i)\\b(?:level|lvl|floor|deck|p)\\s*-?\\s*(\\d{1,2})\\b")
         val BayPattern = Regex("\\b[A-Z]{1,2}\\s?-?\\d{1,4}\\b")
+
+        val CategoryClues: List<Pair<TaskCategory, List<Regex>>> = listOf(
+            TaskCategory.Parking to listOf(
+                Regex("(?i)\\b(?:parking|car\\s?park|valet|pay\\s?(?:and|&)\\s?display)\\b"),
+                Regex("(?i)\\b(?:level|lvl|deck|bay|basement|pillar)\\s*-?\\s*[A-Z]?\\d{1,3}\\b"),
+            ),
+            TaskCategory.Buy to listOf(
+                Regex("[₹$€£¥]\\s?\\d"),
+                Regex("(?i)\\b(?:rs\\.?|inr|usd|eur|gbp)\\s?\\d"),
+                Regex("(?i)\\b(?:mrp|price|sale|offer|discount|net\\s?wt|best\\s?before)\\b"),
+                Regex("(?i)\\d+\\s?%\\s?off\\b"),
+                Regex("(?i)\\b\\d+(?:[.,]\\d+)?\\s?(?:ml|ltr|kg|gm|oz|lb|pcs)\\b"),
+            ),
+            TaskCategory.Collect to listOf(
+                Regex("(?i)\\b(?:parcel|package|pick\\s?-?up|pickup|tracking|awb|shipment|courier|locker)\\b"),
+                Regex("(?i)\\b(?:order|collect|collection|delivery)\\s?(?:no\\.?|number|id|#|point|by)\\b"),
+                Regex("(?i)\\bready\\s(?:for|to)\\s(?:collect|collection|pick)"),
+            ),
+        )
     }
 }

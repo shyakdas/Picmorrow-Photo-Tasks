@@ -122,7 +122,7 @@ private fun NavGraphBuilder.appDestinations(navController: NavHostController) {
                 navController.navigate(
                     AppDestination.NewPhotoTask.route(
                         photoPath = photoPath,
-                        categoryName = category.name,
+                        categoryName = category?.name,
                     ),
                 )
             },
@@ -194,6 +194,8 @@ private fun NavGraphBuilder.newPhotoTaskDestination(navController: NavHostContro
             },
             navArgument(AppDestination.NewPhotoTask.CategoryArg) {
                 type = NavType.StringType
+                nullable = true
+                defaultValue = null
             },
         ),
     ) { backStackEntry ->
@@ -205,7 +207,6 @@ private fun NavGraphBuilder.newPhotoTaskDestination(navController: NavHostContro
             backStackEntry.arguments
                 ?.read { getStringOrNull(AppDestination.NewPhotoTask.CategoryArg) }
                 .let(PhotoTaskCategory::fromName)
-                ?: PhotoTaskCategory.Parking
         val mascot = LocalMascot.current
 
         NewPhotoTaskRoute(

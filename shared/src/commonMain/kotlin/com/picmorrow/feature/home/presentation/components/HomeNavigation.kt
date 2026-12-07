@@ -200,8 +200,8 @@ private fun BottomBarIcon(iconRes: DrawableResource, selected: Boolean, tint: Co
         modifier = Modifier
             .bumpOn(bump)
             .size(width = pillWidth, height = PILL_HEIGHT)
-            .graphicsLayer { alpha = pillAlpha }
-            .background(pillColor, RoundedCornerShape(PILL_HEIGHT / 2)),
+            // Fade only the pill: fading the whole box would hide the unselected tab's icon too.
+            .background(pillColor.copy(alpha = pillColor.alpha * pillAlpha), RoundedCornerShape(PILL_HEIGHT / 2)),
         contentAlignment = Alignment.Center,
     ) {
         Icon(

@@ -34,6 +34,14 @@ class RouteEncodingTest {
     }
 
     @Test
+    fun newPhotoTaskRouteLeavesOutAMissingCategory() {
+        assertEquals(
+            "new-photo-task?photoPath=%2Fp.jpg",
+            AppDestination.NewPhotoTask.route("/p.jpg", categoryName = null),
+        )
+    }
+
+    @Test
     fun taskDetailsRouteUsesTaskId() {
         assertEquals("task-detail/7", AppDestination.TaskDetails.route(7))
         assertEquals("taskId", AppDestination.TaskDetails.TaskIdArg)

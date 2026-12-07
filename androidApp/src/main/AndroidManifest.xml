@@ -30,6 +30,10 @@
                 tools:node="remove" />
         </provider>
 
+        <receiver
+            android:name=".feature.phototasks.data.reminder.TaskReminderActionReceiver"
+            android:exported="false" />
+
         <activity
             android:name=".MainActivity"
             android:exported="true"
