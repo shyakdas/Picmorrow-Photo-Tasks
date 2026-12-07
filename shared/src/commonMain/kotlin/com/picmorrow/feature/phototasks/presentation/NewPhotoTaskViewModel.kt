@@ -15,6 +15,7 @@ import com.picmorrow.resources.Res
 import com.picmorrow.resources.new_photo_task_save_failed
 import com.picmorrow.resources.new_photo_task_title_required
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -38,20 +39,28 @@ class NewPhotoTaskViewModel(
     val exitActions = _exitActions.receiveAsFlow()
 
     private var isDiscarding = false
+    private var readPhotoPath: String? = null
+    private var readJob: Job? = null
 
-    /** Reads the photo's text on the device once, and suggests a title and notes from it. */
+    /**
+     * Reads the photo's text on the device once per photo, and suggests a title, notes and category
+     * from it. [chosenCategory] is the category picked before the shot, or null to let the text decide.
+     * A different photo (a retake landing on the same screen) cancels the old read and starts again.
+     */
     @Suppress("TooGenericExceptionCaught")
-    fun readPhoto(photoPath: String, category: TaskCategory) {
-        if (_readingState.value != PhotoReadingUiState.Idle) return
+    fun readPhoto(photoPath: String, chosenCategory: TaskCategory?) {
+        if (photoPath == readPhotoPath) return
+        readPhotoPath = photoPath
+        readJob?.cancel()
 
         _readingState.value = PhotoReadingUiState.Reading
-        viewModelScope.launch {
+        readJob = viewModelScope.launch {
             _readingState.value = try {
                 val reading = photoTextReader.read(photoPath)
                 if (reading == null || reading.lines.isEmpty()) {
                     PhotoReadingUiState.NothingFound
                 } else {
-                    PhotoReadingUiState.Found(reading, suggestTask(reading, category))
+                    PhotoReadingUiState.Found(reading, suggestTask(reading, chosenCategory))
                 }
             } catch (exception: CancellationException) {
                 throw exception

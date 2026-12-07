@@ -16,8 +16,9 @@ sealed class AppDestination(val route: String) {
         const val PhotoPathArg = "photoPath"
         const val CategoryArg = "category"
 
-        fun route(photoPath: String, categoryName: String): String =
+        /** A null [categoryName] leaves the category to the photo's text. */
+        fun route(photoPath: String, categoryName: String?): String =
             "new-photo-task?$PhotoPathArg=${encodeRouteArgument(photoPath)}" +
-                "&$CategoryArg=${encodeRouteArgument(categoryName)}"
+                categoryName?.let { "&$CategoryArg=${encodeRouteArgument(it)}" }.orEmpty()
     }
 }

@@ -9,18 +9,24 @@ import com.picmorrow.di.sharedDataModule
 import com.picmorrow.di.sharedUiModule
 import com.picmorrow.feature.phototasks.data.reminder.IosTaskReminderScheduler
 import com.picmorrow.feature.phototasks.domain.reminder.TaskReminderScheduler
+import com.picmorrow.feature.phototasks.domain.repository.PhotoTaskListingRepository
 import com.picmorrow.feature.taskdetails.data.IosTaskPhotoStorage
 import com.picmorrow.feature.taskdetails.domain.TaskPhotoStorage
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.receiveAsFlow
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import org.koin.core.context.startKoin
 import org.koin.dsl.module
 import org.koin.mp.KoinPlatform
 import platform.Foundation.NSBundle
 import platform.UIKit.UIViewController
+import kotlin.time.Clock
+import kotlin.time.ExperimentalTime
 
 /** Entry points the Swift app calls: `PicmorrowIos.shared.start()` and friends. */
 object PicmorrowIos {
@@ -55,6 +61,33 @@ object PicmorrowIos {
 
     /** userInfo key that reminder notifications store their route under. */
     val notificationRouteKey: String = IosTaskReminderScheduler.RouteKey
+
+    /** userInfo key that reminder notifications store their task id (a string) under. */
+    val notificationTaskIdKey: String = IosTaskReminderScheduler.TaskIdKey
+
+    /** Action id of the "Mark as done" button on a reminder notification. */
+    val completeTaskActionId: String = IosTaskReminderScheduler.CompleteActionId
+
+    /**
+     * Completes a task from its reminder's "Mark as done" button, without opening it, then calls
+     * [onDone] (the notification center's completion handler).
+     */
+    @OptIn(ExperimentalTime::class)
+    @Suppress("TooGenericExceptionCaught")
+    fun completeTask(taskId: Long, onDone: () -> Unit) {
+        val koin = KoinPlatform.getKoin()
+        koin.get<CoroutineScope>().launch {
+            try {
+                koin.get<PhotoTaskListingRepository>().complete(taskId, Clock.System.now().toEpochMilliseconds())
+            } catch (exception: CancellationException) {
+                throw exception
+            } catch (exception: Exception) {
+                Logger.withTag(LogTag).e(exception) { "Could not complete task $taskId from its reminder" }
+            } finally {
+                withContext(Dispatchers.Main) { onDone() }
+            }
+        }
+    }
 
     private fun bundleVersion(): AppVersion {
         val info = NSBundle.mainBundle.infoDictionary.orEmpty()

@@ -18,7 +18,7 @@ import com.picmorrow.ui.preview.PreviewUiMode
 
 @Composable
 fun CategorySelector(
-    selectedCategory: PhotoTaskCategory,
+    selectedCategory: PhotoTaskCategory?,
     colors: NewPhotoTaskColors,
     onCategorySelected: (PhotoTaskCategory) -> Unit,
 ) {

@@ -26,7 +26,7 @@ import com.picmorrow.ui.theme.PicmorrowTheme
 
 @Composable
 fun CameraCategorySelector(
-    selectedCategory: PhotoTaskCategory,
+    selectedCategory: PhotoTaskCategory?,
     onCategorySelected: (PhotoTaskCategory) -> Unit,
     modifier: Modifier = Modifier,
 ) {

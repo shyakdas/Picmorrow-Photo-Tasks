@@ -10,7 +10,7 @@ import com.picmorrow.feature.phototasks.presentation.common.model.PhotoTaskCateg
 @Composable
 fun CameraRoute(
     onCloseClick: () -> Unit,
-    onPhotoCaptured: (photoPath: String, PhotoTaskCategory) -> Unit,
+    onPhotoCaptured: (photoPath: String, PhotoTaskCategory?) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val permission = rememberCameraPermissionController()

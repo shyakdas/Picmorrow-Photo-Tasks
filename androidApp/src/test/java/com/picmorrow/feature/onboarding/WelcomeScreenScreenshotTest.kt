@@ -62,6 +62,13 @@ class WelcomeScreenScreenshotTest {
     }
 
     @Test
+    fun welcome_story_actions_dark() {
+        paparazzi.stillSnapshot {
+            WelcomeSnapshotContent(darkTheme = true, storyProgress = 4f)
+        }
+    }
+
+    @Test
     fun welcome_story_mid_transition_light() {
         paparazzi.stillSnapshot {
             WelcomeSnapshotContent(darkTheme = false, storyProgress = 0.4f)

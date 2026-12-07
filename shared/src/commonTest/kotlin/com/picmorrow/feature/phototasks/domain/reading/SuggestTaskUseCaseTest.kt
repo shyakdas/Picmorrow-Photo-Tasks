@@ -73,16 +73,92 @@ class SuggestTaskUseCaseTest {
     }
 
     @Test
-    fun numbersOnlyTextStillGivesATitle() {
+    fun numbersOnlyTextGivesNoSuggestion() {
         val reading = reading(
             line("42", top = 0.2f, height = 0.05f),
             line("1234", top = 0.5f, height = 0.2f),
         )
 
-        val suggestion = suggest(reading, TaskCategory.Collect)
+        assertNull(suggest(reading, TaskCategory.Collect))
+    }
 
-        assertEquals("Collect 1234", suggestion?.title)
-        assertEquals("42", suggestion?.notes)
+    @Test
+    fun laptopTextWithoutCluesIsNotTreatedAsParking() {
+        // A laptop's model sticker: "S50" looks like a parking bay but nothing says parking.
+        val reading = reading(
+            line("S50", top = 0.3f, height = 0.2f),
+            line("Intel Core i5", top = 0.6f, height = 0.05f),
+        )
+
+        val suggestion = suggest(reading, chosenCategory = null)
+
+        assertEquals("Intel Core i5", suggestion?.title)
+        assertEquals("S50", suggestion?.notes)
+        assertNull(suggestion?.category)
+    }
+
+    @Test
+    fun parkingSpotWithoutAnyWordsStillGivesATitle() {
+        val reading = reading(
+            line("P2", top = 0.1f, height = 0.1f),
+            line("B42", top = 0.4f, height = 0.2f),
+        )
+
+        val suggestion = suggest(reading, TaskCategory.Parking)
+
+        assertEquals("Parked at level 2, B42", suggestion?.title)
+        assertEquals("P2", suggestion?.notes)
+    }
+
+    @Test
+    fun aLoneCodeWithoutWordsGivesNoSuggestion() {
+        assertNull(suggest(reading(line("S50", top = 0.3f, height = 0.2f)), chosenCategory = null))
+    }
+
+    @Test
+    fun parkingSignIsDetectedWhenNoCategoryWasChosen() {
+        val reading = reading(
+            line("LEVEL 3", top = 0.1f, height = 0.12f),
+            line("B42", top = 0.4f, height = 0.2f),
+        )
+
+        val suggestion = suggest(reading, chosenCategory = null)
+
+        assertEquals(TaskCategory.Parking, suggestion?.category)
+        assertEquals("Parked at level 3, B42", suggestion?.title)
+    }
+
+    @Test
+    fun priceTagIsDetectedAsBuy() {
+        val reading = reading(
+            line("Oat milk", top = 0.2f, height = 0.1f),
+            line("MRP ₹ 120", top = 0.5f, height = 0.05f),
+        )
+
+        val suggestion = suggest(reading, chosenCategory = null)
+
+        assertEquals(TaskCategory.Buy, suggestion?.category)
+        assertEquals("Buy Oat milk", suggestion?.title)
+    }
+
+    @Test
+    fun parcelNoticeIsDetectedAsCollect() {
+        val reading = reading(
+            line("Your parcel is ready for pickup", top = 0.2f, height = 0.1f),
+            line("Locker 12", top = 0.5f, height = 0.05f),
+        )
+
+        assertEquals(TaskCategory.Collect, suggest(reading, chosenCategory = null)?.category)
+    }
+
+    @Test
+    fun chosenCategoryPhrasesTheTitleEvenWhenTextSuggestsAnother() {
+        val reading = reading(line("Oat milk", top = 0.2f, height = 0.1f), line("₹ 120", top = 0.5f, height = 0.05f))
+
+        val suggestion = suggest(reading, TaskCategory.Remember)
+
+        assertEquals("Oat milk", suggestion?.title)
+        assertEquals(TaskCategory.Buy, suggestion?.category)
     }
 
     @Test

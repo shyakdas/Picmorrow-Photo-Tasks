@@ -12,7 +12,9 @@ import com.picmorrow.R
 import com.picmorrow.core.common.areNotificationsAllowed
 import com.picmorrow.navigation.AppDestination
 
-internal class AndroidTaskReminderNotifier(private val context: Context) : TaskReminderNotificationPublisher {
+internal class AndroidTaskReminderNotifier(private val context: Context) :
+    TaskReminderNotificationPublisher,
+    TaskReminderNotificationCanceller {
     override fun show(taskId: Long, taskTitle: String) {
         createChannel()
         if (!context.areNotificationsAllowed()) return
@@ -22,6 +24,11 @@ internal class AndroidTaskReminderNotifier(private val context: Context) : TaskR
             .setContentTitle(context.getString(R.string.reminder_notification_title))
             .setContentText(taskTitle)
             .setContentIntent(taskDetailsPendingIntent(taskId))
+            .addAction(
+                R.drawable.ic_notification_done,
+                context.getString(R.string.reminder_action_done),
+                completeTaskPendingIntent(taskId),
+            )
             .setCategory(NotificationCompat.CATEGORY_REMINDER)
             .setAutoCancel(true)
             .build()
@@ -32,6 +39,17 @@ internal class AndroidTaskReminderNotifier(private val context: Context) : TaskR
             // Permission can change between the check and notify call.
         }
     }
+
+    override fun cancel(taskId: Long) {
+        NotificationManagerCompat.from(context).cancel(notificationId(taskId))
+    }
+
+    /** The broadcast the "Mark as done" button sends. */
+    internal fun completeTaskIntent(taskId: Long): Intent =
+        Intent(context, TaskReminderActionReceiver::class.java).apply {
+            action = TaskReminderActionHandler.ActionComplete
+            putExtra(TaskReminderActionHandler.ExtraTaskId, taskId)
+        }
 
     private fun createChannel() {
         val channel = NotificationChannel(
@@ -56,6 +74,13 @@ internal class AndroidTaskReminderNotifier(private val context: Context) : TaskR
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
     }
+
+    private fun completeTaskPendingIntent(taskId: Long): PendingIntent = PendingIntent.getBroadcast(
+        context,
+        notificationId(taskId),
+        completeTaskIntent(taskId),
+        PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+    )
 
     private fun notificationId(taskId: Long): Int = (taskId xor (taskId ushr Int.SIZE_BITS)).toInt()
 

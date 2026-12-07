@@ -25,11 +25,13 @@ class CameraViewModel : ViewModel() {
         }
     }
 
+    /** Picks [category], or clears the pick when it is already selected. */
     fun selectCategory(category: PhotoTaskCategory) {
         _uiState.update { state ->
+            val current = state.contentUiState.selectedCategory
             state.copy(
                 contentUiState = state.contentUiState.copy(
-                    selectedCategory = category,
+                    selectedCategory = category.takeUnless { it == current },
                 ),
             )
         }

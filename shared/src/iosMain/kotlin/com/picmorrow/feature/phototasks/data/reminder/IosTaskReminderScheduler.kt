@@ -5,6 +5,7 @@ import com.picmorrow.feature.phototasks.data.local.PhotoTaskDao
 import com.picmorrow.feature.phototasks.domain.reminder.TaskReminderScheduler
 import com.picmorrow.navigation.AppDestination
 import com.picmorrow.resources.Res
+import com.picmorrow.resources.reminder_action_done
 import com.picmorrow.resources.reminder_notification_title
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -12,6 +13,8 @@ import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.getString
 import platform.UserNotifications.UNMutableNotificationContent
+import platform.UserNotifications.UNNotificationAction
+import platform.UserNotifications.UNNotificationCategory
 import platform.UserNotifications.UNNotificationRequest
 import platform.UserNotifications.UNNotificationSound
 import platform.UserNotifications.UNTimeIntervalNotificationTrigger
@@ -37,7 +40,31 @@ class IosTaskReminderScheduler(
 
     init {
         scope.launch {
+            registerReminderActions()
             for (request in requests) process(request)
+        }
+    }
+
+    /** Adds the "Mark as done" button that every reminder notification shows. */
+    @Suppress("TooGenericExceptionCaught")
+    private suspend fun registerReminderActions() {
+        try {
+            val done = UNNotificationAction.actionWithIdentifier(
+                identifier = CompleteActionId,
+                title = getString(Res.string.reminder_action_done),
+                options = 0uL,
+            )
+            val category = UNNotificationCategory.categoryWithIdentifier(
+                identifier = ReminderCategoryId,
+                actions = listOf(done),
+                intentIdentifiers = emptyList<Any?>(),
+                options = 0uL,
+            )
+            center.setNotificationCategories(setOf(category))
+        } catch (exception: CancellationException) {
+            throw exception
+        } catch (exception: Exception) {
+            Logger.withTag("IosTaskReminderScheduler").e(exception) { "Could not add reminder actions" }
         }
     }
 
@@ -79,7 +106,13 @@ class IosTaskReminderScheduler(
                 setTitle(notificationTitle)
                 setBody(task.title)
                 setSound(UNNotificationSound.defaultSound)
-                setUserInfo(mapOf<Any?, Any?>(RouteKey to AppDestination.TaskDetails.route(taskId)))
+                setCategoryIdentifier(ReminderCategoryId)
+                setUserInfo(
+                    mapOf<Any?, Any?>(
+                        RouteKey to AppDestination.TaskDetails.route(taskId),
+                        TaskIdKey to taskId.toString(),
+                    ),
+                )
             }
             val trigger = UNTimeIntervalNotificationTrigger.triggerWithTimeInterval(
                 timeInterval = reminderDelaySeconds(reminderAtMillis, Clock.System.now().toEpochMilliseconds()),
@@ -105,6 +138,14 @@ class IosTaskReminderScheduler(
     companion object {
         /** userInfo key holding the route a tap on the notification should open. */
         const val RouteKey = "route"
+
+        /** userInfo key holding the task id, as a string, for the notification's buttons. */
+        const val TaskIdKey = "taskId"
+
+        /** Action id of the notification's "Mark as done" button. */
+        const val CompleteActionId = "complete-task"
+
+        private const val ReminderCategoryId = "task-reminder"
     }
 }
 

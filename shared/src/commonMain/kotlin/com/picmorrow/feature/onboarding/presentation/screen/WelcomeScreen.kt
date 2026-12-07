@@ -16,8 +16,12 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.picmorrow.feature.onboarding.presentation.components.WelcomeActions
@@ -27,6 +31,7 @@ import com.picmorrow.feature.onboarding.presentation.components.WelcomeStoryCapt
 import com.picmorrow.feature.onboarding.presentation.components.WelcomeStoryProgress
 import com.picmorrow.feature.onboarding.presentation.components.WelcomeStoryStage
 import com.picmorrow.feature.onboarding.presentation.components.WelcomeStoryState
+import com.picmorrow.feature.onboarding.presentation.components.WelcomeSwipeUpArrow
 import com.picmorrow.feature.onboarding.presentation.components.rememberWelcomeStoryState
 import com.picmorrow.feature.onboarding.presentation.components.welcomeStoryScroll
 import com.picmorrow.feature.onboarding.presentation.model.WelcomeUiState
@@ -37,6 +42,7 @@ import com.picmorrow.ui.adaptive.LocalAdaptiveLayoutInfo
 import com.picmorrow.ui.motion.cascadeIn
 import com.picmorrow.ui.theme.PicmorrowTheme
 import com.picmorrow.ui.theme.isPicmorrowDarkTheme
+import kotlin.math.roundToInt
 
 @Composable
 fun WelcomeRoute(
@@ -55,7 +61,8 @@ fun WelcomeRoute(
 
 /**
  * The first screen. On phones and tablets it tells a short scroll-driven story (car park photo, Polaroid,
- * reminder, task list) above the actions; in short landscape windows it falls back to the static hero.
+ * reminder, task list) that fills the screen; one more swipe up after the last chapter brings in the
+ * start buttons. In short landscape windows it falls back to the static hero with the buttons shown.
  */
 @Composable
 fun WelcomeScreen(
@@ -117,12 +124,8 @@ private fun WelcomeWideContent(
             Spacer(modifier = Modifier.height(STORY_PROGRESS_SPACING))
             WelcomeStoryCaption(storyState, uiState.secondaryTextColor, modifier = Modifier.cascadeIn(index = 2))
             Spacer(modifier = Modifier.height(WIDE_CONTENT_SPACING))
-            WelcomeActions(
-                onTakeFirstPhotoClick,
-                onExploreFirstClick,
-                uiState.secondaryTextColor,
-                modifier = Modifier.cascadeIn(index = 4),
-            )
+            WelcomeSwipeUpArrow(storyState, modifier = Modifier.padding(bottom = ARROW_BOTTOM_SPACING))
+            RevealedWelcomeActions(storyState, uiState, onTakeFirstPhotoClick, onExploreFirstClick)
         }
     }
 }
@@ -161,7 +164,7 @@ private fun WelcomePortraitContent(
     onTakeFirstPhotoClick: () -> Unit,
     onExploreFirstClick: () -> Unit,
 ) {
-    // A vertical drag anywhere on the screen scrubs the story; the buttons stay put and tappable.
+    // A vertical drag anywhere on the screen scrubs the story, and past the last chapter brings in the buttons.
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -183,13 +186,39 @@ private fun WelcomePortraitContent(
         Spacer(modifier = Modifier.height(STORY_PROGRESS_SPACING))
         WelcomeStoryCaption(storyState, uiState.secondaryTextColor, modifier = Modifier.cascadeIn(index = 2))
         Spacer(modifier = Modifier.height(STORY_CAPTION_SPACING))
-        WelcomeActions(
-            onTakeFirstPhotoClick,
-            onExploreFirstClick,
-            uiState.secondaryTextColor,
-            modifier = Modifier.cascadeIn(index = 4),
-        )
+        WelcomeSwipeUpArrow(storyState, modifier = Modifier.padding(bottom = ARROW_BOTTOM_SPACING))
+        RevealedWelcomeActions(storyState, uiState, onTakeFirstPhotoClick, onExploreFirstClick)
     }
+}
+
+/**
+ * The start buttons stay out of the story until the user swipes up once more after the last chapter.
+ * They then grow in from the bottom (taking space from the stage above) and fade in with the swipe.
+ */
+@Composable
+private fun RevealedWelcomeActions(
+    storyState: WelcomeStoryState,
+    uiState: WelcomeUiState,
+    onTakeFirstPhotoClick: () -> Unit,
+    onExploreFirstClick: () -> Unit,
+) {
+    val visible by remember(storyState) { derivedStateOf { storyState.actionsReveal > 0f } }
+    if (!visible) return
+    WelcomeActions(
+        onTakeFirstPhotoClick,
+        onExploreFirstClick,
+        uiState.secondaryTextColor,
+        modifier = Modifier
+            .layout { measurable, constraints ->
+                val placeable = measurable.measure(constraints)
+                val height = (placeable.height * storyState.actionsReveal).roundToInt()
+                layout(placeable.width, height) { placeable.place(0, 0) }
+            }
+            .graphicsLayer {
+                alpha = storyState.actionsReveal
+                translationY = (1f - storyState.actionsReveal) * ACTIONS_RISE.toPx()
+            },
+    )
 }
 
 @Preview(showBackground = true)
@@ -234,3 +263,5 @@ private val WIDE_PANE_PADDING = 32.dp
 private val WIDE_CONTENT_SPACING = 32.dp
 private val WIDE_CONTENT_MAX_WIDTH = 520.dp
 private val COMPACT_LANDSCAPE_SPACING = 24.dp
+private val ACTIONS_RISE = 32.dp
+private val ARROW_BOTTOM_SPACING = 12.dp

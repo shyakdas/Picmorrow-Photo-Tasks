@@ -37,6 +37,7 @@ import com.picmorrow.resources.welcome_story_reminder_body
 import com.picmorrow.resources.welcome_story_reminder_title
 import com.picmorrow.resources.welcome_story_snap_body
 import com.picmorrow.resources.welcome_story_snap_title
+import com.picmorrow.resources.welcome_story_start_hint
 import com.picmorrow.resources.welcome_story_step
 import com.picmorrow.resources.welcome_title
 import org.jetbrains.compose.resources.StringResource
@@ -116,14 +117,30 @@ fun WelcomeStoryProgress(
             drawCircle(markerColor, MARKER_RADIUS.toPx(), Offset(start + spacing * state.progress, center.y))
         }
         Spacer(modifier = Modifier.width(HINT_SPACING))
-        Text(
-            text = stringResource(Res.string.welcome_story_hint),
-            color = secondaryTextColor,
-            style = MaterialTheme.typography.labelMedium,
-            modifier = Modifier.graphicsLayer {
-                alpha = 1f - WelcomeStoryTimeline.segment(state.progress, 0f, HINT_FADE_END)
-            },
-        )
+        Box {
+            Text(
+                text = stringResource(Res.string.welcome_story_hint),
+                color = secondaryTextColor,
+                style = MaterialTheme.typography.labelMedium,
+                modifier = Modifier.graphicsLayer {
+                    alpha = 1f - WelcomeStoryTimeline.segment(state.progress, 0f, HINT_FADE_END)
+                },
+            )
+            // On the last chapter, point to the one more swipe that brings in the start buttons.
+            Text(
+                text = stringResource(Res.string.welcome_story_start_hint),
+                color = MaterialTheme.colorScheme.primary,
+                style = MaterialTheme.typography.labelMedium,
+                modifier = Modifier.graphicsLayer {
+                    val arriving = WelcomeStoryTimeline.segment(
+                        state.progress,
+                        WelcomeStoryTimeline.LastProgress - HINT_FADE_END,
+                        WelcomeStoryTimeline.LastProgress,
+                    )
+                    alpha = arriving * (1f - state.actionsReveal)
+                },
+            )
+        }
     }
 }
 

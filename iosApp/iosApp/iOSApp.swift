@@ -35,13 +35,19 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
         completionHandler([.banner, .list, .sound])
     }
 
-    // A tap on a reminder opens that task.
+    // "Mark as done" completes the task in the background; a tap on a reminder opens that task.
     func userNotificationCenter(
         _ center: UNUserNotificationCenter,
         didReceive response: UNNotificationResponse,
         withCompletionHandler completionHandler: @escaping () -> Void
     ) {
         let userInfo = response.notification.request.content.userInfo
+        if response.actionIdentifier == PicmorrowIos.shared.completeTaskActionId,
+           let taskIdText = userInfo[PicmorrowIos.shared.notificationTaskIdKey] as? String,
+           let taskId = Int64(taskIdText) {
+            PicmorrowIos.shared.completeTask(taskId: taskId, onDone: { completionHandler() })
+            return
+        }
         if let route = userInfo[PicmorrowIos.shared.notificationRouteKey] as? String {
             PicmorrowIos.shared.openRoute(route: route)
         }
