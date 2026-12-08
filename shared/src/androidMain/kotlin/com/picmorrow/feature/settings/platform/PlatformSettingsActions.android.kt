@@ -7,12 +7,12 @@ import android.content.Intent
 import android.content.pm.ShortcutInfo
 import android.content.pm.ShortcutManager
 import android.graphics.drawable.Icon
-import android.net.Uri
 import android.os.Build
 import android.provider.Settings
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
+import androidx.core.net.toUri
 import com.picmorrow.core.common.StartDestinationExtra
 import com.picmorrow.core.common.areNotificationsAllowed
 import com.picmorrow.navigation.AppDestination
@@ -40,7 +40,7 @@ private class AndroidPlatformSettingsActions(
     override fun openNotificationSettings() {
         val exactAlarmsMissing = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && !canScheduleExactAlarms()
         val intent = if (context.areNotificationsAllowed() && exactAlarmsMissing) {
-            Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.parse("package:${context.packageName}"))
+            Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, "package:${context.packageName}".toUri())
         } else {
             Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
                 .putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
