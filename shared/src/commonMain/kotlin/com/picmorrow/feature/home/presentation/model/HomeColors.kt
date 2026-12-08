@@ -3,6 +3,7 @@ package com.picmorrow.feature.home.presentation.model
 import androidx.compose.ui.graphics.Color
 import com.picmorrow.feature.phototasks.presentation.common.model.PhotoTaskListColors
 import com.picmorrow.feature.phototasks.presentation.common.model.photoTaskListColors
+import com.picmorrow.ui.theme.Coral
 import com.picmorrow.ui.theme.DarkBackground
 import com.picmorrow.ui.theme.DarkCoral
 import com.picmorrow.ui.theme.DarkInactiveNavigationItem
@@ -24,6 +25,7 @@ data class HomeColors(
     val bottomBarBackground: Color,
     val bottomBarBorder: Color,
     val inactiveBottomItem: Color,
+    val aiAccent: Color,
 )
 
 fun homeColors(darkTheme: Boolean): HomeColors =
@@ -37,6 +39,7 @@ fun homeColors(darkTheme: Boolean): HomeColors =
             bottomBarBackground = DarkNavigationBar,
             bottomBarBorder = DarkNavigationBarBorder,
             inactiveBottomItem = DarkInactiveNavigationItem,
+            aiAccent = DarkCoral,
         )
     } else {
         HomeColors(
@@ -48,5 +51,6 @@ fun homeColors(darkTheme: Boolean): HomeColors =
             bottomBarBackground = LightNavigationBar,
             bottomBarBorder = LightNavigationBarBorder,
             inactiveBottomItem = LightInactiveNavigationItem,
+            aiAccent = Coral,
         )
     }

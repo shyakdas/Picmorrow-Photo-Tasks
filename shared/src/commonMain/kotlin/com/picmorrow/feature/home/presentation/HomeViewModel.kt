@@ -3,17 +3,25 @@ package com.picmorrow.feature.home.presentation
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import co.touchlab.kermit.Logger
+import com.picmorrow.feature.home.domain.repository.AiIntroRepository
 import com.picmorrow.feature.home.presentation.model.HomeContentState
 import com.picmorrow.feature.phototasks.domain.repository.PhotoTaskListingRepository
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlin.time.Clock
 import kotlin.time.ExperimentalTime
 
-class HomeViewModel(private val repository: PhotoTaskListingRepository) : ViewModel() {
+class HomeViewModel(
+    private val repository: PhotoTaskListingRepository,
+    private val aiIntroRepository: AiIntroRepository,
+) : ViewModel() {
     val contentState = combine(repository.observeActive(), repository.observeCompleted()) { active, completed ->
         HomeContentState(activeTasks = active, completedTasks = completed)
     }.stateIn(
@@ -21,6 +29,37 @@ class HomeViewModel(private val repository: PhotoTaskListingRepository) : ViewMo
         SharingStarted.WhileSubscribed(SUBSCRIPTION_TIMEOUT_MILLIS),
         HomeContentState(isLoading = true),
     )
+
+    private val _aiIntroVisible = MutableStateFlow(false)
+
+    /** The "AI is on" sheet: shown once on its own, and again whenever the AI badge is tapped. */
+    val aiIntroVisible: StateFlow<Boolean> = _aiIntroVisible.asStateFlow()
+
+    init {
+        viewModelScope.launch {
+            val seen = readIntroSeen()
+            if (!seen) _aiIntroVisible.value = true
+        }
+    }
+
+    fun showAiIntro() {
+        _aiIntroVisible.value = true
+    }
+
+    @Suppress("TooGenericExceptionCaught")
+    fun dismissAiIntro() {
+        _aiIntroVisible.value = false
+        viewModelScope.launch {
+            try {
+                aiIntroRepository.markIntroSeen()
+            } catch (exception: CancellationException) {
+                throw exception
+            } catch (exception: Exception) {
+                // Worst case the introduction shows once more on the next launch.
+                Logger.withTag("HomeViewModel").e(exception) { "Failed to remember the AI introduction" }
+            }
+        }
+    }
 
     @OptIn(ExperimentalTime::class)
     @Suppress("TooGenericExceptionCaught")
@@ -36,6 +75,18 @@ class HomeViewModel(private val repository: PhotoTaskListingRepository) : ViewMo
             }
         }
     }
+
+    /** An unreadable settings file counts as "seen", so a broken store never nags on every launch. */
+    @Suppress("TooGenericExceptionCaught")
+    private suspend fun readIntroSeen(): Boolean =
+        try {
+            aiIntroRepository.introSeen.first()
+        } catch (exception: CancellationException) {
+            throw exception
+        } catch (exception: Exception) {
+            Logger.withTag("HomeViewModel").e(exception) { "Failed to read the AI introduction flag" }
+            true
+        }
 
     private companion object {
         const val SUBSCRIPTION_TIMEOUT_MILLIS = 5_000L
