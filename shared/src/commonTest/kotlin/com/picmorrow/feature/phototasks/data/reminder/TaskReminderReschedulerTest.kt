@@ -3,11 +3,13 @@ package com.picmorrow.feature.phototasks.data.reminder
 import com.picmorrow.feature.phototasks.data.local.PhotoTaskDao
 import com.picmorrow.feature.phototasks.data.local.PhotoTaskEntity
 import com.picmorrow.feature.phototasks.domain.reminder.TaskReminderScheduler
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 class TaskReminderReschedulerTest {
     @Test
@@ -58,6 +60,18 @@ class TaskReminderReschedulerTest {
         TaskReminderRescheduler(dao, scheduler) { Now }.launchRescheduleAll(this) { done++ }.join()
 
         assertEquals(emptyList(), scheduler.scheduled)
+        assertEquals(1, done)
+    }
+
+    @Test
+    fun aCancelledLaunchedRescheduleStillFinishes() = runTest {
+        val dao = FakeDao(emptyList()).apply { failure = CancellationException("Stopped") }
+        var done = 0
+
+        val job = TaskReminderRescheduler(dao, RecordingScheduler()) { Now }.launchRescheduleAll(this) { done++ }
+        job.join()
+
+        assertTrue(job.isCancelled)
         assertEquals(1, done)
     }
 

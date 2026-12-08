@@ -1,6 +1,7 @@
 package com.picmorrow.feature.phototasks.data.reminder
 
 import android.util.Log
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceUntilIdle
@@ -57,6 +58,18 @@ class TaskReminderAlarmHandlerTest {
             assertTrue(shown.isEmpty())
             assertEquals(1, done)
         }
+    }
+
+    @Test
+    fun aCancelledDeliveryStillFinishes() = scope.runTest {
+        dao.failure = CancellationException("Stopped")
+        var done = 0
+
+        handler.handle(TaskReminderAlarmReceiver.ActionDeliver, TaskId, ReminderAt) { done++ }
+        advanceUntilIdle()
+
+        assertTrue(shown.isEmpty())
+        assertEquals(1, done)
     }
 
     private companion object {
