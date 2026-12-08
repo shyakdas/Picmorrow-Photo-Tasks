@@ -8,7 +8,7 @@
 
 /* Begin PBXBuildFile section */
 		7A1C00412F00000000000001 /* FirebaseCore in Frameworks */ = {isa = PBXBuildFile; productRef = 7A1C00512F00000000000001 /* FirebaseCore */; };
-		7A1C00422F00000000000001 /* FirebaseAnalytics in Frameworks */ = {isa = PBXBuildFile; productRef = 7A1C00522F00000000000001 /* FirebaseAnalytics */; };
+		7A1C00422F00000000000001 /* FirebaseAnalyticsCore in Frameworks */ = {isa = PBXBuildFile; productRef = 7A1C00522F00000000000001 /* FirebaseAnalyticsCore */; };
 		7A1C00432F00000000000001 /* FirebaseCrashlytics in Frameworks */ = {isa = PBXBuildFile; productRef = 7A1C00532F00000000000001 /* FirebaseCrashlytics */; };
 		7A1C00442F00000000000001 /* FirebaseRemoteConfig in Frameworks */ = {isa = PBXBuildFile; productRef = 7A1C00542F00000000000001 /* FirebaseRemoteConfig */; };
 /* End PBXBuildFile section */
@@ -45,7 +45,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				7A1C00412F00000000000001 /* FirebaseCore in Frameworks */,
-				7A1C00422F00000000000001 /* FirebaseAnalytics in Frameworks */,
+				7A1C00422F00000000000001 /* FirebaseAnalyticsCore in Frameworks */,
 				7A1C00432F00000000000001 /* FirebaseCrashlytics in Frameworks */,
 				7A1C00442F00000000000001 /* FirebaseRemoteConfig in Frameworks */,
 			);
@@ -103,7 +103,7 @@
 			name = iosApp;
 			packageProductDependencies = (
 				7A1C00512F00000000000001 /* FirebaseCore */,
-				7A1C00522F00000000000001 /* FirebaseAnalytics */,
+				7A1C00522F00000000000001 /* FirebaseAnalyticsCore */,
 				7A1C00532F00000000000001 /* FirebaseCrashlytics */,
 				7A1C00542F00000000000001 /* FirebaseRemoteConfig */,
 			);
@@ -404,10 +404,10 @@
 			package = 7A1C00402F00000000000001 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
 			productName = FirebaseCore;
 		};
-		7A1C00522F00000000000001 /* FirebaseAnalytics */ = {
+		7A1C00522F00000000000001 /* FirebaseAnalyticsCore */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = 7A1C00402F00000000000001 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
-			productName = FirebaseAnalytics;
+			productName = FirebaseAnalyticsCore;
 		};
 		7A1C00532F00000000000001 /* FirebaseCrashlytics */ = {
 			isa = XCSwiftPackageProductDependency;
