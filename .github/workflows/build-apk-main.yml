@@ -13,6 +13,10 @@ jobs:
     timeout-minutes: 20
     permissions:
       contents: read
+    env:
+      # Firebase config for release builds (picmorrow-prod), base64-encoded. When the secret is not
+      # set, androidApp/build.gradle.kts writes a placeholder and the bundle reports nothing.
+      FIREBASE_CONFIG_RELEASE: ${{ secrets.FIREBASE_CONFIG_RELEASE }}
 
     steps:
       - name: Checkout code

@@ -20,3 +20,7 @@ iosApp/build/
 xcuserdata/
 *.xcuserstate
 DerivedData/
+
+# Firebase config: not committed (public repo). See androidApp/build.gradle.kts.
+google-services.json
+GoogleService-Info.plist

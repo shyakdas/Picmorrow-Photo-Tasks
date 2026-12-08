@@ -3,8 +3,14 @@ package com.picmorrow.app
 import androidx.compose.ui.window.ComposeUIViewController
 import co.touchlab.kermit.Logger
 import com.picmorrow.PicmorrowApp
+import com.picmorrow.core.analytics.AnalyticsTracker
+import com.picmorrow.core.analytics.NoOpAnalyticsTracker
 import com.picmorrow.core.common.AppVersion
 import com.picmorrow.core.common.excludeAppDataFromBackup
+import com.picmorrow.core.config.DefaultFeatureFlags
+import com.picmorrow.core.config.FeatureFlags
+import com.picmorrow.core.crash.CrashReporter
+import com.picmorrow.core.crash.NoOpCrashReporter
 import com.picmorrow.di.sharedDataModule
 import com.picmorrow.di.sharedUiModule
 import com.picmorrow.feature.phototasks.data.reminder.IosTaskReminderScheduler
@@ -38,6 +44,10 @@ object PicmorrowIos {
         single { CoroutineScope(SupervisorJob() + Dispatchers.Default) }
         single<TaskReminderScheduler> { IosTaskReminderScheduler(get(), get()) }
         single<TaskPhotoStorage> { IosTaskPhotoStorage() }
+        // Firebase is not wired on iOS yet: events, crash reports and remote flags are no-ops.
+        single<AnalyticsTracker> { NoOpAnalyticsTracker }
+        single<CrashReporter> { NoOpCrashReporter }
+        single<FeatureFlags> { DefaultFeatureFlags }
     }
 
     /** Starts dependency injection. Call once from the app's init, before showing any UI. */

@@ -21,6 +21,8 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import androidx.savedstate.read
+import com.picmorrow.core.analytics.AnalyticsTracker
+import com.picmorrow.core.analytics.screenNameForRoute
 import com.picmorrow.feature.camera.presentation.screen.CameraRoute
 import com.picmorrow.feature.home.presentation.screen.HomeRoute
 import com.picmorrow.feature.onboarding.presentation.screen.WelcomeRoute
@@ -39,6 +41,7 @@ import com.picmorrow.ui.motion.LocalSharedTransitionScope
 import com.picmorrow.ui.motion.motionEnabled
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
+import org.koin.compose.koinInject
 
 @OptIn(ExperimentalSharedTransitionApi::class)
 @Composable
@@ -52,6 +55,14 @@ fun PicmorrowNavHost(
     // tapped while the app is open on iOS.
     LaunchedEffect(navController, deepLinkRoutes) {
         deepLinkRoutes.collect { route -> navController.navigate(route) { launchSingleTop = true } }
+    }
+
+    // One screen_view per destination, named by its route pattern (no task ids or photo paths).
+    val analytics = koinInject<AnalyticsTracker>()
+    LaunchedEffect(navController, analytics) {
+        navController.currentBackStackEntryFlow.collect { entry ->
+            screenNameForRoute(entry.destination.route)?.let(analytics::logScreen)
+        }
     }
 
     val reduceMotion = !motionEnabled()

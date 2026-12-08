@@ -1,0 +1,4 @@
+<resources>
+    <!-- Debug builds install next to the release app; this name tells them apart. -->
+    <string name="app_name">Picmorrow Dev</string>
+</resources>

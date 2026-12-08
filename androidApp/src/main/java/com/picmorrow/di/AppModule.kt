@@ -1,5 +1,15 @@
 package com.picmorrow.di
 
+import com.google.firebase.analytics.FirebaseAnalytics
+import com.google.firebase.crashlytics.FirebaseCrashlytics
+import com.google.firebase.remoteconfig.FirebaseRemoteConfig
+import com.picmorrow.BuildConfig
+import com.picmorrow.core.analytics.AnalyticsTracker
+import com.picmorrow.core.config.FeatureFlags
+import com.picmorrow.core.crash.CrashReporter
+import com.picmorrow.core.firebase.FirebaseAnalyticsTracker
+import com.picmorrow.core.firebase.FirebaseCrashReporter
+import com.picmorrow.core.firebase.FirebaseFeatureFlags
 import com.picmorrow.feature.camera.data.CameraPermissionRequestTracker
 import com.picmorrow.feature.phototasks.data.reading.MlKitPhotoTextReader
 import com.picmorrow.feature.phototasks.data.reminder.AndroidTaskReminderNotifier
@@ -25,6 +35,29 @@ import org.koin.dsl.module
 /** Background scope for reminder alarms and rescheduling; lives as long as the app process. */
 val ReminderScopeQualifier = named("reminder-scope")
 
+/** Background scope for app-wide startup work such as fetching Remote Config. */
+val AppScopeQualifier = named("app-scope")
+
+/** Remote Config refetch interval: every launch in debug builds, twice a day in release. */
+private const val ReleaseRemoteConfigFetchIntervalSeconds = 12L * 60 * 60
+
+/**
+ * Firebase Analytics, Crashlytics and Remote Config. Debug builds (`com.picmorrow.debug`) report to
+ * the picmorrow-dev Firebase project and release builds to picmorrow-prod, through the
+ * google-services.json in `src/debug` and `src/release`.
+ */
+internal val firebaseModule = module {
+    single(AppScopeQualifier) { CoroutineScope(SupervisorJob() + Dispatchers.IO) }
+    single<AnalyticsTracker> { FirebaseAnalyticsTracker(FirebaseAnalytics.getInstance(androidContext())) }
+    single<CrashReporter> { FirebaseCrashReporter(FirebaseCrashlytics.getInstance()) }
+    single<FeatureFlags> {
+        FirebaseFeatureFlags(
+            remoteConfig = FirebaseRemoteConfig.getInstance(),
+            minimumFetchIntervalSeconds = if (BuildConfig.DEBUG) 0L else ReleaseRemoteConfigFetchIntervalSeconds,
+        )
+    }
+}
+
 /**
  * Reminder notifications and the work behind their "Mark as done" button. Declared before [appModule],
  * which includes it, so it is initialised first.
@@ -44,7 +77,7 @@ internal val reminderNotificationModule = module {
 }
 
 val appModule = module {
-    includes(sharedDataModule, sharedUiModule, reminderNotificationModule)
+    includes(sharedDataModule, sharedUiModule, reminderNotificationModule, firebaseModule)
 
     single { CameraPermissionRequestTracker(androidContext()) }
 

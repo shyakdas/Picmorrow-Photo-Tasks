@@ -1,13 +1,65 @@
+import com.google.firebase.crashlytics.buildtools.gradle.CrashlyticsExtension
 import org.gradle.testing.jacoco.tasks.JacocoReport
+import java.util.Base64
 
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
+    alias(libs.plugins.google.services)
+    alias(libs.plugins.firebase.crashlytics)
     alias(libs.plugins.ktlint)
     alias(libs.plugins.detekt)
     alias(libs.plugins.paparazzi)
     jacoco
 }
+
+// Firebase config: debug builds use the picmorrow-dev project, release builds picmorrow-prod. The
+// google-services.json files are kept out of the public repo. CI passes each one base64-encoded in
+// FIREBASE_CONFIG_DEBUG / FIREBASE_CONFIG_RELEASE; without it (forks, fresh clones) a placeholder
+// is written so the build, lint and tests still run. A placeholder build sends nothing anywhere.
+val firebasePlaceholderProjectId = "picmorrow-placeholder"
+val firebaseVariants = mapOf("debug" to "com.picmorrow.debug", "release" to "com.picmorrow")
+
+fun firebaseConfigFile(variant: String): File = file("src/$variant/google-services.json")
+
+fun placeholderFirebaseConfig(packageName: String): String =
+    """
+    {
+      "project_info": {
+        "project_number": "000000000000",
+        "project_id": "$firebasePlaceholderProjectId",
+        "storage_bucket": "$firebasePlaceholderProjectId.firebasestorage.app"
+      },
+      "client": [
+        {
+          "client_info": {
+            "mobilesdk_app_id": "1:000000000000:android:0000000000000000",
+            "android_client_info": { "package_name": "$packageName" }
+          },
+          "oauth_client": [],
+          "api_key": [{ "current_key": "placeholder" }],
+          "services": { "appinvite_service": { "other_platform_oauth_client": [] } }
+        }
+      ],
+      "configuration_version": "1"
+    }
+    """.trimIndent()
+
+firebaseVariants.forEach { (variant, packageName) ->
+    val target = firebaseConfigFile(variant)
+    if (!target.exists()) {
+        target.parentFile.mkdirs()
+        val fromCi = System.getenv("FIREBASE_CONFIG_${variant.uppercase()}")?.trim().orEmpty()
+        if (fromCi.isNotEmpty()) {
+            target.writeBytes(Base64.getMimeDecoder().decode(fromCi))
+        } else {
+            target.writeText(placeholderFirebaseConfig(packageName))
+        }
+    }
+}
+
+fun isRealFirebaseConfig(variant: String): Boolean =
+    !firebaseConfigFile(variant).readText().contains(firebasePlaceholderProjectId)
 
 android {
     namespace = "com.picmorrow"
@@ -41,7 +93,17 @@ android {
     }
 
     buildTypes {
+        debug {
+            // Separate app id so debug and release install side by side and report to different
+            // Firebase projects. src/debug/res renames it "Picmorrow Dev".
+            applicationIdSuffix = ".debug"
+            versionNameSuffix = "-debug"
+        }
         release {
+            // Upload the R8 mapping so release crashes are readable; skipped for placeholder config.
+            configure<CrashlyticsExtension> {
+                mappingFileUploadEnabled = isRealFirebaseConfig("release")
+            }
             isMinifyEnabled = true
             isShrinkResources = true
             // Sign only when CI provides a keystore; otherwise build an unsigned bundle.
@@ -118,6 +180,8 @@ tasks.register<JacocoReport>("jacocoTestReport") {
             // On-device text recognition glue (ML Kit / Apple Vision); its text rules live in domain/reading.
             "**/feature/phototasks/data/reading/**",
             "**/ui/theme/**",
+            // Firebase SDK glue (Analytics, Crashlytics, Remote Config); its rules live in core/analytics, core/config.
+            "**/core/firebase/**",
             // Compose animation modifiers and nav transitions: visual only, checked by snapshots and by hand.
             "**/ui/motion/**",
             "**/ui/mascot/**",
@@ -190,6 +254,10 @@ dependencies {
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.core.splashscreen)
     implementation(libs.koin.android)
+    implementation(platform(libs.firebase.bom))
+    implementation(libs.firebase.analytics)
+    implementation(libs.firebase.crashlytics)
+    implementation(libs.firebase.config)
     testImplementation(libs.junit)
     testImplementation(kotlin("test"))
     testImplementation(libs.paparazzi)
