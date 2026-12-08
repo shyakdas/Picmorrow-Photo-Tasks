@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import co.touchlab.kermit.Logger
 import com.picmorrow.feature.phototasks.domain.model.PhotoTaskDraft
 import com.picmorrow.feature.phototasks.domain.model.TaskCategory
+import com.picmorrow.feature.phototasks.domain.reading.FindDeadlineUseCase
 import com.picmorrow.feature.phototasks.domain.reading.PhotoTextReader
 import com.picmorrow.feature.phototasks.domain.reading.SuggestTaskUseCase
 import com.picmorrow.feature.phototasks.domain.usecase.SavePhotoTaskUseCase
@@ -22,12 +23,16 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.datetime.TimeZone
+import kotlin.time.Clock
+import kotlin.time.ExperimentalTime
 
 class NewPhotoTaskViewModel(
     private val savePhotoTask: SavePhotoTaskUseCase,
     private val taskPhotoStorage: TaskPhotoStorage,
     private val photoTextReader: PhotoTextReader = PhotoTextReader { null },
     private val suggestTask: SuggestTaskUseCase = SuggestTaskUseCase(),
+    private val findDeadline: FindDeadlineUseCase = FindDeadlineUseCase(),
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(PhotoTaskSaveUiState())
     val uiState = _uiState.asStateFlow()
@@ -44,9 +49,11 @@ class NewPhotoTaskViewModel(
 
     /**
      * Reads the photo's text on the device once per photo, and suggests a title, notes and category
-     * from it. [chosenCategory] is the category picked before the shot, or null to let the text decide.
+     * from it, along with any deadline it names (an expiry, a "collect by" date). [chosenCategory] is
+     * the category picked before the shot, or null to let the text decide.
      * A different photo (a retake landing on the same screen) cancels the old read and starts again.
      */
+    @OptIn(ExperimentalTime::class)
     @Suppress("TooGenericExceptionCaught")
     fun readPhoto(photoPath: String, chosenCategory: TaskCategory?) {
         if (photoPath == readPhotoPath) return
@@ -60,7 +67,11 @@ class NewPhotoTaskViewModel(
                 if (reading == null || reading.lines.isEmpty()) {
                     PhotoReadingUiState.NothingFound
                 } else {
-                    PhotoReadingUiState.Found(reading, suggestTask(reading, chosenCategory))
+                    PhotoReadingUiState.Found(
+                        reading = reading,
+                        suggestion = suggestTask(reading, chosenCategory),
+                        deadline = findDeadline(reading, Clock.System.now(), TimeZone.currentSystemDefault()),
+                    )
                 }
             } catch (exception: CancellationException) {
                 throw exception

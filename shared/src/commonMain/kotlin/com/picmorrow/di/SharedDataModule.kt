@@ -2,6 +2,7 @@ package com.picmorrow.di
 
 import com.picmorrow.core.data.local.AppDatabase
 import com.picmorrow.feature.phototasks.data.repository.PhotoTaskRepositoryImpl
+import com.picmorrow.feature.phototasks.domain.reading.FindDeadlineUseCase
 import com.picmorrow.feature.phototasks.domain.reading.SuggestTaskUseCase
 import com.picmorrow.feature.phototasks.domain.repository.PhotoTaskDetailsRepository
 import com.picmorrow.feature.phototasks.domain.repository.PhotoTaskListingRepository
@@ -40,6 +41,7 @@ val sharedDataModule = module {
     factoryOf(::HasPhotoTasksUseCase)
     factoryOf(::SavePhotoTaskUseCase)
     factoryOf(::SuggestTaskUseCase)
+    factoryOf(::FindDeadlineUseCase)
     factoryOf(::ObserveThemeModeUseCase)
     factoryOf(::SetThemeModeUseCase)
 }
