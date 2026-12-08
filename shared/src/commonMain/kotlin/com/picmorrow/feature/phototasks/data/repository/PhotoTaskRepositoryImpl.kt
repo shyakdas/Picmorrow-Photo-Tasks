@@ -30,6 +30,7 @@ class PhotoTaskRepositoryImpl(
                 notes = draft.notes,
                 reminderAtMillis = draft.reminderAtMillis,
                 capturedAtMillis = draft.capturedAtMillis,
+                spotLabel = draft.spotLabel,
             ),
         )
         draft.reminderAtMillis?.let { reminderScheduler.schedule(taskId, it) }
@@ -68,5 +69,6 @@ class PhotoTaskRepositoryImpl(
         completedAtMillis = completedAtMillis,
         capturedAtMillis = capturedAtMillis,
         isSavedToGallery = isSavedToGallery,
+        spotLabel = spotLabel,
     )
 }

@@ -2,6 +2,7 @@ package com.picmorrow.feature.phototasks.data.reminder
 
 import co.touchlab.kermit.Logger
 import com.picmorrow.feature.phototasks.data.local.PhotoTaskDao
+import com.picmorrow.feature.phototasks.domain.reading.ParkingSpot
 import com.picmorrow.feature.phototasks.domain.reminder.TaskReminderScheduler
 import com.picmorrow.navigation.AppDestination
 import com.picmorrow.resources.Res
@@ -104,7 +105,7 @@ class IosTaskReminderScheduler(
             val notificationTitle = getString(Res.string.reminder_notification_title)
             val content = UNMutableNotificationContent().apply {
                 setTitle(notificationTitle)
-                setBody(task.title)
+                setBody(ParkingSpot.reminderText(task.title, task.spotLabel))
                 setSound(UNNotificationSound.defaultSound)
                 setCategoryIdentifier(ReminderCategoryId)
                 setUserInfo(

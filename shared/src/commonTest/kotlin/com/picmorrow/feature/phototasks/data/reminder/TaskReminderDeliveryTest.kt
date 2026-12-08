@@ -20,6 +20,26 @@ class TaskReminderDeliveryTest {
     }
 
     @Test
+    fun parkingSpotIsAddedWhenTheTitleDoesNotSayIt() = runTest {
+        val publisher = RecordingPublisher()
+        val task = activeTask.copy(title = "Find the car", spotLabel = "Level 3 · B42")
+
+        TaskReminderDelivery(FakeDao(task), publisher).deliver(TaskId, ReminderAt)
+
+        assertEquals(TaskId to "Find the car · Level 3 · B42", publisher.published)
+    }
+
+    @Test
+    fun parkingSpotIsNotRepeatedWhenTheTitleSaysIt() = runTest {
+        val publisher = RecordingPublisher()
+        val task = activeTask.copy(title = "Parked at level 3, B42", spotLabel = "Level 3 · B42")
+
+        TaskReminderDelivery(FakeDao(task), publisher).deliver(TaskId, ReminderAt)
+
+        assertEquals(TaskId to "Parked at level 3, B42", publisher.published)
+    }
+
+    @Test
     fun missingCompletedOrRescheduledTaskDoesNotPublish() = runTest {
         val tasks = listOf(
             null,
