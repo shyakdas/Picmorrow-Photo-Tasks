@@ -40,9 +40,9 @@ ReturnCount 2, file name must match a single top-level class). On Linux the iOS 
 ```
 androidApp/src/main/java/com/picmorrow/
   MainActivity.kt          splash, edge-to-edge, hosts PicmorrowApp, reads EXTRA_START_DESTINATION
-  PicmorrowApplication.kt  startKoin { workManagerFactory(); modules(appModule) }
+  PicmorrowApplication.kt  startKoin { modules(appModule) }, then reschedules upcoming reminders
   di/AppModule.kt          includes(sharedDataModule, sharedUiModule) + Android-only bindings
-  feature/phototasks/data/reminder/  WorkManager scheduler, TaskReminderWorker, notifier
+  feature/phototasks/data/reminder/  AlarmManager scheduler, alarm/boot receivers, notifier
   feature/taskdetails/data/          AndroidTaskPhotoStorage (MediaStore)
 shared/src/
   commonMain/kotlin/com/picmorrow/
@@ -78,9 +78,12 @@ New Task form, shared list UI), taskdetails, settings. Inside a feature: `data/`
   travels in `new-photo-task?photoPath=&category=`. iOS resolves it with `resolvePhotoPath`, which also
   re-roots older absolute paths after a container move. `TaskPhotoStorage` exports to the gallery (MediaStore
   `Pictures/Picmorrow` / PHPhotoLibrary add-only) and deletes local files.
-- **Reminders**: `TaskReminderScheduler` (domain). Android: unique WorkManager work
-  `photo-task-reminder-<id>` -> `TaskReminderWorker` -> `TaskReminderDelivery` -> notifier
-  (channel `task_reminders`). iOS: `IosTaskReminderScheduler` local notification with the same id;
+- **Reminders**: `TaskReminderScheduler` (domain). Android: one `AlarmManager` alarm per task
+  (`setExactAndAllowWhileIdle` with SCHEDULE_EXACT_ALARM, else `setAndAllowWhileIdle`) ->
+  `TaskReminderAlarmReceiver` -> `TaskReminderDelivery` -> notifier (high-importance channel
+  `task_reminders_alerts`). `TaskReminderRescheduler` re-sets alarms on app start and from
+  `TaskReminderRescheduleReceiver` (boot, update, exact-alarm grant). Do not go back to WorkManager:
+  its delays are hints and reminders arrived hours late or never. iOS: `IosTaskReminderScheduler` local notification with the same id;
   the Swift delegate passes `userInfo["route"]` to `PicmorrowIos.openRoute`, which navigates.
 - **Theme**: DataStore `settings` / `theme_mode` -> `ThemePreferenceRepository` ->
   `ThemeSettingsViewModel`, read by `PicmorrowApp`.

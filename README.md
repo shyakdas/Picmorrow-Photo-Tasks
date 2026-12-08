@@ -44,7 +44,7 @@ Everything stays on the device: no account, no network access, no analytics.
 - Room (KMP) and DataStore for local storage
 - Koin for dependency injection
 - kotlinx-coroutines, kotlinx-datetime, Kermit logging
-- Android: CameraX, WorkManager, MediaStore
+- Android: CameraX, AlarmManager, MediaStore
 - iOS: AVFoundation, UserNotifications, Photos (SwiftUI host app)
 - ktlint
 - detekt
@@ -63,7 +63,7 @@ MVVM with Clean Architecture and a feature-first layout. Nearly all code is shar
 ```text
 androidApp/        Android app shell
   src/main/        MainActivity, PicmorrowApplication, Koin AppModule,
-                   WorkManager reminders, MediaStore gallery export, launcher icon and splash
+                   AlarmManager reminders, MediaStore gallery export, launcher icon and splash
 shared/            Kotlin Multiplatform module
   src/commonMain/  domain, Room database, DataStore, repositories, ViewModels,
                    Compose screens, navigation, theme, Compose resources (strings, images)

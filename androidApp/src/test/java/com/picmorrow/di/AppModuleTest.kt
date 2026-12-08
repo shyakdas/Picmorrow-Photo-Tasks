@@ -1,7 +1,6 @@
 package com.picmorrow.di
 
 import android.content.Context
-import androidx.work.WorkerParameters
 import com.picmorrow.feature.taskdetails.presentation.TaskDetailsViewModel
 import kotlinx.coroutines.CoroutineScope
 import org.junit.Test
@@ -17,7 +16,6 @@ class AppModuleTest {
         appModule.verify(
             extraTypes = listOf(
                 Context::class,
-                WorkerParameters::class,
                 CoroutineScope::class,
                 Function0::class,
             ),

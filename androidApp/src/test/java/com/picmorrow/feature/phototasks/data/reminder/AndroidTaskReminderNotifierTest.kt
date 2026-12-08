@@ -17,7 +17,7 @@ class AndroidTaskReminderNotifierTest {
     val paparazzi = Paparazzi()
 
     @Test
-    fun createsReminderChannelAndSkipsNotificationWhenNotificationsAreBlocked() {
+    fun createsHighImportanceChannelAndSkipsNotificationWhenNotificationsAreBlocked() {
         val context = Mockito.mock(Context::class.java)
         val notificationManager = Mockito.mock(NotificationManager::class.java)
         Mockito.`when`(context.getString(R.string.reminder_channel_name)).thenReturn("Task reminders")
@@ -32,10 +32,11 @@ class AndroidTaskReminderNotifierTest {
 
         val channel = ArgumentCaptor.forClass(NotificationChannel::class.java)
         Mockito.verify(notificationManager).createNotificationChannel(channel.capture())
-        assertEquals("task_reminders", channel.value.id)
+        Mockito.verify(notificationManager).deleteNotificationChannel("task_reminders")
+        assertEquals("task_reminders_alerts", channel.value.id)
         assertEquals("Task reminders", channel.value.name)
         assertEquals("Reminders for tasks", channel.value.description)
-        assertEquals(NotificationManager.IMPORTANCE_DEFAULT, channel.value.importance)
+        assertEquals(NotificationManager.IMPORTANCE_HIGH, channel.value.importance)
         Mockito.verify(context, Mockito.never()).getString(R.string.reminder_notification_title)
     }
 

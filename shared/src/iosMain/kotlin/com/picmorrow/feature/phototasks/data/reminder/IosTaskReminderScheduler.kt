@@ -152,7 +152,7 @@ class IosTaskReminderScheduler(
 private const val MinimumDelaySeconds = 1.0
 private const val MillisPerSecond = 1000.0
 
-/** Notification id for a task; matches Android's unique work name so both platforms read alike. */
+/** Notification id for a task. */
 internal fun reminderIdentifier(taskId: Long): String = "photo-task-reminder-$taskId"
 
 /** Seconds until [reminderAtMillis]. iOS needs a positive interval, so past times fire after 1 s. */

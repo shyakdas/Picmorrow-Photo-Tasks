@@ -1,10 +1,13 @@
 package com.picmorrow.feature.settings.platform
 
+import android.app.AlarmManager
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ShortcutInfo
 import android.content.pm.ShortcutManager
 import android.graphics.drawable.Icon
+import android.net.Uri
+import android.os.Build
 import android.provider.Settings
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -27,15 +30,24 @@ private class AndroidPlatformSettingsActions(
 
     override val isCameraShortcutSupported: Boolean = true
 
-    override suspend fun areNotificationsAllowed(): Boolean = context.areNotificationsAllowed()
+    /** Reminders need both: permission to post, and "Alarms & reminders" so they arrive on time. */
+    override suspend fun areNotificationsAllowed(): Boolean =
+        context.areNotificationsAllowed() && canScheduleExactAlarms()
 
+    /** Opens whichever of the two is still missing, notifications first. */
     override fun openNotificationSettings() {
-        context.startActivity(
+        val intent = if (context.areNotificationsAllowed() && !canScheduleExactAlarms()) {
+            Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.parse("package:${context.packageName}"))
+        } else {
             Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
                 .putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
-                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
-        )
+        }
+        context.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
     }
+
+    private fun canScheduleExactAlarms(): Boolean =
+        Build.VERSION.SDK_INT < Build.VERSION_CODES.S ||
+            context.getSystemService(AlarmManager::class.java).canScheduleExactAlarms()
 
     override fun isCameraShortcutPinned(): Boolean =
         shortcutManager.pinnedShortcuts.any { shortcut -> shortcut.id == CameraShortcutId }

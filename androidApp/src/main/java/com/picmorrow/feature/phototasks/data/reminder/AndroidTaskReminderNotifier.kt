@@ -30,6 +30,7 @@ internal class AndroidTaskReminderNotifier(private val context: Context) :
                 completeTaskPendingIntent(taskId),
             )
             .setCategory(NotificationCompat.CATEGORY_REMINDER)
+            .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setAutoCancel(true)
             .build()
 
@@ -51,15 +52,21 @@ internal class AndroidTaskReminderNotifier(private val context: Context) :
             putExtra(TaskReminderActionHandler.ExtraTaskId, taskId)
         }
 
+    /**
+     * High importance, so a reminder pops up as a banner instead of only a status bar icon. A channel's
+     * importance cannot change once created, so it has a new id and the old default-importance one goes.
+     */
     private fun createChannel() {
         val channel = NotificationChannel(
             ChannelId,
             context.getString(R.string.reminder_channel_name),
-            NotificationManager.IMPORTANCE_DEFAULT,
+            NotificationManager.IMPORTANCE_HIGH,
         ).apply {
             description = context.getString(R.string.reminder_channel_description)
         }
-        context.getSystemService(NotificationManager::class.java).createNotificationChannel(channel)
+        val notificationManager = context.getSystemService(NotificationManager::class.java)
+        notificationManager.deleteNotificationChannel(LegacyChannelId)
+        notificationManager.createNotificationChannel(channel)
     }
 
     private fun taskDetailsPendingIntent(taskId: Long): PendingIntent {
@@ -85,6 +92,7 @@ internal class AndroidTaskReminderNotifier(private val context: Context) :
     private fun notificationId(taskId: Long): Int = (taskId xor (taskId ushr Int.SIZE_BITS)).toInt()
 
     private companion object {
-        const val ChannelId = "task_reminders"
+        const val ChannelId = "task_reminders_alerts"
+        const val LegacyChannelId = "task_reminders"
     }
 }
