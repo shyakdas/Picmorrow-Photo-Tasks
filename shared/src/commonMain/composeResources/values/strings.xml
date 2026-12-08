@@ -73,6 +73,8 @@
     <string name="new_photo_task_set_reminder">Set a reminder</string>
     <string name="reminder_sheet_title">Set reminder</string>
     <string name="parking_spot_remove">Remove parking spot</string>
+    <string name="photo_deadline_source">From the photo: %1$s</string>
+    <string name="photo_deadline_remind_at">Remind me %1$s</string>
     <string name="reminder_in_one_hour">In 1 hour</string>
     <string name="reminder_this_evening">This evening</string>
     <string name="reminder_tomorrow_evening">Tomorrow evening</string>

@@ -2,6 +2,7 @@
 
 package com.picmorrow.feature.phototasks.presentation.screen
 
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -21,6 +22,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -29,12 +31,14 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.picmorrow.feature.phototasks.domain.model.PhotoTaskDraft
+import com.picmorrow.feature.phototasks.domain.reading.reminderAtMillis
 import com.picmorrow.feature.phototasks.presentation.common.components.ParkingSpotBadge
 import com.picmorrow.feature.phototasks.presentation.common.model.PhotoTaskCategory
 import com.picmorrow.feature.phototasks.presentation.components.CapturedPhotoCard
 import com.picmorrow.feature.phototasks.presentation.components.CategorySelector
 import com.picmorrow.feature.phototasks.presentation.components.FieldLabel
 import com.picmorrow.feature.phototasks.presentation.components.NewPhotoTaskTopBar
+import com.picmorrow.feature.phototasks.presentation.components.PhotoDeadlineChip
 import com.picmorrow.feature.phototasks.presentation.components.ReminderBottomSheet
 import com.picmorrow.feature.phototasks.presentation.components.ReminderDateTimePicker
 import com.picmorrow.feature.phototasks.presentation.components.ReminderRow
@@ -50,9 +54,13 @@ import com.picmorrow.ui.motion.shakeOn
 import com.picmorrow.ui.preview.PreviewUiMode
 import com.picmorrow.ui.theme.PicmorrowTheme
 import com.picmorrow.ui.theme.isPicmorrowDarkTheme
+import kotlin.time.Clock
+import kotlin.time.ExperimentalTime
 import kotlinx.coroutines.delay
+import kotlinx.datetime.TimeZone
 import org.jetbrains.compose.resources.stringResource
 
+@OptIn(ExperimentalTime::class)
 @Suppress("LongMethod", "LongParameterList")
 @Composable
 fun NewPhotoTaskScreen(
@@ -87,6 +95,17 @@ fun NewPhotoTaskScreen(
     // Once the overlay has shown where the text came from, the suggestion types itself into any
     // field the user has left empty. It never overwrites something they typed.
     val suggestion = (readingState as? PhotoReadingUiState.Found)?.suggestion
+
+    // A deadline on the photo (a meter's expiry, a "collect by" date) becomes a one-tap reminder,
+    // timed for the category: just before a parking meter runs out, the evening before for shopping.
+    val deadline = (readingState as? PhotoReadingUiState.Found)?.deadline
+    val deadlineReminderAt = remember(deadline, currentCategory) {
+        deadline?.reminderAtMillis(
+            category = currentCategory.orRemember().taskCategory,
+            now = Clock.System.now(),
+            timeZone = TimeZone.currentSystemDefault(),
+        )
+    }
 
     // With no category picked before the shot, the photo's text picks one once it has been read, and
     // Remember is the fallback when the text names none. A category the user tapped is never changed.
@@ -198,6 +217,26 @@ fun NewPhotoTaskScreen(
                         reminderAtMillis = reminderAtMillis,
                         onClick = { showReminderSheet = true },
                     )
+
+                    AnimatedVisibility(
+                        visible = readingRevealed && reminderAtMillis == null && deadlineReminderAt != null,
+                    ) {
+                        if (deadline != null && deadlineReminderAt != null) {
+                            Column {
+                                Spacer(modifier = Modifier.height(DEADLINE_CHIP_TOP_SPACING))
+                                PhotoDeadlineChip(
+                                    sourceText = deadline.sourceText,
+                                    reminderAtMillis = deadlineReminderAt,
+                                    colors = colors,
+                                    onClick = {
+                                        haptics.tick()
+                                        reminderAtMillis = deadlineReminderAt
+                                        onFormChanged()
+                                    },
+                                )
+                            }
+                        }
+                    }
 
                     Spacer(modifier = Modifier.height(BOTTOM_SPACING))
                 }
@@ -334,6 +373,7 @@ private val FIELD_TOP_SPACING = 20.dp
 private val REMINDER_TOP_SPACING = 20.dp
 private val BOTTOM_SPACING = 22.dp
 private val SPOT_BADGE_TOP_SPACING = 10.dp
+private val DEADLINE_CHIP_TOP_SPACING = 10.dp
 private val SAVE_ERROR_TEXT_SIZE = 13.sp
 private val SAVE_ERROR_BOTTOM_SPACING = 8.dp
 private const val TYPING_STEP_MILLIS = 28L
