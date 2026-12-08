@@ -7,7 +7,8 @@ struct iOSApp: App {
     @UIApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
 
     init() {
-        PicmorrowIos.shared.start()
+        // Firebase first (when its plist is in the build), then the shared app's dependency graph.
+        FirebaseTelemetry.start()
     }
 
     var body: some Scene {

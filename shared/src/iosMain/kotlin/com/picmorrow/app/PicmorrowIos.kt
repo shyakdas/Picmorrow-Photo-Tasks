@@ -11,6 +11,8 @@ import com.picmorrow.core.config.DefaultFeatureFlags
 import com.picmorrow.core.config.FeatureFlags
 import com.picmorrow.core.crash.CrashReporter
 import com.picmorrow.core.crash.NoOpCrashReporter
+import com.picmorrow.core.firebase.IosFeatureFlags
+import com.picmorrow.core.firebase.IosRemoteFlagReader
 import com.picmorrow.di.sharedDataModule
 import com.picmorrow.di.sharedUiModule
 import com.picmorrow.feature.phototasks.data.reminder.IosTaskReminderScheduler
@@ -27,6 +29,7 @@ import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.koin.core.context.startKoin
+import org.koin.core.module.Module
 import org.koin.dsl.module
 import org.koin.mp.KoinPlatform
 import platform.Foundation.NSBundle
@@ -44,19 +47,46 @@ object PicmorrowIos {
         single { CoroutineScope(SupervisorJob() + Dispatchers.Default) }
         single<TaskReminderScheduler> { IosTaskReminderScheduler(get(), get()) }
         single<TaskPhotoStorage> { IosTaskPhotoStorage() }
-        // Firebase is not wired on iOS yet: events, crash reports and remote flags are no-ops.
-        single<AnalyticsTracker> { NoOpAnalyticsTracker }
-        single<CrashReporter> { NoOpCrashReporter }
-        single<FeatureFlags> { DefaultFeatureFlags }
     }
 
-    /** Starts dependency injection. Call once from the app's init, before showing any UI. */
+    /**
+     * Starts dependency injection without Firebase (no GoogleService-Info.plist in the build, e.g. CI):
+     * events, crash reports and remote flags are no-ops. Call once, before showing any UI.
+     */
     fun start() {
+        startWith(
+            module {
+                single<AnalyticsTracker> { NoOpAnalyticsTracker }
+                single<CrashReporter> { NoOpCrashReporter }
+                single<FeatureFlags> { DefaultFeatureFlags }
+            },
+        )
+    }
+
+    /**
+     * Starts dependency injection with Firebase, whose Swift wrappers are passed in. Call once, after
+     * `FirebaseApp.configure()` and before showing any UI.
+     */
+    fun startWithFirebase(
+        analytics: AnalyticsTracker,
+        crashReporter: CrashReporter,
+        flagReader: IosRemoteFlagReader,
+    ) {
+        startWith(
+            module {
+                single<AnalyticsTracker> { analytics }
+                single<CrashReporter> { crashReporter }
+                single<FeatureFlags> { IosFeatureFlags(flagReader) }
+            },
+        )
+    }
+
+    private fun startWith(telemetryModule: Module) {
         if (KoinPlatform.getKoinOrNull() != null) return
         if (!excludeAppDataFromBackup()) {
             Logger.withTag(LogTag).w { "Could not exclude app data from iCloud backup" }
         }
-        startKoin { modules(sharedDataModule, sharedUiModule, iosAppModule) }
+        startKoin { modules(sharedDataModule, sharedUiModule, iosAppModule, telemetryModule) }
     }
 
     fun mainViewController(): UIViewController =
