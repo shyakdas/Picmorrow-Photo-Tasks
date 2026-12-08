@@ -1,9 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Status bar / notification header icon: the Picmorrow camera mark, white on transparent (Android
+    tints it and uses only the alpha). Same paths as ic_launcher_monochrome, unscaled and cropped
+    tight around the camera (x 146..366, y 130..326, centre 256,228) so it fills the 24dp icon.
+-->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"
-    android:viewportWidth="24"
-    android:viewportHeight="24">
-    <path
-        android:fillColor="@android:color/white"
-        android:pathData="M12,22a2.5,2.5 0,0 0,2.45 -2h-4.9A2.5,2.5 0,0 0,12 22zM20,17h-1v-6a7,7 0,0 0,-5 -6.71V3a2,2 0,0 0,-4 0v1.29A7,7 0,0 0,5 11v6H4a1,1 0,0 0,0 2h16a1,1 0,0 0,0 -2z" />
+    android:viewportWidth="264"
+    android:viewportHeight="264">
+    <group
+        android:translateX="-124"
+        android:translateY="-96">
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:pathData="M226,140C226,134.477 230.477,130 236,130H276C281.523,130 286,134.477 286,140V150H226V140Z" />
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:fillType="evenOdd"
+            android:pathData="M190,146H322C346.301,146 366,165.699 366,190V282C366,306.301 346.301,326 322,326H190C165.699,326 146,306.301 146,282V190C146,165.699 165.699,146 190,146Z M256,184A52,52 0,1 1,256,288A52,52 0,1 1,256,184Z" />
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:pathData="M256,212A24,24 0,1 1,256,260A24,24 0,1 1,256,212Z" />
+    </group>
 </vector>

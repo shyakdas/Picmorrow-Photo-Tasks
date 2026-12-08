@@ -21,6 +21,7 @@ internal class AndroidTaskReminderNotifier(private val context: Context) :
 
         val notification = NotificationCompat.Builder(context, ChannelId)
             .setSmallIcon(R.drawable.ic_notification_reminder)
+            .setColor(context.getColor(R.color.notification_accent))
             .setContentTitle(context.getString(R.string.reminder_notification_title))
             .setContentText(taskTitle)
             .setContentIntent(taskDetailsPendingIntent(taskId))

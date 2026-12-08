@@ -1,8 +1,10 @@
 package com.picmorrow.feature.phototasks.data.reminder
 
+import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.content.Context
+import android.content.ContextWrapper
 import android.content.pm.PackageManager
 import app.cash.paparazzi.Paparazzi
 import com.picmorrow.R
@@ -38,6 +40,29 @@ class AndroidTaskReminderNotifierTest {
         assertEquals("Reminders for tasks", channel.value.description)
         assertEquals(NotificationManager.IMPORTANCE_HIGH, channel.value.importance)
         Mockito.verify(context, Mockito.never()).getString(R.string.reminder_notification_title)
+    }
+
+    @Test
+    fun showsTheReminderWithTheAppCameraIconInTheBrandColor() {
+        val notificationManager = Mockito.mock(NotificationManager::class.java)
+        Mockito.`when`(notificationManager.areNotificationsEnabled()).thenReturn(true)
+        val context = object : ContextWrapper(paparazzi.context) {
+            override fun getSystemService(name: String): Any? =
+                if (name == Context.NOTIFICATION_SERVICE) notificationManager else super.getSystemService(name)
+
+            override fun checkPermission(permission: String, pid: Int, uid: Int): Int =
+                PackageManager.PERMISSION_GRANTED
+
+            override fun getApplicationContext(): Context = this
+        }
+
+        AndroidTaskReminderNotifier(context).show(taskId = 7L, taskTitle = "Find car")
+
+        val notification = ArgumentCaptor.forClass(Notification::class.java)
+        Mockito.verify(notificationManager).notify(Mockito.isNull(), Mockito.eq(7), notification.capture())
+        assertEquals(R.drawable.ic_notification_reminder, notification.value.smallIcon.resId)
+        assertEquals(context.getColor(R.color.notification_accent), notification.value.color)
+        assertEquals("task_reminders_alerts", notification.value.channelId)
     }
 
     @Test
