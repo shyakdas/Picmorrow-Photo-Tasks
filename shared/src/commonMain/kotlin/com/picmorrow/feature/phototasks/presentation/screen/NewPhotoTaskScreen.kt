@@ -182,18 +182,14 @@ fun NewPhotoTaskScreen(
                         colors = colors,
                     )
 
-                    val spot = spotLabel
-                    if (spot != null && currentCategory == PhotoTaskCategory.Parking) {
-                        Spacer(modifier = Modifier.height(SPOT_BADGE_TOP_SPACING))
-                        ParkingSpotBadge(
-                            label = spot,
-                            textColor = colors.primaryText,
-                            onRemove = {
-                                spotLabel = null
-                                onFormChanged()
-                            },
-                        )
-                    }
+                    ParkingSpotRow(
+                        spotLabel = spotLabelFor(spotLabel, currentCategory),
+                        colors = colors,
+                        onRemove = {
+                            spotLabel = null
+                            onFormChanged()
+                        },
+                    )
 
                     Spacer(modifier = Modifier.height(REMINDER_TOP_SPACING))
 
@@ -224,7 +220,7 @@ fun NewPhotoTaskScreen(
                                 title = title,
                                 notes = notes,
                                 reminderAtMillis = reminderAtMillis,
-                                spotLabel = spotLabel.takeIf { currentCategory == PhotoTaskCategory.Parking },
+                                spotLabel = spotLabelFor(spotLabel, currentCategory),
                             ),
                         )
                     },
@@ -270,6 +266,18 @@ fun NewPhotoTaskScreen(
         )
     }
 }
+
+/** The spot read from the photo, as a removable badge; nothing when there is no spot. */
+@Composable
+private fun ParkingSpotRow(spotLabel: String?, colors: NewPhotoTaskColors, onRemove: () -> Unit) {
+    if (spotLabel == null) return
+    Spacer(modifier = Modifier.height(SPOT_BADGE_TOP_SPACING))
+    ParkingSpotBadge(label = spotLabel, textColor = colors.primaryText, onRemove = onRemove)
+}
+
+/** A spot only belongs to a parking task: switching category away from Parking drops it. */
+private fun spotLabelFor(spotLabel: String?, category: PhotoTaskCategory?): String? =
+    spotLabel.takeIf { category == PhotoTaskCategory.Parking }
 
 @Preview(showBackground = true, uiMode = PreviewUiMode.NightNo)
 @Composable
