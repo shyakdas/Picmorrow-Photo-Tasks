@@ -1,6 +1,5 @@
 package com.picmorrow.feature.phototasks.data.reminder
 
-import android.app.AlarmManager
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
@@ -25,10 +24,13 @@ class TaskReminderRescheduleReceiver : BroadcastReceiver(), KoinComponent {
     }
 
     internal companion object {
+        /** AlarmManager.ACTION_SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED (API 31); never sent before it. */
+        const val ExactAlarmPermissionChanged = "android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED"
+
         val RescheduleActions = setOf(
             Intent.ACTION_BOOT_COMPLETED,
             Intent.ACTION_MY_PACKAGE_REPLACED,
-            AlarmManager.ACTION_SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED,
+            ExactAlarmPermissionChanged,
         )
     }
 }

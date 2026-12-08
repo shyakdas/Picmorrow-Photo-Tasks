@@ -1,5 +1,6 @@
 package com.picmorrow.feature.settings.platform
 
+import android.annotation.SuppressLint
 import android.app.AlarmManager
 import android.content.Context
 import android.content.Intent
@@ -35,8 +36,10 @@ private class AndroidPlatformSettingsActions(
         context.areNotificationsAllowed() && canScheduleExactAlarms()
 
     /** Opens whichever of the two is still missing, notifications first. */
+    @SuppressLint("InlinedApi") // ACTION_REQUEST_SCHEDULE_EXACT_ALARM is only used from Android 12 (S) on.
     override fun openNotificationSettings() {
-        val intent = if (context.areNotificationsAllowed() && !canScheduleExactAlarms()) {
+        val exactAlarmsMissing = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && !canScheduleExactAlarms()
+        val intent = if (context.areNotificationsAllowed() && exactAlarmsMissing) {
             Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.parse("package:${context.packageName}"))
         } else {
             Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)

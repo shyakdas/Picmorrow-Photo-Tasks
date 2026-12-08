@@ -1,5 +1,6 @@
 package com.picmorrow.feature.phototasks.data.reminder
 
+import android.annotation.SuppressLint
 import android.app.AlarmManager
 import android.app.PendingIntent
 import android.content.Context
@@ -54,6 +55,7 @@ class AndroidTaskReminderScheduler internal constructor(
     }
 
     /** True when the app may set exact alarms; always true before Android 12. */
+    @SuppressLint("NewApi") // canScheduleExactAlarms (API 31) only runs once sdkInt is at least S.
     private fun canScheduleExactAlarms(): Boolean =
         sdkInt < Build.VERSION_CODES.S || alarmManager.canScheduleExactAlarms()
 
