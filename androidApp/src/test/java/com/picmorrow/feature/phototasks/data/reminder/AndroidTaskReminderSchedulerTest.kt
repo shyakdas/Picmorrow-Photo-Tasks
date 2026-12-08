@@ -95,6 +95,27 @@ class AndroidTaskReminderSchedulerTest {
         assertEquals(scheduler.alarmIntent(7L, ReminderAt).data, intents.single().data)
     }
 
+    @Test
+    fun publicConstructorUsesTheSystemAlarmServiceAndAnImmutableBroadcast() {
+        Mockito.`when`(context.applicationContext).thenReturn(context)
+        Mockito.`when`(context.getSystemService(AlarmManager::class.java)).thenReturn(alarmManager)
+        Mockito.`when`(alarmManager.canScheduleExactAlarms()).thenReturn(true)
+        Mockito.mockStatic(PendingIntent::class.java).use { pendingIntents ->
+            pendingIntents.`when`<PendingIntent> {
+                PendingIntent.getBroadcast(
+                    Mockito.eq(context),
+                    Mockito.eq(0),
+                    Mockito.any(Intent::class.java),
+                    Mockito.eq(PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE),
+                )
+            }.thenReturn(pendingIntent)
+
+            AndroidTaskReminderScheduler(context).schedule(taskId = 7L, reminderAtMillis = ReminderAt)
+        }
+
+        Mockito.verify(alarmManager).setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, ReminderAt, pendingIntent)
+    }
+
     private companion object {
         const val ReminderAt = 5_000L
     }

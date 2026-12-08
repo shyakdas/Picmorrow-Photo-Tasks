@@ -36,6 +36,31 @@ class TaskReminderReschedulerTest {
         assertEquals(emptyList(), scheduler.scheduled)
     }
 
+    @Test
+    fun launchedRescheduleRunsInTheScopeAndThenFinishes() = runTest {
+        val scheduler = RecordingScheduler()
+        var done = 0
+
+        TaskReminderRescheduler(FakeDao(listOf(task(id = 1L, reminderAtMillis = 5_000L))), scheduler) { Now }
+            .launchRescheduleAll(this) { done++ }
+            .join()
+
+        assertEquals(listOf(1L to 5_000L), scheduler.scheduled)
+        assertEquals(1, done)
+    }
+
+    @Test
+    fun aFailedLaunchedRescheduleStillFinishes() = runTest {
+        val dao = FakeDao(emptyList()).apply { failure = IllegalStateException("Database closed") }
+        val scheduler = RecordingScheduler()
+        var done = 0
+
+        TaskReminderRescheduler(dao, scheduler) { Now }.launchRescheduleAll(this) { done++ }.join()
+
+        assertEquals(emptyList(), scheduler.scheduled)
+        assertEquals(1, done)
+    }
+
     private fun task(id: Long, reminderAtMillis: Long?) = PhotoTaskEntity(
         id = id,
         photoPath = "/photos/$id.jpg",
@@ -57,12 +82,14 @@ class TaskReminderReschedulerTest {
 
     private class FakeDao(private val upcoming: List<PhotoTaskEntity>) : PhotoTaskDao {
         var queriedAfter: Long? = null
+        var failure: Exception? = null
 
         override suspend fun insert(task: PhotoTaskEntity): Long = error("Not used")
 
         override suspend fun findById(id: Long): PhotoTaskEntity? = error("Not used")
 
         override suspend fun findUpcomingReminders(afterMillis: Long): List<PhotoTaskEntity> {
+            failure?.let { throw it }
             queriedAfter = afterMillis
             return upcoming
         }

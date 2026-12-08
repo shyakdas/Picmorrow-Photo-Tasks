@@ -4,12 +4,9 @@ import android.app.AlarmManager
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
-import android.util.Log
-import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.launch
-import org.koin.core.component.KoinComponent
 import com.picmorrow.di.ReminderScopeQualifier
+import kotlinx.coroutines.CoroutineScope
+import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
 
 /**
@@ -20,27 +17,14 @@ class TaskReminderRescheduleReceiver : BroadcastReceiver(), KoinComponent {
     private val rescheduler: TaskReminderRescheduler by inject()
     private val scope: CoroutineScope by inject(ReminderScopeQualifier)
 
-    @Suppress("TooGenericExceptionCaught")
     override fun onReceive(context: Context, intent: Intent) {
         if (intent.action !in RescheduleActions) return
         // Null outside a real broadcast, such as in tests.
         val pendingResult: PendingResult? = goAsync()
-        scope.launch {
-            try {
-                rescheduler.rescheduleAll()
-            } catch (exception: CancellationException) {
-                throw exception
-            } catch (exception: Exception) {
-                Log.e(TAG, "Could not set reminders again", exception)
-            } finally {
-                pendingResult?.finish()
-            }
-        }
+        rescheduler.launchRescheduleAll(scope) { pendingResult?.finish() }
     }
 
     internal companion object {
-        private const val TAG = "TaskReminderReschedule"
-
         val RescheduleActions = setOf(
             Intent.ACTION_BOOT_COMPLETED,
             Intent.ACTION_MY_PACKAGE_REPLACED,
