@@ -50,6 +50,14 @@ class AndroidTaskReminderNotifierTest {
             override fun getSystemService(name: String): Any? =
                 if (name == Context.NOTIFICATION_SERVICE) notificationManager else super.getSystemService(name)
 
+            // The layoutlib context has no name for NotificationManager, so getSystemService(Class) needs one.
+            override fun getSystemServiceName(serviceClass: Class<*>): String? =
+                if (serviceClass == NotificationManager::class.java) {
+                    Context.NOTIFICATION_SERVICE
+                } else {
+                    super.getSystemServiceName(serviceClass)
+                }
+
             override fun checkPermission(permission: String, pid: Int, uid: Int): Int =
                 PackageManager.PERMISSION_GRANTED
 
