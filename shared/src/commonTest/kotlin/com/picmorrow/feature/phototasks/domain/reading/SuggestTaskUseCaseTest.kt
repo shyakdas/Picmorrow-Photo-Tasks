@@ -43,6 +43,7 @@ class SuggestTaskUseCaseTest {
         val suggestion = suggest(reading, TaskCategory.Parking)
 
         assertEquals("Parked at level 3, B42", suggestion?.title)
+        assertEquals("Level 3 · B42", suggestion?.parkingSpot)
     }
 
     @Test

@@ -18,4 +18,5 @@ data class PhotoTaskEntity(
     val completedAtMillis: Long? = null,
     @ColumnInfo(defaultValue = "0") val capturedAtMillis: Long = Clock.System.now().toEpochMilliseconds(),
     @ColumnInfo(defaultValue = "0") val isSavedToGallery: Boolean = false,
+    val spotLabel: String? = null,
 )

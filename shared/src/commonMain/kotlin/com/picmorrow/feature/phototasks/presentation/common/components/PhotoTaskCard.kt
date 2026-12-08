@@ -233,6 +233,10 @@ private fun PhotoTaskCardDetails(
                 )
             }
         }
+        task.spotLabel?.let { spot ->
+            Spacer(Modifier.size(6.dp))
+            ParkingSpotBadge(label = spot, textColor = colors.primaryText)
+        }
         val reminderAt = task.reminderAtMillis
         if (reminderAt != null && task.completedAtMillis == null) {
             Spacer(Modifier.size(6.dp))
@@ -306,7 +310,16 @@ private fun PhotoTaskCardPreview() {
     val darkTheme = isSystemInDarkTheme()
     PicmorrowTheme(darkTheme = darkTheme) {
         PhotoTaskCard(
-            task = PhotoTask(1, "", TaskCategory.Parking, "Car - B2, pillar C14", "", null, null),
+            task = PhotoTask(
+                1,
+                "",
+                TaskCategory.Parking,
+                "Car - B2, pillar C14",
+                "",
+                null,
+                null,
+                spotLabel = "Level 2 · C14",
+            ),
             colors = photoTaskListColors(darkTheme),
             darkTheme = darkTheme,
             onCompleteClick = {},

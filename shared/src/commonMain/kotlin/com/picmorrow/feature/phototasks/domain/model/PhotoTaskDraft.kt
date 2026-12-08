@@ -11,4 +11,5 @@ data class PhotoTaskDraft(
     val notes: String,
     val reminderAtMillis: Long?,
     val capturedAtMillis: Long = Clock.System.now().toEpochMilliseconds(),
+    val spotLabel: String? = null,
 )

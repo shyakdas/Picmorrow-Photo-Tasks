@@ -26,8 +26,9 @@ class PhotoTaskDatabaseTest {
             title = "Find car",
             notes = "Level 2, section B",
             reminderAtMillis = 1234L,
+            spotLabel = "Level 2 · B14",
         )
-        val noReminder = task.copy(category = "Buy", title = "Buy milk", reminderAtMillis = null)
+        val noReminder = task.copy(category = "Buy", title = "Buy milk", reminderAtMillis = null, spotLabel = null)
         var database = Room.databaseBuilder(context, AppDatabase::class.java, databaseName).build()
 
         try {
@@ -107,6 +108,7 @@ class PhotoTaskDatabaseTest {
             assertNull(saved.completedAtMillis)
             assertEquals(0L, saved.capturedAtMillis)
             assertFalse(saved.isSavedToGallery)
+            assertNull(saved.spotLabel)
         } finally {
             database.close()
             context.deleteDatabase(databaseName)

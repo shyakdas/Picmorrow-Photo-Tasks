@@ -27,12 +27,13 @@ class SuggestTaskUseCase {
         val detectedCategory = detectCategory(lines)
         val category = chosenCategory ?: detectedCategory ?: TaskCategory.Remember
         val parkingSpot = if (category == TaskCategory.Parking) findParkingSpot(lines) else null
+        val spotTitle = parkingSpot?.title
         val headline = lines
             .filter { it.text.count(Char::isLetter) >= MIN_HEADLINE_LETTERS }
             .maxByOrNull { it.height }
         if (headline == null && parkingSpot == null) return null
 
-        val subject = parkingSpot ?: sentenceCase(requireNotNull(headline).text)
+        val subject = spotTitle ?: sentenceCase(requireNotNull(headline).text)
         val title = titleFor(category, subject)
             .take(TITLE_MAX_LENGTH)
             .trim()
@@ -40,12 +41,17 @@ class SuggestTaskUseCase {
         val notes = lines
             .sortedBy { it.top }
             .map { it.text }
-            .filter { it != headline?.text && (parkingSpot == null || !parkingSpot.contains(it, ignoreCase = true)) }
+            .filter { it != headline?.text && (spotTitle == null || !spotTitle.contains(it, ignoreCase = true)) }
             .take(NOTE_LINE_COUNT)
             .joinToString(separator = NOTE_SEPARATOR)
             .take(NOTES_MAX_LENGTH)
             .trim()
-        return TaskSuggestion(title = title, notes = notes, category = detectedCategory)
+        return TaskSuggestion(
+            title = title,
+            notes = notes,
+            category = detectedCategory,
+            parkingSpot = parkingSpot?.label,
+        )
     }
 
     private fun titleFor(category: TaskCategory, subject: String): String = when (category) {
@@ -65,18 +71,13 @@ class SuggestTaskUseCase {
             ?.first
     }
 
-    private fun findParkingSpot(lines: List<ReadTextLine>): String? {
+    private fun findParkingSpot(lines: List<ReadTextLine>): ParkingSpot? {
         val text = lines.sortedBy { it.top }.joinToString(" ") { it.text }
         val level = LevelPattern.find(text)?.groupValues?.get(1)
         val bay = BayPattern.findAll(text)
             .map { it.value }
             .firstOrNull { level == null || !it.equals("P$level", ignoreCase = true) }
-        return when {
-            level != null && bay != null -> "level $level, $bay"
-            level != null -> "level $level"
-            bay != null -> "bay $bay"
-            else -> null
-        }
+        return if (level == null && bay == null) null else ParkingSpot(level = level, bay = bay)
     }
 
     private fun cleanLine(text: String): String = text.replace(Whitespace, " ").trim()
