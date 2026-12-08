@@ -10,7 +10,7 @@ platform services. For a file-by-file map run `scripts/codemap.sh`. For the shor
 
 ```text
 androidApp/   com.android.application (applicationId com.picmorrow)
-              MainActivity, PicmorrowApplication, AppModule, WorkManager reminders, MediaStore export
+              MainActivity, PicmorrowApplication, AppModule, AlarmManager reminders, MediaStore export
 shared/       kotlin multiplatform + com.android.kotlin.multiplatform.library + Compose Multiplatform
   commonMain  domain, Room database, DataStore, repositories, ViewModels, screens, navigation, theme
   androidMain CameraX, Android permissions and intents, java.time formatting, Room builder
@@ -88,8 +88,10 @@ which feeds the `deepLinkRoutes` flow that `PicmorrowNavHost` navigates to.
 2. **Save**: `NewPhotoTaskViewModel` -> `SavePhotoTaskUseCase` (validates title + file through
    `PhotoFileChecker`) -> `PhotoTaskRepositoryImpl.savePhotoTask` (insert + schedule reminder).
    Leaving the form deletes the abandoned capture through `TaskPhotoStorage.deleteLocalPhoto`.
-3. **Remind**: Android uses one-time unique WorkManager work per task -> `TaskReminderWorker` ->
-   `TaskReminderDelivery` (re-checks the DB) -> notification. iOS schedules a local notification per
+3. **Remind**: Android sets one `AlarmManager` alarm per task (exact when "Alarms & reminders" is
+   allowed, otherwise inexact but Doze-proof) -> `TaskReminderAlarmReceiver` -> `TaskReminderDelivery`
+   (re-checks the DB) -> notification. `TaskReminderRescheduler` sets upcoming alarms again on app
+   start, reboot, app update and exact-alarm grant. iOS schedules a local notification per
    task; completing or deleting the task removes it.
 4. **Complete**: the check button on a Home task card, or Task Details. Completing cancels the
    reminder; Task Details can first copy the photo to the gallery.

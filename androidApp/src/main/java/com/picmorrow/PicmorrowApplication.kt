@@ -1,10 +1,12 @@
 package com.picmorrow
 
 import android.app.Application
+import com.picmorrow.di.ReminderScopeQualifier
 import com.picmorrow.di.appModule
+import com.picmorrow.feature.phototasks.data.reminder.TaskReminderRescheduler
+import org.koin.android.ext.android.get
 import org.koin.android.ext.koin.androidContext
 import org.koin.android.ext.koin.androidLogger
-import org.koin.androidx.workmanager.koin.workManagerFactory
 import org.koin.core.context.startKoin
 
 class PicmorrowApplication : Application() {
@@ -13,8 +15,10 @@ class PicmorrowApplication : Application() {
         startKoin {
             androidLogger()
             androidContext(this@PicmorrowApplication)
-            workManagerFactory()
             modules(appModule)
         }
+        // Android drops alarms on force stop, and older versions saved reminders as WorkManager jobs:
+        // set every upcoming reminder again. It replaces alarms that already exist.
+        get<TaskReminderRescheduler>().launchRescheduleAll(get(ReminderScopeQualifier))
     }
 }

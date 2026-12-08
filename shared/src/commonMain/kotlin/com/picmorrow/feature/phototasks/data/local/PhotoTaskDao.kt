@@ -13,6 +13,10 @@ interface PhotoTaskDao {
     @Query("SELECT * FROM photo_tasks WHERE id = :id")
     suspend fun findById(id: Long): PhotoTaskEntity?
 
+    /** Active tasks whose reminder is still ahead, so their alarms can be set again after a reboot. */
+    @Query("SELECT * FROM photo_tasks WHERE completedAtMillis IS NULL AND reminderAtMillis > :afterMillis")
+    suspend fun findUpcomingReminders(afterMillis: Long): List<PhotoTaskEntity>
+
     @Query("SELECT EXISTS(SELECT 1 FROM photo_tasks LIMIT 1)")
     suspend fun hasTasks(): Boolean
 

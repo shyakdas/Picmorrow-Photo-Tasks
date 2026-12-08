@@ -5,10 +5,11 @@ import com.picmorrow.feature.phototasks.data.reading.MlKitPhotoTextReader
 import com.picmorrow.feature.phototasks.data.reminder.AndroidTaskReminderNotifier
 import com.picmorrow.feature.phototasks.data.reminder.AndroidTaskReminderScheduler
 import com.picmorrow.feature.phototasks.data.reminder.TaskReminderActionHandler
+import com.picmorrow.feature.phototasks.data.reminder.TaskReminderAlarmHandler
 import com.picmorrow.feature.phototasks.data.reminder.TaskReminderDelivery
 import com.picmorrow.feature.phototasks.data.reminder.TaskReminderNotificationCanceller
 import com.picmorrow.feature.phototasks.data.reminder.TaskReminderNotificationPublisher
-import com.picmorrow.feature.phototasks.data.reminder.TaskReminderWorker
+import com.picmorrow.feature.phototasks.data.reminder.TaskReminderRescheduler
 import com.picmorrow.feature.phototasks.domain.reading.PhotoTextReader
 import com.picmorrow.feature.phototasks.domain.reminder.TaskReminderScheduler
 import com.picmorrow.feature.taskdetails.data.AndroidTaskPhotoStorage
@@ -17,9 +18,12 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import org.koin.android.ext.koin.androidContext
-import org.koin.androidx.workmanager.dsl.workerOf
 import org.koin.core.module.dsl.singleOf
+import org.koin.core.qualifier.named
 import org.koin.dsl.module
+
+/** Background scope for reminder alarms and rescheduling; lives as long as the app process. */
+val ReminderScopeQualifier = named("reminder-scope")
 
 /**
  * Reminder notifications and the work behind their "Mark as done" button. Declared before [appModule],
@@ -44,9 +48,11 @@ val appModule = module {
 
     single { CameraPermissionRequestTracker(androidContext()) }
 
+    single(ReminderScopeQualifier) { CoroutineScope(SupervisorJob() + Dispatchers.IO) }
     single<TaskReminderScheduler> { AndroidTaskReminderScheduler(androidContext()) }
     singleOf(::TaskReminderDelivery)
-    workerOf(::TaskReminderWorker)
+    single { TaskReminderAlarmHandler(delivery = get(), scope = get(ReminderScopeQualifier)) }
+    single { TaskReminderRescheduler(dao = get(), scheduler = get(), nowMillis = System::currentTimeMillis) }
 
     single<TaskPhotoStorage> { AndroidTaskPhotoStorage(androidContext()) }
     single<PhotoTextReader> { MlKitPhotoTextReader(androidContext()) }

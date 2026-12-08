@@ -47,6 +47,8 @@ class TaskReminderDeliveryTest {
 
         override suspend fun findById(id: Long): PhotoTaskEntity? = task
 
+        override suspend fun findUpcomingReminders(afterMillis: Long): List<PhotoTaskEntity> = error("Not used")
+
         override suspend fun hasTasks(): Boolean = error("Not used")
 
         override fun observeActive(): Flow<List<PhotoTaskEntity>> = emptyFlow()
