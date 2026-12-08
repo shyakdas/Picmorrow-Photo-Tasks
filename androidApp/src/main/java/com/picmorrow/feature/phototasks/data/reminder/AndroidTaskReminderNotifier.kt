@@ -19,9 +19,7 @@ internal class AndroidTaskReminderNotifier(private val context: Context) :
         createChannel()
         if (!context.areNotificationsAllowed()) return
 
-        val notification = NotificationCompat.Builder(context, ChannelId)
-            .setSmallIcon(R.drawable.ic_notification_reminder)
-            .setColor(context.getColor(R.color.notification_accent))
+        val notification = withBrandIcon(NotificationCompat.Builder(context, ChannelId))
             .setContentTitle(context.getString(R.string.reminder_notification_title))
             .setContentText(taskTitle)
             .setContentIntent(taskDetailsPendingIntent(taskId))
@@ -45,6 +43,11 @@ internal class AndroidTaskReminderNotifier(private val context: Context) :
     override fun cancel(taskId: Long) {
         NotificationManagerCompat.from(context).cancel(notificationId(taskId))
     }
+
+    /** The Picmorrow camera mark as the small icon, tinted brand coral (Android shows it as a silhouette). */
+    internal fun withBrandIcon(builder: NotificationCompat.Builder): NotificationCompat.Builder = builder
+        .setSmallIcon(R.drawable.ic_notification_reminder)
+        .setColor(context.getColor(R.color.notification_accent))
 
     /** The broadcast the "Mark as done" button sends. */
     internal fun completeTaskIntent(taskId: Long): Intent =
