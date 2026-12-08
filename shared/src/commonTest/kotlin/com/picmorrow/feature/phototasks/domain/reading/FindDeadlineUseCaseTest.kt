@@ -118,6 +118,53 @@ class FindDeadlineUseCaseTest {
         assertNull(find(reading("Oat milk", "Rs 120.50"), now, zone))
     }
 
+    @Test
+    fun isoDateIsRead() {
+        assertEquals(LocalDate(2026, 12, 20), find(reading("Due 2026-12-20"), now, zone)?.date)
+    }
+
+    @Test
+    fun twoDigitYearIsThisCentury() {
+        assertEquals(LocalDate(2026, 12, 20), find(reading("Valid until 20-12-26"), now, zone)?.date)
+    }
+
+    @Test
+    fun fullMonthNameWithYear() {
+        assertEquals(LocalDate(2026, 12, 24), find(reading("Return by 24 December 2026"), now, zone)?.date)
+    }
+
+    @Test
+    fun monthNameFirstWithYear() {
+        assertEquals(LocalDate(2026, 12, 24), find(reading("Pay by December 24, 2026"), now, zone)?.date)
+    }
+
+    @Test
+    fun impossibleDatesAreIgnored() {
+        assertNull(find(reading("Due 31/02/2027"), now, zone))
+        assertNull(find(reading("Due 31 Feb"), now, zone))
+        assertNull(find(reading("Due 2027-13-01"), now, zone))
+    }
+
+    @Test
+    fun twelveHourTimeWithDotsAndNoDate() {
+        val deadline = find(reading("Expires 10.30 a.m."), now, zone)
+
+        assertEquals(LocalDate(2026, 12, 8), deadline?.date)
+        assertEquals(LocalTime(10, 30), deadline?.time)
+    }
+
+    @Test
+    fun earliestPlainDateWinsWhenNoneHasADeadlineWord() {
+        val deadline = find(reading("Sale 20 Dec", "Event 15 Dec"), now, zone)
+
+        assertEquals(LocalDate(2026, 12, 15), deadline?.date)
+    }
+
+    @Test
+    fun timeThatHasPassedTodayIsIgnored() {
+        assertNull(find(reading("Expires 09:30"), now, zone))
+    }
+
     private fun reading(vararg lines: String) = PhotoReading(
         imageAspectRatio = 1f,
         lines = lines.mapIndexed { index, text ->
