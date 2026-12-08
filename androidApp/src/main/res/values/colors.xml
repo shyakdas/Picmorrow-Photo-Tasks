@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="splash_background">#E8654A</color>
+    <!-- Brand coral; tints the reminder notification's camera icon and app name. -->
+    <color name="notification_accent">#E8654A</color>
 </resources>

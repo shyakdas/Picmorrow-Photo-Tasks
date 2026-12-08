@@ -4,6 +4,7 @@ import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.content.Context
 import android.content.pm.PackageManager
+import androidx.core.app.NotificationCompat
 import app.cash.paparazzi.Paparazzi
 import com.picmorrow.R
 import org.junit.Assert.assertEquals
@@ -41,6 +42,18 @@ class AndroidTaskReminderNotifierTest {
     }
 
     @Test
+    fun remindersUseTheAppCameraIconInTheBrandColor() {
+        val context = Mockito.mock(Context::class.java)
+        Mockito.`when`(context.getColor(R.color.notification_accent)).thenReturn(BrandCoral)
+        val builder = Mockito.mock(NotificationCompat.Builder::class.java, Mockito.RETURNS_SELF)
+
+        AndroidTaskReminderNotifier(context).withBrandIcon(builder)
+
+        Mockito.verify(builder).setSmallIcon(R.drawable.ic_notification_reminder)
+        Mockito.verify(builder).setColor(BrandCoral)
+    }
+
+    @Test
     fun markAsDoneIntentTargetsTheActionReceiverWithTheTaskId() {
         val context = Mockito.mock(Context::class.java)
         Mockito.`when`(context.packageName).thenReturn("com.picmorrow")
@@ -62,5 +75,9 @@ class AndroidTaskReminderNotifierTest {
         AndroidTaskReminderNotifier(context).cancel(taskId = 7L)
 
         Mockito.verify(notificationManager).cancel(null, 7)
+    }
+
+    private companion object {
+        val BrandCoral = 0xFFE8654A.toInt()
     }
 }
