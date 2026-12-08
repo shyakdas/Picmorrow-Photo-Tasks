@@ -46,7 +46,9 @@ class TaskReminderRescheduleReceiverTest {
             Intent.ACTION_BOOT_COMPLETED,
             Intent.ACTION_MY_PACKAGE_REPLACED,
             AlarmManager.ACTION_SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED,
-        ).forEach { action -> TaskReminderRescheduleReceiver().onReceive(Mockito.mock(Context::class.java), intent(action)) }
+        ).forEach { action ->
+            TaskReminderRescheduleReceiver().onReceive(Mockito.mock(Context::class.java), intent(action))
+        }
 
         assertEquals(List(3) { 1L to Now + 1_000L }, scheduled)
     }

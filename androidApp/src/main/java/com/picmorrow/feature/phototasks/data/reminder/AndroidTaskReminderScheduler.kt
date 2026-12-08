@@ -54,7 +54,8 @@ class AndroidTaskReminderScheduler internal constructor(
     }
 
     /** True when the app may set exact alarms; always true before Android 12. */
-    private fun canScheduleExactAlarms(): Boolean = sdkInt < Build.VERSION_CODES.S || alarmManager.canScheduleExactAlarms()
+    private fun canScheduleExactAlarms(): Boolean =
+        sdkInt < Build.VERSION_CODES.S || alarmManager.canScheduleExactAlarms()
 
     /**
      * The broadcast an alarm sends. Its data URI makes it one per task (extras are not part of the
