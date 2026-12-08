@@ -11,6 +11,7 @@ import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.picmorrow.core.common.AppDateFormat
 import com.picmorrow.core.common.formatDate
+import com.picmorrow.feature.home.presentation.components.AiIntroSheetContent
 import com.picmorrow.feature.home.presentation.model.HomeContentState
 import com.picmorrow.feature.home.presentation.screen.HomeScreen
 import com.picmorrow.feature.phototasks.domain.model.PhotoTask
@@ -23,12 +24,19 @@ import com.picmorrow.resources.active_empty_title
 import com.picmorrow.resources.active_settings_content_description
 import com.picmorrow.resources.active_take_photo
 import com.picmorrow.resources.active_title
+import com.picmorrow.resources.ai_intro_deadline
+import com.picmorrow.resources.ai_intro_fill
+import com.picmorrow.resources.ai_intro_got_it
+import com.picmorrow.resources.ai_intro_privacy
+import com.picmorrow.resources.ai_intro_title
 import com.picmorrow.resources.completed_empty_body
 import com.picmorrow.resources.completed_empty_storage_note
 import com.picmorrow.resources.completed_empty_title
 import com.picmorrow.resources.filter_all
 import com.picmorrow.resources.filter_buy
 import com.picmorrow.resources.filter_parking
+import com.picmorrow.resources.home_ai_badge_content_description
+import com.picmorrow.ui.theme.Coral
 import com.picmorrow.ui.theme.PicmorrowTheme
 import java.time.Instant
 import kotlinx.coroutines.runBlocking
@@ -129,6 +137,35 @@ class HomeScreenUiTest {
     }
 
     @Test
+    fun homeScreen_aiBadgeOpensTheIntro() {
+        var aiClicks = 0
+        showHome(onAiBadgeClick = { aiClicks++ })
+
+        composeRule.onNodeWithContentDescription(string(Res.string.home_ai_badge_content_description))
+            .assertIsDisplayed()
+            .assertHasClickAction()
+            .performClick()
+
+        assertEquals(1, aiClicks)
+    }
+
+    @Test
+    fun aiIntroSheet_showsFeaturesAndPrivacyPromise() {
+        var gotIt = 0
+        composeRule.setContent {
+            PicmorrowTheme { AiIntroSheetContent(accent = Coral, onGotIt = { gotIt++ }) }
+        }
+
+        composeRule.onNodeWithText(string(Res.string.ai_intro_title)).assertIsDisplayed()
+        composeRule.onNodeWithText(string(Res.string.ai_intro_fill)).assertIsDisplayed()
+        composeRule.onNodeWithText(string(Res.string.ai_intro_deadline)).assertIsDisplayed()
+        composeRule.onNodeWithText(string(Res.string.ai_intro_privacy)).assertIsDisplayed()
+        composeRule.onNodeWithText(string(Res.string.ai_intro_got_it)).performClick()
+
+        assertEquals(1, gotIt)
+    }
+
+    @Test
     fun homeScreen_showsCompletedEmptyState() {
         showHome()
 
@@ -143,6 +180,7 @@ class HomeScreenUiTest {
         state: HomeContentState = HomeContentState(),
         onCompleteClick: (Long) -> Unit = {},
         onTaskClick: (Long) -> Unit = {},
+        onAiBadgeClick: () -> Unit = {},
     ) {
         composeRule.setContent {
             PicmorrowTheme {
@@ -152,6 +190,7 @@ class HomeScreenUiTest {
                     onCompleteClick = onCompleteClick,
                     onTaskClick = onTaskClick,
                     contentState = state,
+                    onAiBadgeClick = onAiBadgeClick,
                 )
             }
         }

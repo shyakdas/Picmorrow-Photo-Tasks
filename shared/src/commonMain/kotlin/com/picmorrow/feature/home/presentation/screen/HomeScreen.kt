@@ -86,6 +86,7 @@ fun HomeScreen(
     onCompleteClick: (Long) -> Unit = {},
     onTaskClick: (Long) -> Unit = {},
     initialTab: HomeTab = HomeTab.Active,
+    onAiBadgeClick: () -> Unit = {},
 ) {
     var selectedTab by rememberSaveable { mutableStateOf(initialTab) }
     var selectedCategory by rememberSaveable { mutableStateOf<PhotoTaskCategory?>(null) }
@@ -129,6 +130,7 @@ fun HomeScreen(
                     onTaskClick = onTaskClick,
                     onTakePhotoClick = onTakePhotoClick,
                     onSettingsClick = onSettingsClick,
+                    onAiBadgeClick = onAiBadgeClick,
                     showBottomBar = !useSideNavigation,
                     header = header,
                     layout = layout,
@@ -176,6 +178,7 @@ private fun HomeContent(
     onTaskClick: (Long) -> Unit,
     onTakePhotoClick: () -> Unit,
     onSettingsClick: () -> Unit,
+    onAiBadgeClick: () -> Unit,
     showBottomBar: Boolean,
     header: CollapsingHeaderState,
     layout: TaskListLayout,
@@ -192,6 +195,7 @@ private fun HomeContent(
                 selectedCategory = selectedCategory,
                 onCategorySelected = onCategorySelected,
                 onSettingsClick = onSettingsClick,
+                onAiBadgeClick = onAiBadgeClick,
                 collapse = header.fraction,
                 layout = layout.takeIf { contentState.hasTasksOn(selectedTab) },
                 onLayoutToggle = onLayoutToggle,
@@ -240,8 +244,8 @@ private fun HomeContent(
 }
 
 /**
- * The glass header: the screen title (which shrinks as the list slides under it), the layout
- * toggle, the settings gear and, on Active, the category filters.
+ * The glass header: the screen title (which shrinks as the list slides under it), the on-device AI
+ * badge, the layout toggle, the settings gear and, on Active, the category filters.
  */
 @Composable
 @Suppress("LongParameterList")
@@ -251,6 +255,7 @@ private fun HomeHeader(
     selectedCategory: PhotoTaskCategory?,
     onCategorySelected: (PhotoTaskCategory?) -> Unit,
     onSettingsClick: () -> Unit,
+    onAiBadgeClick: () -> Unit,
     collapse: Float,
     layout: TaskListLayout?,
     onLayoutToggle: () -> Unit,
@@ -270,6 +275,8 @@ private fun HomeHeader(
             collapse = collapse,
             layout = layout,
             onLayoutToggle = onLayoutToggle,
+            aiAccent = colors.aiAccent,
+            onAiClick = onAiBadgeClick,
         )
         if (selectedTab == HomeTab.Active) {
             Spacer(modifier = Modifier.height(lerp(FILTER_TOP_SPACING, FILTER_COLLAPSED_SPACING, collapse)))

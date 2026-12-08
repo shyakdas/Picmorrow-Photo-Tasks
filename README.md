@@ -1,11 +1,20 @@
 <!-- Copyright (c) 2026 shyakdas -->
 
+<p align="center">
+  <img src="docs/images/readme-banner.svg" alt="Picmorrow: Point. Snap. Done. On-device AI reads your photo and fills in the task." width="100%">
+</p>
+
 # Picmorrow
 
 [![PR Checks](https://github.com/shyakdas/Picmorrow-Photo-Tasks/actions/workflows/pr-quality-checks.yml/badge.svg)](https://github.com/shyakdas/Picmorrow-Photo-Tasks/actions)
 [![Nightly Build](https://github.com/shyakdas/Picmorrow-Photo-Tasks/actions/workflows/nightly.yml/badge.svg)](https://github.com/shyakdas/Picmorrow-Photo-Tasks/actions)
 [![Dependabot](https://img.shields.io/badge/dependabot-enabled-brightgreen)](https://github.com/shyakdas/Picmorrow-Photo-Tasks/security/dependabot)
 [![Coverage](https://codecov.io/gh/shyakdas/Picmorrow-Photo-Tasks/branch/main/graph/badge.svg)](https://codecov.io/gh/shyakdas/Picmorrow-Photo-Tasks)
+
+[![On-device AI](https://img.shields.io/badge/%E2%9C%A6%20AI-on--device-E8654A)](#on-device-ai)
+[![ML Kit](https://img.shields.io/badge/Android-ML%20Kit%20text%20recognition-4285F4?logo=google&logoColor=white)](https://developers.google.com/ml-kit/vision/text-recognition/v2/android)
+[![Apple Vision](https://img.shields.io/badge/iOS-Apple%20Vision-000000?logo=apple&logoColor=white)](https://developer.apple.com/documentation/vision/recognizing-text-in-images)
+[![Private](https://img.shields.io/badge/photos-never%20leave%20your%20phone-2E7D32)](#on-device-ai)
 
 **Point. Snap. Done.**
 
@@ -26,7 +35,9 @@ Picmorrow is for users who want:
 ### Features
 
 - Capture a photo and turn it into a task with a category (Parking, Buy, Collect), title and notes
-- The photo fills in the task: its text is read on the device (ML Kit on Android, Apple Vision on iOS, free and offline), shown with a scan animation, and typed into the title and notes
+- **On-device AI** fills in the task from the photo: its text is read on the device, shown with a scan animation, and typed into the title, notes and category ([how it works](#on-device-ai))
+- Deadlines in the photo ("Expires 14:30", "Collect by 8 Dec") become a one-tap reminder suggestion
+- A parking level and bay read from the photo ("B2", "C14") stays on the task as a badge
 - Optional reminders: quick presets or a custom date and time, delivered as a notification that opens the task
 - Active and Completed lists with category filters
 - Complete a task and optionally save its photo to the device gallery
@@ -34,7 +45,28 @@ Picmorrow is for users who want:
 - Layouts that adapt to tablets and foldables
 - Android only: a home-screen shortcut that opens the camera directly
 
-Everything stays on the device: no account, no network access, no analytics.
+No account needed. Your photos and tasks stay on your phone.
+
+## On-device AI
+
+Picmorrow reads the photo you take and fills in the task for you, right on your phone. No
+photo is uploaded, no API key is needed, and it works offline and costs nothing to run.
+
+| What you see | What runs |
+| --- | --- |
+| Title, notes and category typed in from the photo | Text recognition on the device, then `SuggestTaskUseCase` ranks the lines |
+| "Remind me ..." suggestion from a deadline or expiry | `FindDeadlineUseCase` parses dates and times in the text read |
+| Parking level and bay kept as a badge | `SuggestTaskUseCase` picks the level and bay out of the text read into a `ParkingSpot` |
+
+| Platform | Engine |
+| --- | --- |
+| Android | [ML Kit text recognition](https://developers.google.com/ml-kit/vision/text-recognition/v2/android), bundled model (`MlKitPhotoTextReader`) |
+| iOS | [Apple Vision](https://developer.apple.com/documentation/vision/recognizing-text-in-images) `VNRecognizeTextRequest`, accurate level (`VisionPhotoTextReader`) |
+
+Both sit behind one shared `PhotoTextReader` interface, so the task logic is plain Kotlin in
+`commonMain` and is tested once for both platforms. This is on-device machine learning, not a
+chat model: there is no LLM in the app today. In the app, the **✦ AI** badge on the home screen
+opens a short "AI is on" sheet that explains the same thing.
 
 ## Tech Stack
 
@@ -44,8 +76,8 @@ Everything stays on the device: no account, no network access, no analytics.
 - Room (KMP) and DataStore for local storage
 - Koin for dependency injection
 - kotlinx-coroutines, kotlinx-datetime, Kermit logging
-- Android: CameraX, AlarmManager, MediaStore
-- iOS: AVFoundation, UserNotifications, Photos (SwiftUI host app)
+- Android: CameraX, AlarmManager, MediaStore, ML Kit text recognition (on-device)
+- iOS: AVFoundation, UserNotifications, Photos, Vision (on-device), SwiftUI host app
 - ktlint
 - detekt
 - Jacoco

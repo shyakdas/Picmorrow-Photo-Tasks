@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="420" viewBox="0 0 1280 420" role="img" aria-label="Picmorrow. Point. Snap. Done. On-device AI reads your photo and fills in the task.">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#F07A5E"/>
+      <stop offset="1" stop-color="#D9533A"/>
+    </linearGradient>
+    <linearGradient id="scan" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0.85"/>
+    </linearGradient>
+    <linearGradient id="photo" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#3B4A5C"/>
+      <stop offset="1" stop-color="#1F2833"/>
+    </linearGradient>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="14" stdDeviation="18" flood-color="#5A1E10" flood-opacity="0.35"/>
+    </filter>
+    <g id="sparkle">
+      <path d="M0,-12 C1.6,-4 4,-1.6 12,0 C4,1.6 1.6,4 0,12 C-1.6,4 -4,1.6 -12,0 C-4,-1.6 -1.6,-4 0,-12 Z"/>
+    </g>
+  </defs>
+
+  <rect width="1280" height="420" fill="url(#bg)"/>
+  <circle cx="1180" cy="-40" r="220" fill="#FFFFFF" opacity="0.07"/>
+  <circle cx="80" cy="460" r="200" fill="#FFFFFF" opacity="0.06"/>
+
+  <!-- App mark -->
+  <g transform="translate(80,56)" filter="url(#shadow)">
+    <rect width="112" height="112" rx="28" fill="#FFFFFF"/>
+    <g transform="translate(56,60) scale(0.32) translate(-256,-236)">
+      <path fill="#E8654A" d="M226,140C226,134.477 230.477,130 236,130H276C281.523,130 286,134.477 286,140V150H226V140Z"/>
+      <path fill="#E8654A" d="M190,146H322C346.301,146 366,165.699 366,190V282C366,306.301 346.301,326 322,326H190C165.699,326 146,306.301 146,282V190C146,165.699 165.699,146 190,146Z"/>
+      <path fill="#FFFFFF" d="M256,184A52,52 0,1 1,256,288A52,52 0,1 1,256,184Z"/>
+      <path fill="#E8654A" d="M256,212A24,24 0,1 1,256,260A24,24 0,1 1,256,212Z"/>
+    </g>
+  </g>
+
+  <!-- Words -->
+  <g font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" fill="#FFFFFF">
+    <text x="80" y="248" font-size="64" font-weight="800" letter-spacing="-1">Picmorrow</text>
+    <text x="82" y="292" font-size="28" font-weight="600" opacity="0.95">Point. Snap. Done.</text>
+    <g transform="translate(80,322)">
+      <rect width="424" height="44" rx="22" fill="#FFFFFF" fill-opacity="0.18" stroke="#FFFFFF" stroke-opacity="0.55"/>
+      <use href="#sparkle" transform="translate(28,22) scale(0.9)" fill="#FFFFFF"/>
+      <text x="50" y="29" font-size="18" font-weight="700">On-device AI · photos stay on your phone</text>
+    </g>
+  </g>
+
+  <!-- Phone: a photo being read, and the task it fills in -->
+  <g transform="translate(770,40)" filter="url(#shadow)">
+    <rect width="300" height="400" rx="40" fill="#FFFFFF"/>
+    <rect x="18" y="18" width="264" height="168" rx="20" fill="url(#photo)"/>
+    <!-- a parking sign in the photo -->
+    <rect x="70" y="54" width="160" height="78" rx="10" fill="#2F6FD6"/>
+    <text x="150" y="104" text-anchor="middle" font-family="-apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="30" font-weight="800" fill="#FFFFFF">B2 · C14</text>
+    <rect x="148" y="132" width="4" height="40" fill="#9AA6B2"/>
+    <!-- scan line -->
+    <rect x="18" y="96" width="264" height="34" fill="url(#scan)" opacity="0.55"/>
+    <rect x="18" y="128" width="264" height="3" fill="#FFFFFF"/>
+    <!-- reading corners -->
+    <g stroke="#FFFFFF" stroke-width="4" fill="none" stroke-linecap="round">
+      <path d="M58,62 v-16 h16"/><path d="M242,62 v-16 h-16"/>
+      <path d="M58,126 v16 h16"/><path d="M242,126 v16 h-16"/>
+    </g>
+
+    <g font-family="-apple-system, 'Segoe UI', Roboto, Arial, sans-serif">
+      <g transform="translate(18,206)">
+        <rect width="132" height="30" rx="15" fill="#E8654A" fill-opacity="0.12"/>
+        <use href="#sparkle" transform="translate(18,15) scale(0.7)" fill="#E8654A"/>
+        <text x="34" y="20" font-size="13" font-weight="700" fill="#E8654A">Read by AI</text>
+      </g>
+      <text x="18" y="268" font-size="12" font-weight="600" fill="#8A8580">TITLE</text>
+      <text x="18" y="292" font-size="19" font-weight="700" fill="#1C1B1A">Car, level B2, pillar C14</text>
+      <text x="18" y="324" font-size="12" font-weight="600" fill="#8A8580">CATEGORY</text>
+      <g transform="translate(18,334)">
+        <rect width="90" height="30" rx="15" fill="none" stroke="#E8654A" stroke-width="2"/>
+        <text x="45" y="20" text-anchor="middle" font-size="14" font-weight="700" fill="#E8654A">Parking</text>
+      </g>
+      <g transform="translate(118,334)">
+        <rect width="164" height="30" rx="15" fill="#F3F0EC"/>
+        <text x="82" y="20" text-anchor="middle" font-size="13" font-weight="600" fill="#5F5B57">Remind me 6:00 PM</text>
+      </g>
+    </g>
+  </g>
+
+  <!-- floating sparkles -->
+  <use href="#sparkle" transform="translate(1110,92) scale(1.6)" fill="#FFFFFF"/>
+  <use href="#sparkle" transform="translate(735,330) scale(1.1)" fill="#FFFFFF" opacity="0.85"/>
+  <use href="#sparkle" transform="translate(1130,300) scale(0.8)" fill="#FFFFFF" opacity="0.7"/>
+</svg>

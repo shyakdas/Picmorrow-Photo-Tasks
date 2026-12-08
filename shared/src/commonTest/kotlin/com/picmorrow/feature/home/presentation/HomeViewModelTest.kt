@@ -1,5 +1,6 @@
 package com.picmorrow.feature.home.presentation
 
+import com.picmorrow.feature.home.domain.repository.AiIntroRepository
 import com.picmorrow.feature.phototasks.domain.model.PhotoTask
 import com.picmorrow.feature.phototasks.domain.model.TaskCategory
 import com.picmorrow.feature.phototasks.domain.repository.PhotoTaskListingRepository
@@ -7,6 +8,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -31,14 +33,14 @@ class HomeViewModelTest {
 
     @Test
     fun viewModelStartsWithLoadingState() {
-        val viewModel = HomeViewModel(FakeListingRepository())
+        val viewModel = HomeViewModel(FakeListingRepository(), FakeAiIntroRepository(seen = true))
 
         assertTrue(viewModel.contentState.value.isLoading)
     }
 
     @Test
     fun emptyRepositoryShowsEmptyContentAfterLoading() = runTest(dispatcher) {
-        val viewModel = HomeViewModel(FakeListingRepository())
+        val viewModel = HomeViewModel(FakeListingRepository(), FakeAiIntroRepository(seen = true))
         assertTrue(viewModel.contentState.value.isLoading)
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.contentState.collect {} }
 
@@ -52,7 +54,7 @@ class HomeViewModelTest {
     @Test
     fun observesTasksAndCompletesSelectedTask() = runTest(dispatcher) {
         val repository = FakeListingRepository()
-        val viewModel = HomeViewModel(repository)
+        val viewModel = HomeViewModel(repository, FakeAiIntroRepository(seen = true))
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.contentState.collect {} }
         val task = PhotoTask(7, "/photo.jpg", TaskCategory.Parking, "Find car", "B2", null, null)
 
@@ -75,12 +77,90 @@ class HomeViewModelTest {
     @Test
     fun completionFailureDoesNotCrash() = runTest(dispatcher) {
         val repository = FakeListingRepository(completionError = IllegalStateException("Database unavailable"))
-        val viewModel = HomeViewModel(repository)
+        val viewModel = HomeViewModel(repository, FakeAiIntroRepository(seen = true))
 
         viewModel.complete(7)
         advanceUntilIdle()
 
         assertEquals(null, repository.completedId)
+    }
+
+    @Test
+    fun aiIntroShowsOnceWhenNotSeenYet() = runTest(dispatcher) {
+        val aiIntro = FakeAiIntroRepository(seen = false)
+        val viewModel = HomeViewModel(FakeListingRepository(), aiIntro)
+        assertFalse(viewModel.aiIntroVisible.value)
+
+        advanceUntilIdle()
+        assertTrue(viewModel.aiIntroVisible.value)
+
+        viewModel.dismissAiIntro()
+        assertFalse(viewModel.aiIntroVisible.value)
+        advanceUntilIdle()
+        assertTrue(aiIntro.seen.value)
+    }
+
+    @Test
+    fun aiIntroStaysHiddenOnceSeen() = runTest(dispatcher) {
+        val viewModel = HomeViewModel(FakeListingRepository(), FakeAiIntroRepository(seen = true))
+
+        advanceUntilIdle()
+
+        assertFalse(viewModel.aiIntroVisible.value)
+    }
+
+    @Test
+    fun aiBadgeReopensTheIntro() = runTest(dispatcher) {
+        val viewModel = HomeViewModel(FakeListingRepository(), FakeAiIntroRepository(seen = true))
+        advanceUntilIdle()
+
+        viewModel.showAiIntro()
+        assertTrue(viewModel.aiIntroVisible.value)
+
+        viewModel.dismissAiIntro()
+        advanceUntilIdle()
+        assertFalse(viewModel.aiIntroVisible.value)
+    }
+
+    @Test
+    fun unreadableAiFlagKeepsTheIntroHidden() = runTest(dispatcher) {
+        val aiIntro = FakeAiIntroRepository(seen = false, readError = IllegalStateException("Corrupt settings"))
+        val viewModel = HomeViewModel(FakeListingRepository(), aiIntro)
+
+        advanceUntilIdle()
+
+        assertFalse(viewModel.aiIntroVisible.value)
+    }
+
+    @Test
+    fun failingToSaveAiFlagDoesNotCrash() = runTest(dispatcher) {
+        val aiIntro = FakeAiIntroRepository(seen = false, writeError = IllegalStateException("Disk full"))
+        val viewModel = HomeViewModel(FakeListingRepository(), aiIntro)
+        advanceUntilIdle()
+
+        viewModel.dismissAiIntro()
+        advanceUntilIdle()
+
+        assertFalse(viewModel.aiIntroVisible.value)
+        assertFalse(aiIntro.seen.value)
+    }
+
+    private class FakeAiIntroRepository(
+        seen: Boolean,
+        private val readError: Throwable? = null,
+        private val writeError: Throwable? = null,
+    ) : AiIntroRepository {
+        val seen = MutableStateFlow(seen)
+
+        override val introSeen: Flow<Boolean> = flow {
+            readError?.let { throw it }
+            emit(this@FakeAiIntroRepository.seen.value)
+        }
+
+        override suspend fun markIntroSeen() {
+            writeError?.let { throw it }
+            seen.value = true
+        }
     }
 
     private class FakeListingRepository(

@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.rounded.GridView
@@ -48,6 +49,8 @@ internal fun HomeTopBar(
     collapse: Float = 0f,
     layout: TaskListLayout? = null,
     onLayoutToggle: () -> Unit = {},
+    aiAccent: Color = iconTint,
+    onAiClick: (() -> Unit)? = null,
 ) {
     // The big title shrinks into a compact bar as the list slides under the glass header.
     Row(
@@ -63,6 +66,11 @@ internal fun HomeTopBar(
             lineHeight = lerp(SCREEN_TITLE_LINE_HEIGHT, COLLAPSED_TITLE_LINE_HEIGHT, collapse),
             fontWeight = FontWeight.Bold,
         )
+
+        if (onAiClick != null) {
+            Spacer(modifier = Modifier.width(AI_BADGE_GAP))
+            AiBadge(accent = aiAccent, onClick = onAiClick)
+        }
 
         Spacer(modifier = Modifier.weight(1f))
 
@@ -115,6 +123,7 @@ private fun Modifier.slowSpin(): Modifier = composed {
 }
 
 private val TOP_BAR_TOP_PADDING = 20.dp
+private val AI_BADGE_GAP = 10.dp
 private val SETTINGS_BUTTON_SIZE = 44.dp
 private val SETTINGS_ICON_SIZE = 24.dp
 private val SCREEN_TITLE_TEXT_SIZE = 28.sp

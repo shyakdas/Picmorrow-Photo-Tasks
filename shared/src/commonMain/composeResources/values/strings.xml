@@ -165,4 +165,13 @@
     <string name="reminder_picker_cancel">Cancel</string>
     <string name="mascot_got_it">Got it!</string>
     <string name="mascot_wow">Wow, done!</string>
+    <string name="home_ai_badge">AI</string>
+    <string name="home_ai_badge_content_description">On-device AI is on. Learn more</string>
+    <string name="ai_intro_title">AI is on</string>
+    <string name="ai_intro_subtitle">Point. Snap. Done. Picmorrow now reads your photo and fills in the task for you.</string>
+    <string name="ai_intro_fill">Fills in the title, notes and category from the text in your photo</string>
+    <string name="ai_intro_deadline">Spots a deadline or expiry date and suggests a reminder</string>
+    <string name="ai_intro_parking">Keeps the parking level and bay it reads as a badge</string>
+    <string name="ai_intro_privacy">Runs on your phone with ML Kit on Android and Apple Vision on iPhone. Your photos never leave your phone.</string>
+    <string name="ai_intro_got_it">Got it</string>
 </resources>
