@@ -8,6 +8,7 @@ import com.picmorrow.feature.appupdate.domain.CheckForceUpdateUseCase
 import com.picmorrow.feature.appupdate.domain.InstalledAppInfo
 import com.picmorrow.feature.phototasks.domain.repository.PhotoTaskStatusRepository
 import com.picmorrow.feature.phototasks.domain.usecase.HasPhotoTasksUseCase
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -128,6 +129,16 @@ class MainViewModelTest {
         assertEquals(MainUiState.Home, viewModel.uiState.value)
     }
 
+    @Test
+    fun cancelledRefreshStopsWithoutRecheckingTheUpdate() = runTest(dispatcher) {
+        val flags = FakeFlags(minimumAfterRefresh = 10L, refreshFailure = CancellationException("Screen closed"))
+        val viewModel = mainViewModel(PhotoTaskStatusRepository { true }, flags)
+
+        advanceUntilIdle()
+
+        assertEquals(MainUiState.Home, viewModel.uiState.value)
+    }
+
     private fun createViewModel(hasTasks: Boolean): MainViewModel =
         mainViewModel(PhotoTaskStatusRepository { hasTasks })
 
@@ -155,8 +166,8 @@ class MainViewModelTest {
 
         override suspend fun refresh() {
             refreshCount++
-            refreshFailure?.let { throw it }
             minimumAfterRefresh?.let { minimumVersionCode = it }
+            refreshFailure?.let { throw it }
         }
     }
 
