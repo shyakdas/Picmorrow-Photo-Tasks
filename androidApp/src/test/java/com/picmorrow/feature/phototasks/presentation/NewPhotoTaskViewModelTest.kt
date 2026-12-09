@@ -409,6 +409,43 @@ class NewPhotoTaskViewModelTest {
         }
     }
 
+    @Test
+    fun readingWithADeadlineButNoWordsIsLogged() = runTest(dispatcher) {
+        val analytics = RecordingAnalytics()
+        val date = java.time.LocalDate.now().plusDays(30)
+        val text = "Best before %02d/%02d/%d".format(date.dayOfMonth, date.monthValue, date.year)
+        val viewModel = readingViewModel(analytics = analytics) {
+            PhotoReading(1f, listOf(ReadTextLine(text, left = 0f, top = 0f, right = 1f, bottom = 0.1f)))
+        }
+
+        viewModel.readPhoto("/private/a.jpg", null)
+        advanceUntilIdle()
+
+        assertEquals("true", analytics.events.single().params["deadline_found"])
+    }
+
+    @Test
+    fun taskSavedWithoutAReadingIsLoggedAsNotSuggested() = runTest(dispatcher) {
+        val analytics = RecordingAnalytics()
+        val repository = RecordingRepository().apply { allowSave.complete(Unit) }
+        val viewModel = newViewModel(repository, analytics = analytics)
+
+        viewModel.save(draft().copy(reminderAtMillis = null))
+        advanceUntilIdle()
+
+        assertEquals(
+            AnalyticsEvent.TaskCreated(
+                category = "Parking",
+                aiSuggested = false,
+                aiTitleKept = false,
+                hasReminder = false,
+                hasNotes = true,
+                deadlineSuggested = false,
+            ),
+            analytics.events.single(),
+        )
+    }
+
     private fun milkReading() = PhotoReading(
         imageAspectRatio = 0.75f,
         lines = listOf(ReadTextLine("OAT MILK 1L", left = 0.1f, top = 0.3f, right = 0.9f, bottom = 0.4f)),
