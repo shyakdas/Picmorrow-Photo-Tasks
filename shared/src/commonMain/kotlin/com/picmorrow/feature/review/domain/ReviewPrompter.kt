@@ -8,6 +8,3 @@ fun interface ReviewPrompter {
     /** Asks the store to show its rating sheet over the current screen. Call on the main thread. */
     fun requestReview()
 }
-
-/** Never asks. Used in previews, tests and builds without a store. */
-val NoReviewPrompter = ReviewPrompter {}

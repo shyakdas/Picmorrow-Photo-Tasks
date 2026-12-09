@@ -7,9 +7,11 @@ import com.picmorrow.core.config.FeatureFlags
 import com.picmorrow.core.config.RemoteNumber
 import com.picmorrow.core.config.RemoteText
 import com.picmorrow.feature.review.domain.ReviewPromptPolicy.MinUseMillis
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertTrue
 
 class AskForReviewUseCaseTest {
@@ -73,6 +75,28 @@ class AskForReviewUseCaseTest {
         useCase.onTaskCompleted()
 
         assertEquals(0, prompts)
+    }
+
+    @Test
+    fun aCancelledSaveStaysCancelled() = runTest {
+        val useCase = useCase(FakeHistory(failure = CancellationException("Screen closed")))
+
+        assertFailsWith<CancellationException> { useCase.onTaskCompleted() }
+        assertEquals(0, prompts)
+    }
+
+    @Test
+    fun usesTheRealClockByDefault() = runTest {
+        val useCase = AskForReviewUseCase(
+            history = FakeHistory(ReviewHistory(completedTasks = 5, firstCompletionAtMillis = 0)),
+            prompter = { prompts++ },
+            featureFlags = FakeFlags(enabled = true, minCompletedTasks = 3),
+            analytics = analytics,
+        )
+
+        useCase.onTaskCompleted()
+
+        assertEquals(1, prompts)
     }
 
     private fun useCase(
