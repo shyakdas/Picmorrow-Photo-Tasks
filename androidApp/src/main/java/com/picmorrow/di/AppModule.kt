@@ -2,6 +2,7 @@ package com.picmorrow.di
 
 import com.google.firebase.analytics.FirebaseAnalytics
 import com.google.firebase.crashlytics.FirebaseCrashlytics
+import com.google.firebase.perf.FirebasePerformance
 import com.google.firebase.remoteconfig.FirebaseRemoteConfig
 import com.picmorrow.BuildConfig
 import com.picmorrow.core.analytics.AnalyticsTracker
@@ -10,6 +11,8 @@ import com.picmorrow.core.crash.CrashReporter
 import com.picmorrow.core.firebase.FirebaseAnalyticsTracker
 import com.picmorrow.core.firebase.FirebaseCrashReporter
 import com.picmorrow.core.firebase.FirebaseFeatureFlags
+import com.picmorrow.core.firebase.FirebasePerformanceMonitor
+import com.picmorrow.core.performance.PerformanceMonitor
 import com.picmorrow.feature.camera.data.CameraPermissionRequestTracker
 import com.picmorrow.feature.phototasks.data.reading.MlKitPhotoTextReader
 import com.picmorrow.feature.phototasks.data.reminder.AndroidTaskReminderNotifier
@@ -42,7 +45,7 @@ val AppScopeQualifier = named("app-scope")
 private const val ReleaseRemoteConfigFetchIntervalSeconds = 12L * 60 * 60
 
 /**
- * Firebase Analytics, Crashlytics and Remote Config. Debug builds (`com.picmorrow.debug`) report to
+ * Firebase Analytics, Crashlytics, Remote Config and Performance Monitoring. Debug builds (`com.picmorrow.debug`) report to
  * the picmorrow-dev Firebase project and release builds to picmorrow-prod, through the
  * google-services.json in `src/debug` and `src/release`.
  */
@@ -50,6 +53,7 @@ internal val firebaseModule = module {
     single(AppScopeQualifier) { CoroutineScope(SupervisorJob() + Dispatchers.IO) }
     single<AnalyticsTracker> { FirebaseAnalyticsTracker(FirebaseAnalytics.getInstance(androidContext())) }
     single<CrashReporter> { FirebaseCrashReporter(FirebaseCrashlytics.getInstance()) }
+    single<PerformanceMonitor> { FirebasePerformanceMonitor(FirebasePerformance.getInstance()) }
     single<FeatureFlags> {
         FirebaseFeatureFlags(
             remoteConfig = FirebaseRemoteConfig.getInstance(),

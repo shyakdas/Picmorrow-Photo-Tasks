@@ -180,8 +180,10 @@ tasks.register<JacocoReport>("jacocoTestReport") {
             // On-device text recognition glue (ML Kit / Apple Vision); its text rules live in domain/reading.
             "**/feature/phototasks/data/reading/**",
             "**/ui/theme/**",
-            // Firebase SDK glue (Analytics, Crashlytics, Remote Config); its rules live in core/analytics, core/config.
+            // Firebase SDK glue (Analytics, Crashlytics, Remote Config, Performance); its rules live in core/analytics, core/config.
             "**/core/firebase/**",
+            // Debug-only Crashlytics test crash, sent with adb.
+            "**/com/picmorrow/debug/**",
             // Compose animation modifiers and nav transitions: visual only, checked by snapshots and by hand.
             "**/ui/motion/**",
             "**/ui/mascot/**",
@@ -258,6 +260,7 @@ dependencies {
     implementation(libs.firebase.analytics)
     implementation(libs.firebase.crashlytics)
     implementation(libs.firebase.config)
+    implementation(libs.firebase.perf)
     testImplementation(libs.junit)
     testImplementation(kotlin("test"))
     testImplementation(libs.paparazzi)
