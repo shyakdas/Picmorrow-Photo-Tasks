@@ -12,6 +12,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.picmorrow.core.analytics.AnalyticsEvent
 import com.picmorrow.core.analytics.AnalyticsTracker
 import com.picmorrow.feature.settings.platform.rememberPlatformSettingsActions
+import com.picmorrow.feature.settings.presentation.PrivacySettingsViewModel
 import com.picmorrow.feature.settings.presentation.ThemeSettingsViewModel
 import com.picmorrow.resources.Res
 import com.picmorrow.resources.settings_camera_shortcut_label
@@ -26,11 +27,13 @@ fun SettingsRoute(
     onAboutClick: () -> Unit,
     onPrivacyPolicyClick: () -> Unit,
     viewModel: ThemeSettingsViewModel = koinViewModel(),
+    privacyViewModel: PrivacySettingsViewModel = koinViewModel(),
 ) {
     val actions = rememberPlatformSettingsActions()
     val analytics = koinInject<AnalyticsTracker>()
     val shortcutLabel = stringResource(Res.string.settings_camera_shortcut_label)
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val dataSharing by privacyViewModel.dataSharing.collectAsStateWithLifecycle()
     val scope = rememberCoroutineScope()
     var notificationsAllowed by remember { mutableStateOf(false) }
     var isCameraShortcutPinned by remember { mutableStateOf(actions.isCameraShortcutPinned()) }
@@ -57,5 +60,8 @@ fun SettingsRoute(
         onAboutClick = onAboutClick,
         onPrivacyPolicyClick = onPrivacyPolicyClick,
         showCameraShortcut = actions.isCameraShortcutSupported,
+        dataSharing = dataSharing,
+        onUsageDataChange = privacyViewModel::setUsageData,
+        onCrashReportsChange = privacyViewModel::setCrashReports,
     )
 }

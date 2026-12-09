@@ -37,6 +37,8 @@ import com.picmorrow.resources.privacy_changes_body
 import com.picmorrow.resources.privacy_changes_title
 import com.picmorrow.resources.privacy_children_body
 import com.picmorrow.resources.privacy_children_title
+import com.picmorrow.resources.privacy_choices_body
+import com.picmorrow.resources.privacy_choices_title
 import com.picmorrow.resources.privacy_collection_body
 import com.picmorrow.resources.privacy_collection_title
 import com.picmorrow.resources.privacy_contact
@@ -100,6 +102,7 @@ fun PrivacyPolicyScreen(
                     PrivacySection(Res.string.privacy_local_title, Res.string.privacy_local_body)
                     PrivacySection(Res.string.privacy_permissions_title, Res.string.privacy_permissions_body)
                     PrivacySection(Res.string.privacy_collection_title, Res.string.privacy_collection_body)
+                    PrivacySection(Res.string.privacy_choices_title, Res.string.privacy_choices_body)
                     PrivacySection(Res.string.privacy_export_title, Res.string.privacy_export_body)
                     PrivacySection(Res.string.privacy_retention_title, Res.string.privacy_retention_body)
                     PrivacySection(Res.string.privacy_security_title, Res.string.privacy_security_body)

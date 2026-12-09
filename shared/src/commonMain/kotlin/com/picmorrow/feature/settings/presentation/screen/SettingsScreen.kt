@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -31,7 +32,9 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.outlined.WarningAmber
 import androidx.compose.material.icons.rounded.AddToHomeScreen
+import androidx.compose.material.icons.rounded.BugReport
 import androidx.compose.material.icons.rounded.Info
+import androidx.compose.material.icons.rounded.Insights
 import androidx.compose.material.icons.rounded.NotificationsActive
 import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.PhotoCamera
@@ -40,6 +43,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -55,6 +59,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -64,6 +69,7 @@ import androidx.compose.ui.zIndex
 import com.picmorrow.feature.phototasks.presentation.common.model.PhotoTaskCategory
 import com.picmorrow.feature.phototasks.presentation.common.model.gradientBrush
 import com.picmorrow.feature.settings.domain.model.AppThemeMode
+import com.picmorrow.feature.settings.domain.model.DataSharing
 import com.picmorrow.feature.settings.presentation.components.ThemeBottomSheet
 import com.picmorrow.feature.settings.presentation.components.labelRes
 import com.picmorrow.feature.settings.presentation.model.ThemeSettingsUiState
@@ -76,8 +82,11 @@ import com.picmorrow.resources.settings_appearance
 import com.picmorrow.resources.settings_back
 import com.picmorrow.resources.settings_camera_shortcut
 import com.picmorrow.resources.settings_camera_shortcut_body
+import com.picmorrow.resources.settings_crash_reports
+import com.picmorrow.resources.settings_crash_reports_body
 import com.picmorrow.resources.settings_not_allowed
 import com.picmorrow.resources.settings_permission_status
+import com.picmorrow.resources.settings_privacy
 import com.picmorrow.resources.settings_privacy_policy
 import com.picmorrow.resources.settings_reminders
 import com.picmorrow.resources.settings_storage
@@ -86,6 +95,8 @@ import com.picmorrow.resources.settings_storage_notice_body
 import com.picmorrow.resources.settings_storage_notice_title
 import com.picmorrow.resources.settings_theme
 import com.picmorrow.resources.settings_title
+import com.picmorrow.resources.settings_usage_data
+import com.picmorrow.resources.settings_usage_data_body
 import com.picmorrow.resources.welcome_title
 import com.picmorrow.ui.motion.glassBackdrop
 import com.picmorrow.ui.preview.PreviewUiMode
@@ -115,6 +126,9 @@ fun SettingsScreen(
     onPrivacyPolicyClick: () -> Unit,
     modifier: Modifier = Modifier,
     showCameraShortcut: Boolean = true,
+    dataSharing: DataSharing = DataSharing(),
+    onUsageDataChange: (Boolean) -> Unit = {},
+    onCrashReportsChange: (Boolean) -> Unit = {},
     darkTheme: Boolean = isPicmorrowDarkTheme(),
 ) {
     var showThemeSheet by remember { mutableStateOf(false) }
@@ -199,6 +213,29 @@ fun SettingsScreen(
                     )
                     Spacer(Modifier.height(12.dp))
                     StorageNotice(colors)
+
+                    Spacer(Modifier.height(26.dp))
+                    SettingsSectionLabel(Res.string.settings_privacy, colors.secondaryText)
+                    Spacer(Modifier.height(10.dp))
+                    SettingsSwitchRow(
+                        icon = Icons.Rounded.Insights,
+                        accent = PhotoTaskCategory.Parking,
+                        title = stringResource(Res.string.settings_usage_data),
+                        subtitle = stringResource(Res.string.settings_usage_data_body),
+                        checked = dataSharing.usageData,
+                        colors = colors,
+                        onCheckedChange = onUsageDataChange,
+                    )
+                    Spacer(Modifier.height(10.dp))
+                    SettingsSwitchRow(
+                        icon = Icons.Rounded.BugReport,
+                        accent = PhotoTaskCategory.Buy,
+                        title = stringResource(Res.string.settings_crash_reports),
+                        subtitle = stringResource(Res.string.settings_crash_reports_body),
+                        checked = dataSharing.crashReports,
+                        colors = colors,
+                        onCheckedChange = onCrashReportsChange,
+                    )
 
                     Spacer(Modifier.height(26.dp))
                     SettingsSectionLabel(Res.string.settings_about, colors.secondaryText)
@@ -407,6 +444,58 @@ private fun SettingsRow(
                 modifier = Modifier.size(20.dp),
                 tint = colors.chevron,
             )
+        }
+    }
+}
+
+/** A setting that is on or off: tapping anywhere on the row flips the switch. */
+@Composable
+private fun SettingsSwitchRow(
+    icon: ImageVector,
+    accent: PhotoTaskCategory,
+    title: String,
+    subtitle: String,
+    checked: Boolean,
+    colors: SettingsColors,
+    onCheckedChange: (Boolean) -> Unit,
+) {
+    Surface(
+        modifier = Modifier
+            .fillMaxWidth()
+            .toggleable(value = checked, role = Role.Switch, onValueChange = onCheckedChange),
+        shape = RoundedCornerShape(18.dp),
+        color = colors.rowBackground,
+        border = BorderStroke(1.dp, colors.rowBorder),
+    ) {
+        Row(
+            modifier = Modifier
+                .heightIn(min = 84.dp)
+                .padding(horizontal = 12.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(38.dp)
+                    .background(accent.gradientBrush, RoundedCornerShape(12.dp)),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(imageVector = icon, contentDescription = null, modifier = Modifier.size(20.dp), tint = Color.White)
+            }
+            Spacer(Modifier.width(14.dp))
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = title,
+                    color = colors.primaryText,
+                    fontSize = 16.sp,
+                    lineHeight = 21.sp,
+                    fontWeight = FontWeight.SemiBold,
+                )
+                Spacer(Modifier.height(5.dp))
+                Text(text = subtitle, color = colors.secondaryText, fontSize = 13.sp, lineHeight = 18.sp)
+            }
+            Spacer(Modifier.width(10.dp))
+            // The row handles the tap, so the switch itself only shows the state.
+            Switch(checked = checked, onCheckedChange = null)
         }
     }
 }
