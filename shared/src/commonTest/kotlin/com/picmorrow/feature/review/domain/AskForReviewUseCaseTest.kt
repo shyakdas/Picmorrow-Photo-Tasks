@@ -46,7 +46,8 @@ class AskForReviewUseCaseTest {
 
     @Test
     fun remoteConfigCanTurnItOff() = runTest {
-        val useCase = useCase(FakeHistory(ReviewHistory(completedTasks = 5, firstCompletionAtMillis = 0)), enabled = false)
+        val history = FakeHistory(ReviewHistory(completedTasks = 5, firstCompletionAtMillis = 0))
+        val useCase = useCase(history, enabled = false)
         now = MinUseMillis
 
         useCase.onTaskCompleted()
