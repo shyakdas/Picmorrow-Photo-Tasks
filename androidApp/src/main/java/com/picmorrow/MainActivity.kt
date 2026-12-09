@@ -4,11 +4,14 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.core.view.WindowCompat
 import com.picmorrow.core.common.AppVersion
 import com.picmorrow.core.common.StartDestinationExtra
+import com.picmorrow.feature.appupdate.data.PlayInAppUpdateController
 import com.picmorrow.feature.settings.presentation.ThemeSettingsViewModel
+import org.koin.android.ext.android.get
 import org.koin.androidx.viewmodel.ext.android.viewModel
 
 class MainActivity : ComponentActivity() {
@@ -20,6 +23,11 @@ class MainActivity : ComponentActivity() {
         splashScreen.setKeepOnScreenCondition { viewModel.uiState.value == MainUiState.Loading }
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        // Play's in-app update prompt reports back through an Activity result; the outcome itself
+        // arrives through the install listener, so the result is not needed here.
+        get<PlayInAppUpdateController>().attach(
+            registerForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) {},
+        )
         // Only on a fresh launch: after recreation the restored back stack already contains it.
         val startDestination = intent.getStringExtra(EXTRA_START_DESTINATION).takeIf { savedInstanceState == null }
         setContent {

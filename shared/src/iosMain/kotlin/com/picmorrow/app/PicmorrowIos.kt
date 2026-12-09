@@ -17,7 +17,9 @@ import com.picmorrow.core.performance.NoOpPerformanceMonitor
 import com.picmorrow.core.performance.PerformanceMonitor
 import com.picmorrow.di.sharedDataModule
 import com.picmorrow.di.sharedUiModule
+import com.picmorrow.feature.appupdate.data.RemoteConfigSoftUpdateController
 import com.picmorrow.feature.appupdate.domain.InstalledAppInfo
+import com.picmorrow.feature.appupdate.domain.SoftUpdateController
 import com.picmorrow.feature.phototasks.data.reminder.IosTaskReminderScheduler
 import com.picmorrow.feature.phototasks.domain.reminder.TaskReminderScheduler
 import com.picmorrow.feature.phototasks.domain.repository.PhotoTaskListingRepository
@@ -53,6 +55,9 @@ object PicmorrowIos {
         single<TaskReminderScheduler> { IosTaskReminderScheduler(get(), get()) }
         single<TaskPhotoStorage> { IosTaskPhotoStorage() }
         single { InstalledAppInfo.ios(versionCode = bundleVersion().code) }
+        single<SoftUpdateController> {
+            RemoteConfigSoftUpdateController(featureFlags = get(), installedVersionCode = bundleVersion().code)
+        }
     }
 
     /**

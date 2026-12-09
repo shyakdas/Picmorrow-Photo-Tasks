@@ -1,14 +1,20 @@
 package com.picmorrow
 
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.picmorrow.core.common.AppVersion
 import com.picmorrow.core.common.LocalAppVersion
+import com.picmorrow.feature.appupdate.presentation.SoftUpdateViewModel
+import com.picmorrow.feature.appupdate.presentation.components.SoftUpdateBanner
 import com.picmorrow.feature.appupdate.presentation.screen.ForceUpdateScreen
 import com.picmorrow.feature.settings.domain.model.AppThemeMode
 import com.picmorrow.feature.settings.presentation.ThemeSettingsViewModel
@@ -32,7 +38,7 @@ import org.koin.compose.viewmodel.koinViewModel
  * @param onDarkThemeResolved lets the platform tint system bars to match the chosen theme.
  * @param deepLinkRoutes routes to open while the app is running (reminder taps on iOS).
  */
-@Suppress("LongParameterList") // The two ViewModels are defaults that tests and Android pass in.
+@Suppress("LongParameterList", "LongMethod") // The ViewModels are defaults that tests and Android pass in.
 @Composable
 fun PicmorrowApp(
     appVersion: AppVersion,
@@ -41,9 +47,11 @@ fun PicmorrowApp(
     deepLinkRoutes: Flow<String> = emptyFlow(),
     mainViewModel: MainViewModel = koinViewModel(),
     themeViewModel: ThemeSettingsViewModel = koinViewModel(),
+    softUpdateViewModel: SoftUpdateViewModel = koinViewModel(),
 ) {
     val uiState by mainViewModel.uiState.collectAsStateWithLifecycle()
     val themeUiState by themeViewModel.uiState.collectAsStateWithLifecycle()
+    val softUpdateState by softUpdateViewModel.state.collectAsStateWithLifecycle()
     val darkTheme = when (themeUiState.selectedThemeMode) {
         AppThemeMode.System -> isSystemInDarkTheme()
         AppThemeMode.Light -> false
@@ -66,17 +74,29 @@ fun PicmorrowApp(
     ) {
         PicmorrowTheme(darkTheme = darkTheme) {
             ProvideAdaptiveLayoutInfo {
-                when (val state = uiState) {
-                    MainUiState.Loading -> Unit
-                    is MainUiState.UpdateRequired -> ForceUpdateScreen(storeUrl = state.storeUrl)
-                    MainUiState.Introduction -> PicmorrowNavHost(
-                        startDestination = AppDestination.Welcome.route,
-                        deepLinkRoutes = routesToOpen,
-                    )
-                    MainUiState.Home -> PicmorrowNavHost(
-                        startDestination = AppDestination.Home.route,
-                        deepLinkRoutes = routesToOpen,
-                    )
+                Box(modifier = Modifier.fillMaxSize()) {
+                    when (val state = uiState) {
+                        MainUiState.Loading -> Unit
+                        is MainUiState.UpdateRequired -> ForceUpdateScreen(storeUrl = state.storeUrl)
+                        MainUiState.Introduction -> PicmorrowNavHost(
+                            startDestination = AppDestination.Welcome.route,
+                            deepLinkRoutes = routesToOpen,
+                        )
+                        MainUiState.Home -> PicmorrowNavHost(
+                            startDestination = AppDestination.Home.route,
+                            deepLinkRoutes = routesToOpen,
+                        )
+                    }
+                    // The optional update offer never covers the blocking update screen.
+                    if (uiState == MainUiState.Home || uiState == MainUiState.Introduction) {
+                        SoftUpdateBanner(
+                            state = softUpdateState,
+                            onUpdate = softUpdateViewModel::onUpdate,
+                            onRestart = softUpdateViewModel::onRestart,
+                            onLater = softUpdateViewModel::onLater,
+                            modifier = Modifier.align(Alignment.BottomCenter),
+                        )
+                    }
                 }
             }
         }
