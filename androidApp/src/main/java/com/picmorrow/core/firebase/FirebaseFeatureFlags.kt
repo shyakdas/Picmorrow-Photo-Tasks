@@ -5,13 +5,15 @@ import com.google.firebase.remoteconfig.FirebaseRemoteConfig
 import com.google.firebase.remoteconfig.remoteConfigSettings
 import com.picmorrow.core.config.FeatureFlag
 import com.picmorrow.core.config.FeatureFlags
+import com.picmorrow.core.config.RemoteNumber
+import com.picmorrow.core.config.RemoteText
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlin.coroutines.resume
 
 /**
- * Reads [FeatureFlag]s from Firebase Remote Config, with in-app defaults so the app behaves the same
- * offline and on first launch. [minimumFetchIntervalSeconds] is 0 in debug builds so console changes
- * show up on the next launch, and 12 hours in release.
+ * Reads [FeatureFlag]s, [RemoteNumber]s and [RemoteText]s from Firebase Remote Config, with in-app
+ * defaults so the app behaves the same offline and on first launch. [minimumFetchIntervalSeconds] is 0
+ * in debug builds so console changes show up on the next launch, and 12 hours in release.
  */
 class FirebaseFeatureFlags(
     private val remoteConfig: FirebaseRemoteConfig,
@@ -21,10 +23,14 @@ class FirebaseFeatureFlags(
         remoteConfig.setConfigSettingsAsync(
             remoteConfigSettings { minimumFetchIntervalInSeconds = minimumFetchIntervalSeconds },
         )
-        remoteConfig.setDefaultsAsync(FeatureFlag.defaults())
+        remoteConfig.setDefaultsAsync(FeatureFlag.defaults() + RemoteNumber.defaults() + RemoteText.defaults())
     }
 
     override fun isEnabled(flag: FeatureFlag): Boolean = remoteConfig.getBoolean(flag.key)
+
+    override fun number(setting: RemoteNumber): Long = remoteConfig.getLong(setting.key)
+
+    override fun text(setting: RemoteText): String = remoteConfig.getString(setting.key)
 
     /** Fetches and activates new values; a failure (offline, throttled) keeps the current ones. */
     override suspend fun refresh() {

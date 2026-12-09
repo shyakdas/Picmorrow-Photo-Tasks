@@ -13,6 +13,7 @@ import com.picmorrow.core.firebase.FirebaseCrashReporter
 import com.picmorrow.core.firebase.FirebaseFeatureFlags
 import com.picmorrow.core.firebase.FirebasePerformanceMonitor
 import com.picmorrow.core.performance.PerformanceMonitor
+import com.picmorrow.feature.appupdate.domain.InstalledAppInfo
 import com.picmorrow.feature.camera.data.CameraPermissionRequestTracker
 import com.picmorrow.feature.phototasks.data.reading.MlKitPhotoTextReader
 import com.picmorrow.feature.phototasks.data.reminder.AndroidTaskReminderNotifier
@@ -38,9 +39,6 @@ import org.koin.dsl.module
 /** Background scope for reminder alarms and rescheduling; lives as long as the app process. */
 val ReminderScopeQualifier = named("reminder-scope")
 
-/** Background scope for app-wide startup work such as fetching Remote Config. */
-val AppScopeQualifier = named("app-scope")
-
 /** Remote Config refetch interval: every launch in debug builds, twice a day in release. */
 private const val ReleaseRemoteConfigFetchIntervalSeconds = 12L * 60 * 60
 
@@ -50,7 +48,6 @@ private const val ReleaseRemoteConfigFetchIntervalSeconds = 12L * 60 * 60
  * picmorrow-prod, through the google-services.json in `src/debug` and `src/release`.
  */
 internal val firebaseModule = module {
-    single(AppScopeQualifier) { CoroutineScope(SupervisorJob() + Dispatchers.IO) }
     single<AnalyticsTracker> { FirebaseAnalyticsTracker(FirebaseAnalytics.getInstance(androidContext())) }
     single<CrashReporter> { FirebaseCrashReporter(FirebaseCrashlytics.getInstance()) }
     single<PerformanceMonitor> { FirebasePerformanceMonitor(FirebasePerformance.getInstance()) }
@@ -84,6 +81,7 @@ val appModule = module {
     includes(sharedDataModule, sharedUiModule, reminderNotificationModule, firebaseModule)
 
     single { CameraPermissionRequestTracker(androidContext()) }
+    single { InstalledAppInfo.android(versionCode = BuildConfig.VERSION_CODE) }
 
     single(ReminderScopeQualifier) { CoroutineScope(SupervisorJob() + Dispatchers.IO) }
     single<TaskReminderScheduler> { AndroidTaskReminderScheduler(androidContext()) }

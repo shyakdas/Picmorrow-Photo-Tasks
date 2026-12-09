@@ -29,4 +29,25 @@ class FeatureFlagTest {
 
             FeatureFlag.entries.forEach { assertEquals(it.defaultValue, DefaultFeatureFlags.isEnabled(it)) }
         }
+
+    @Test
+    fun remoteNumberAndTextDefaultsListEverySettingByKey() {
+        RemoteNumber.entries.forEach { assertEquals(it.defaultValue, RemoteNumber.defaults()[it.key]) }
+        RemoteText.entries.forEach { assertEquals(it.defaultValue, RemoteText.defaults()[it.key]) }
+    }
+
+    @Test
+    fun everyRemoteKeyIsUniqueAcrossTypes() {
+        val keys = FeatureFlag.entries.map { it.key } + RemoteNumber.entries.map { it.key } +
+            RemoteText.entries.map { it.key }
+
+        assertEquals(keys.size, keys.toSet().size)
+        keys.forEach { assertTrue(it.matches(Regex("^[a-z][a-z0-9_]*$")), "bad key $it") }
+    }
+
+    @Test
+    fun defaultFeatureFlagsReturnNumberAndTextDefaults() {
+        RemoteNumber.entries.forEach { assertEquals(it.defaultValue, DefaultFeatureFlags.number(it)) }
+        RemoteText.entries.forEach { assertEquals(it.defaultValue, DefaultFeatureFlags.text(it)) }
+    }
 }

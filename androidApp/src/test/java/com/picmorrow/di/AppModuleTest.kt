@@ -1,6 +1,8 @@
 package com.picmorrow.di
 
 import android.content.Context
+import com.picmorrow.core.config.RemoteNumber
+import com.picmorrow.core.config.RemoteText
 import com.picmorrow.feature.taskdetails.presentation.TaskDetailsViewModel
 import kotlinx.coroutines.CoroutineScope
 import org.junit.Test
@@ -18,6 +20,10 @@ class AppModuleTest {
                 Context::class,
                 CoroutineScope::class,
                 Function0::class,
+                // InstalledAppInfo is built from BuildConfig, not injected.
+                Int::class,
+                RemoteNumber::class,
+                RemoteText::class,
             ),
             injections = injectedParameters(
                 definition<TaskDetailsViewModel>(Long::class),

@@ -1,6 +1,7 @@
 package com.picmorrow.di
 
 import com.picmorrow.core.data.local.AppDatabase
+import com.picmorrow.feature.appupdate.domain.CheckForceUpdateUseCase
 import com.picmorrow.feature.home.data.local.AiIntroPreferencesDataSource
 import com.picmorrow.feature.home.domain.repository.AiIntroRepository
 import com.picmorrow.feature.phototasks.data.repository.PhotoTaskRepositoryImpl
@@ -42,6 +43,7 @@ val sharedDataModule = module {
     single<AiIntroRepository> { AiIntroPreferencesDataSource(get()) }
 
     factoryOf(::HasPhotoTasksUseCase)
+    factoryOf(::CheckForceUpdateUseCase)
     factoryOf(::SavePhotoTaskUseCase)
     factoryOf(::SuggestTaskUseCase)
     factoryOf(::FindDeadlineUseCase)

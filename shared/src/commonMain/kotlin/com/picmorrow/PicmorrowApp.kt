@@ -9,6 +9,7 @@ import androidx.compose.runtime.remember
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.picmorrow.core.common.AppVersion
 import com.picmorrow.core.common.LocalAppVersion
+import com.picmorrow.feature.appupdate.presentation.screen.ForceUpdateScreen
 import com.picmorrow.feature.settings.domain.model.AppThemeMode
 import com.picmorrow.feature.settings.presentation.ThemeSettingsViewModel
 import com.picmorrow.navigation.AppDestination
@@ -65,8 +66,9 @@ fun PicmorrowApp(
     ) {
         PicmorrowTheme(darkTheme = darkTheme) {
             ProvideAdaptiveLayoutInfo {
-                when (uiState) {
+                when (val state = uiState) {
                     MainUiState.Loading -> Unit
+                    is MainUiState.UpdateRequired -> ForceUpdateScreen(storeUrl = state.storeUrl)
                     MainUiState.Introduction -> PicmorrowNavHost(
                         startDestination = AppDestination.Welcome.route,
                         deepLinkRoutes = routesToOpen,
