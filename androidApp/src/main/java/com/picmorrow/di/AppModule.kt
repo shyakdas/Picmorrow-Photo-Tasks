@@ -45,9 +45,9 @@ val AppScopeQualifier = named("app-scope")
 private const val ReleaseRemoteConfigFetchIntervalSeconds = 12L * 60 * 60
 
 /**
- * Firebase Analytics, Crashlytics, Remote Config and Performance Monitoring. Debug builds (`com.picmorrow.debug`) report to
- * the picmorrow-dev Firebase project and release builds to picmorrow-prod, through the
- * google-services.json in `src/debug` and `src/release`.
+ * Firebase Analytics, Crashlytics, Remote Config and Performance Monitoring. Debug builds
+ * (`com.picmorrow.debug`) report to the picmorrow-dev Firebase project and release builds to
+ * picmorrow-prod, through the google-services.json in `src/debug` and `src/release`.
  */
 internal val firebaseModule = module {
     single(AppScopeQualifier) { CoroutineScope(SupervisorJob() + Dispatchers.IO) }
