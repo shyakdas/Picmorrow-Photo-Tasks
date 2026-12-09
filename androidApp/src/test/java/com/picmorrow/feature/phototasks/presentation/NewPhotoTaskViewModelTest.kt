@@ -446,6 +446,35 @@ class NewPhotoTaskViewModelTest {
         )
     }
 
+    @Test
+    fun readingWithoutWordsHasNoSuggestedCategory() = runTest(dispatcher) {
+        val analytics = RecordingAnalytics()
+        val viewModel = readingViewModel(analytics = analytics) {
+            PhotoReading(1f, listOf(ReadTextLine("1234 5678", left = 0f, top = 0f, right = 1f, bottom = 0.1f)))
+        }
+
+        viewModel.readPhoto("/private/a.jpg", null)
+        advanceUntilIdle()
+
+        assertEquals("none", analytics.events.single().params["suggested_category"])
+    }
+
+    @Test
+    fun editedAiTitleIsLoggedAsNotKept() = runTest(dispatcher) {
+        val analytics = RecordingAnalytics()
+        val repository = RecordingRepository().apply { allowSave.complete(Unit) }
+        val viewModel = readingViewModel(analytics = analytics, repository = repository) { milkReading() }
+        viewModel.readPhoto("/private/a.jpg", TaskCategory.Buy)
+        advanceUntilIdle()
+
+        viewModel.save(draft().copy(title = "Get milk on the way home"))
+        advanceUntilIdle()
+
+        val created = analytics.events.last()
+        assertEquals("true", created.params["ai_suggested"])
+        assertEquals("false", created.params["ai_title_kept"])
+    }
+
     private fun milkReading() = PhotoReading(
         imageAspectRatio = 0.75f,
         lines = listOf(ReadTextLine("OAT MILK 1L", left = 0.1f, top = 0.3f, right = 0.9f, bottom = 0.4f)),
