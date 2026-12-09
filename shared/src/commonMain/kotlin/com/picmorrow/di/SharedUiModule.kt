@@ -5,6 +5,7 @@ import com.picmorrow.feature.appupdate.presentation.SoftUpdateViewModel
 import com.picmorrow.feature.camera.presentation.CameraViewModel
 import com.picmorrow.feature.home.presentation.HomeViewModel
 import com.picmorrow.feature.phototasks.presentation.NewPhotoTaskViewModel
+import com.picmorrow.feature.settings.presentation.PrivacySettingsViewModel
 import com.picmorrow.feature.settings.presentation.ThemeSettingsViewModel
 import com.picmorrow.feature.taskdetails.presentation.TaskDetailsViewModel
 import org.koin.core.module.dsl.viewModel
@@ -17,6 +18,7 @@ val sharedUiModule = module {
     viewModelOf(::HomeViewModel)
     viewModelOf(::NewPhotoTaskViewModel)
     viewModelOf(::ThemeSettingsViewModel)
+    viewModelOf(::PrivacySettingsViewModel)
     viewModelOf(::CameraViewModel)
     viewModelOf(::SoftUpdateViewModel)
     viewModel { (taskId: Long) -> TaskDetailsViewModel(taskId, get(), get(), analytics = get()) }

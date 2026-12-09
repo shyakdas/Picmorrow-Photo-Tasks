@@ -1,6 +1,7 @@
 package com.picmorrow.di
 
 import com.picmorrow.core.data.local.AppDatabase
+import com.picmorrow.core.privacy.TelemetryConsent
 import com.picmorrow.feature.appupdate.domain.CheckForceUpdateUseCase
 import com.picmorrow.feature.home.data.local.AiIntroPreferencesDataSource
 import com.picmorrow.feature.home.domain.repository.AiIntroRepository
@@ -13,8 +14,10 @@ import com.picmorrow.feature.phototasks.domain.repository.PhotoTaskRepository
 import com.picmorrow.feature.phototasks.domain.repository.PhotoTaskStatusRepository
 import com.picmorrow.feature.phototasks.domain.usecase.HasPhotoTasksUseCase
 import com.picmorrow.feature.phototasks.domain.usecase.SavePhotoTaskUseCase
+import com.picmorrow.feature.settings.data.local.DataSharingPreferencesDataSource
 import com.picmorrow.feature.settings.data.local.ThemePreferencesDataSource
 import com.picmorrow.feature.settings.data.repository.ThemePreferenceRepositoryImpl
+import com.picmorrow.feature.settings.domain.repository.DataSharingRepository
 import com.picmorrow.feature.settings.domain.repository.ThemePreferenceRepository
 import com.picmorrow.feature.settings.domain.usecase.ObserveThemeModeUseCase
 import com.picmorrow.feature.settings.domain.usecase.SetThemeModeUseCase
@@ -41,6 +44,7 @@ val sharedDataModule = module {
     singleOf(::ThemePreferenceRepositoryImpl)
     single<ThemePreferenceRepository> { get<ThemePreferenceRepositoryImpl>() }
     single<AiIntroRepository> { AiIntroPreferencesDataSource(get()) }
+    single<DataSharingRepository> { DataSharingPreferencesDataSource(get()) }
 
     factoryOf(::HasPhotoTasksUseCase)
     factoryOf(::CheckForceUpdateUseCase)
@@ -49,6 +53,7 @@ val sharedDataModule = module {
     factoryOf(::FindDeadlineUseCase)
     factoryOf(::ObserveThemeModeUseCase)
     factoryOf(::SetThemeModeUseCase)
+    factoryOf(::TelemetryConsent)
 }
 
 /** Database, settings DataStore and [com.picmorrow.feature.phototasks.domain.photo.PhotoFileChecker]. */

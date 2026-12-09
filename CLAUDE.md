@@ -143,5 +143,8 @@ New Task form, shared list UI), taskdetails, settings. Inside a feature: `data/`
   Release signing via env vars `KEYSTORE_PATH`, `RELEASE_KEYSTORE_PASSWORD`, `RELEASE_KEY_ALIAS`, `RELEASE_KEY_PASSWORD`.
 - Play listing: `fastlane/metadata/`, `docs/play-store-release-checklist.md`; privacy page `docs/privacy-policy.html`.
 - Agent skills: `.claude/skills/` (project workflows) and `.agents/skills/` (Google Android skills).
-- There is no networking in the app. Photo text reading (`PhotoTextReader`) runs on the device:
-  ML Kit bundled text recognition on Android, Apple Vision on iOS.
+- The app's only network traffic is Firebase (Analytics, Crashlytics, Performance, Remote Config) and Play
+  in-app updates; usage data and crash reports can be turned off in Settings > Privacy (`DataSharingRepository`,
+  `TelemetryConsent`). Events: `docs/analytics-events.md`. Never send photo text, titles or notes.
+- Photo text reading (`PhotoTextReader`) runs on the device: ML Kit bundled text recognition on Android,
+  Apple Vision on iOS.
