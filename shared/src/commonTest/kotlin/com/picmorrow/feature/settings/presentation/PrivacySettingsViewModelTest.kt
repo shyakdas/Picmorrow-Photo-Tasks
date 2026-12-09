@@ -6,6 +6,7 @@ import com.picmorrow.core.performance.NoOpPerformanceMonitor
 import com.picmorrow.core.privacy.TelemetryConsent
 import com.picmorrow.feature.settings.domain.model.DataSharing
 import com.picmorrow.feature.settings.domain.repository.DataSharingRepository
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -69,6 +70,16 @@ class PrivacySettingsViewModelTest {
         val viewModel = viewModel(FakeRepository(failure = IllegalStateException("Disk full")))
 
         viewModel.setUsageData(false)
+        advanceUntilIdle()
+
+        assertEquals(null, analytics.collectionEnabled)
+    }
+
+    @Test
+    fun aCancelledSaveLeavesCollectionUntouched() = runTest(dispatcher) {
+        val viewModel = viewModel(FakeRepository(failure = CancellationException("Screen closed")))
+
+        viewModel.setCrashReports(false)
         advanceUntilIdle()
 
         assertEquals(null, analytics.collectionEnabled)

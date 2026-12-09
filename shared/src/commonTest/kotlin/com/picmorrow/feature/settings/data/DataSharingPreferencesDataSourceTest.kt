@@ -26,4 +26,13 @@ class DataSharingPreferencesDataSourceTest {
         dataSource.setUsageData(true)
         assertEquals(DataSharing(usageData = true, crashReports = false), dataSource.dataSharing.first())
     }
+
+    @Test
+    fun crashReportsCanBeOffWhileUsageDataIsUnset() = runTest {
+        val dataSource = DataSharingPreferencesDataSource(InMemoryPreferencesDataStore())
+
+        dataSource.setCrashReports(false)
+
+        assertEquals(DataSharing(usageData = true, crashReports = false), dataSource.dataSharing.first())
+    }
 }
