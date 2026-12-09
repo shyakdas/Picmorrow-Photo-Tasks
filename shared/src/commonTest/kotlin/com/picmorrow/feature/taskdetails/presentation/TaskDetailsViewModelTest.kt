@@ -7,6 +7,8 @@ import com.picmorrow.core.analytics.RecordingAnalyticsTracker
 import com.picmorrow.feature.phototasks.domain.model.PhotoTask
 import com.picmorrow.feature.phototasks.domain.model.TaskCategory
 import com.picmorrow.feature.phototasks.domain.repository.PhotoTaskDetailsRepository
+import com.picmorrow.feature.review.domain.NoReviewMoments
+import com.picmorrow.feature.review.domain.ReviewMoments
 import com.picmorrow.feature.taskdetails.domain.GalleryAccessDeniedException
 import com.picmorrow.feature.taskdetails.domain.TaskPhotoStorage
 import com.picmorrow.feature.taskdetails.presentation.model.TaskDetailsUiState
@@ -74,6 +76,18 @@ class TaskDetailsViewModelTest {
         assertNull(repository.deletedId)
         assertNull(storage.savedPath)
         assertNull(storage.deletedPath)
+    }
+
+    @Test
+    fun completingATaskIsAReviewMoment() = runTest(dispatcher) {
+        var moments = 0
+        val viewModel = viewModel(FakeDetailsRepository(task()), reviewMoments = { moments++ })
+        advanceUntilIdle()
+
+        viewModel.completeForReview()
+        advanceUntilIdle()
+
+        assertEquals(1, moments)
     }
 
     @Test
@@ -382,7 +396,15 @@ class TaskDetailsViewModelTest {
         repository: FakeDetailsRepository,
         storage: FakePhotoStorage = FakePhotoStorage(),
         analytics: AnalyticsTracker = NoOpAnalyticsTracker,
-    ) = TaskDetailsViewModel(7, repository, storage, currentTimeMillis = { 9_000L }, analytics = analytics)
+        reviewMoments: ReviewMoments = NoReviewMoments,
+    ) = TaskDetailsViewModel(
+        7,
+        repository,
+        storage,
+        currentTimeMillis = { 9_000L },
+        analytics = analytics,
+        reviewMoments = reviewMoments,
+    )
 
     private fun task() = PhotoTask(7, "/photo.jpg", TaskCategory.Parking, "Find car", "Near lift", null, null, 1_000L)
 

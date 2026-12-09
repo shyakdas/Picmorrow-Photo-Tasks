@@ -14,6 +14,10 @@ import com.picmorrow.feature.phototasks.domain.repository.PhotoTaskRepository
 import com.picmorrow.feature.phototasks.domain.repository.PhotoTaskStatusRepository
 import com.picmorrow.feature.phototasks.domain.usecase.HasPhotoTasksUseCase
 import com.picmorrow.feature.phototasks.domain.usecase.SavePhotoTaskUseCase
+import com.picmorrow.feature.review.data.local.ReviewHistoryPreferencesDataSource
+import com.picmorrow.feature.review.domain.AskForReviewUseCase
+import com.picmorrow.feature.review.domain.ReviewHistoryRepository
+import com.picmorrow.feature.review.domain.ReviewMoments
 import com.picmorrow.feature.settings.data.local.DataSharingPreferencesDataSource
 import com.picmorrow.feature.settings.data.local.ThemePreferencesDataSource
 import com.picmorrow.feature.settings.data.repository.ThemePreferenceRepositoryImpl
@@ -45,6 +49,7 @@ val sharedDataModule = module {
     single<ThemePreferenceRepository> { get<ThemePreferenceRepositoryImpl>() }
     single<AiIntroRepository> { AiIntroPreferencesDataSource(get()) }
     single<DataSharingRepository> { DataSharingPreferencesDataSource(get()) }
+    single<ReviewHistoryRepository> { ReviewHistoryPreferencesDataSource(get()) }
 
     factoryOf(::HasPhotoTasksUseCase)
     factoryOf(::CheckForceUpdateUseCase)
@@ -54,6 +59,8 @@ val sharedDataModule = module {
     factoryOf(::ObserveThemeModeUseCase)
     factoryOf(::SetThemeModeUseCase)
     factoryOf(::TelemetryConsent)
+    // The platform module provides ReviewPrompter (Play in-app review / StoreKit).
+    factory<ReviewMoments> { AskForReviewUseCase(get(), get(), get(), get()) }
 }
 
 /** Database, settings DataStore and [com.picmorrow.feature.phototasks.domain.photo.PhotoFileChecker]. */

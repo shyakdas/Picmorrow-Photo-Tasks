@@ -1,6 +1,7 @@
 package com.picmorrow.di
 
 import com.google.android.play.core.appupdate.AppUpdateManagerFactory
+import com.google.android.play.core.review.ReviewManagerFactory
 import com.google.firebase.analytics.FirebaseAnalytics
 import com.google.firebase.crashlytics.FirebaseCrashlytics
 import com.google.firebase.perf.FirebasePerformance
@@ -29,6 +30,8 @@ import com.picmorrow.feature.phototasks.data.reminder.TaskReminderNotificationPu
 import com.picmorrow.feature.phototasks.data.reminder.TaskReminderRescheduler
 import com.picmorrow.feature.phototasks.domain.reading.PhotoTextReader
 import com.picmorrow.feature.phototasks.domain.reminder.TaskReminderScheduler
+import com.picmorrow.feature.review.data.PlayReviewPrompter
+import com.picmorrow.feature.review.domain.ReviewPrompter
 import com.picmorrow.feature.taskdetails.data.AndroidTaskPhotoStorage
 import com.picmorrow.feature.taskdetails.domain.TaskPhotoStorage
 import kotlinx.coroutines.CoroutineScope
@@ -88,6 +91,8 @@ val appModule = module {
     single { InstalledAppInfo.android(versionCode = BuildConfig.VERSION_CODE) }
     single { PlayInAppUpdateController(AppUpdateManagerFactory.create(androidContext())) }
     single<SoftUpdateController> { get<PlayInAppUpdateController>() }
+    single { PlayReviewPrompter(ReviewManagerFactory.create(androidContext())) }
+    single<ReviewPrompter> { get<PlayReviewPrompter>() }
 
     single(ReminderScopeQualifier) { CoroutineScope(SupervisorJob() + Dispatchers.IO) }
     single<TaskReminderScheduler> { AndroidTaskReminderScheduler(androidContext()) }

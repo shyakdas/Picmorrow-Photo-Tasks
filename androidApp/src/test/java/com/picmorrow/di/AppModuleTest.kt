@@ -2,6 +2,7 @@ package com.picmorrow.di
 
 import android.content.Context
 import com.google.android.play.core.appupdate.AppUpdateManager
+import com.google.android.play.core.review.ReviewManager
 import com.picmorrow.core.config.RemoteNumber
 import com.picmorrow.core.config.RemoteText
 import com.picmorrow.feature.taskdetails.presentation.TaskDetailsViewModel
@@ -27,6 +28,8 @@ class AppModuleTest {
                 RemoteText::class,
                 // Made by AppUpdateManagerFactory, not injected.
                 AppUpdateManager::class,
+                // Made by ReviewManagerFactory, not injected.
+                ReviewManager::class,
             ),
             injections = injectedParameters(
                 definition<TaskDetailsViewModel>(Long::class),

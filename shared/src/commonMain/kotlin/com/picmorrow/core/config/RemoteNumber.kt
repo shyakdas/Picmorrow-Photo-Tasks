@@ -13,6 +13,9 @@ enum class RemoteNumber(val key: String, val defaultValue: Long) {
 
     /** iOS builds below this CFBundleVersion are offered an optional update. 0 = never offer. */
     LatestVersionCodeIos(key = "latest_version_code_ios", defaultValue = 0L),
+
+    /** How many tasks the user must have completed before the rating prompt may appear. */
+    ReviewPromptMinCompletedTasks(key = "review_prompt_min_completed_tasks", defaultValue = 3L),
     ;
 
     companion object {

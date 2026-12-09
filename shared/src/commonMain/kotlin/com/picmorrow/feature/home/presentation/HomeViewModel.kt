@@ -9,6 +9,8 @@ import com.picmorrow.core.analytics.NoOpAnalyticsTracker
 import com.picmorrow.feature.home.domain.repository.AiIntroRepository
 import com.picmorrow.feature.home.presentation.model.HomeContentState
 import com.picmorrow.feature.phototasks.domain.repository.PhotoTaskListingRepository
+import com.picmorrow.feature.review.domain.NoReviewMoments
+import com.picmorrow.feature.review.domain.ReviewMoments
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -25,6 +27,7 @@ class HomeViewModel(
     private val repository: PhotoTaskListingRepository,
     private val aiIntroRepository: AiIntroRepository,
     private val analytics: AnalyticsTracker = NoOpAnalyticsTracker,
+    private val reviewMoments: ReviewMoments = NoReviewMoments,
 ) : ViewModel() {
     val contentState = combine(repository.observeActive(), repository.observeCompleted()) { active, completed ->
         HomeContentState(activeTasks = active, completedTasks = completed)
@@ -81,6 +84,7 @@ class HomeViewModel(
             try {
                 repository.complete(id, Clock.System.now().toEpochMilliseconds())
                 analytics.logEvent(AnalyticsEvent.TaskCompleted(source = AnalyticsEvent.Source.Home))
+                reviewMoments.onTaskCompleted()
             } catch (exception: CancellationException) {
                 throw exception
             } catch (exception: Exception) {

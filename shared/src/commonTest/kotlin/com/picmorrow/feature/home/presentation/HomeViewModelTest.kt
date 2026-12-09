@@ -150,6 +150,21 @@ class HomeViewModelTest {
     }
 
     @Test
+    fun completingATaskIsAReviewMoment() = runTest(dispatcher) {
+        var moments = 0
+        val viewModel = HomeViewModel(
+            FakeListingRepository(),
+            FakeAiIntroRepository(seen = true),
+            reviewMoments = { moments++ },
+        )
+
+        viewModel.complete(7)
+        advanceUntilIdle()
+
+        assertEquals(1, moments)
+    }
+
+    @Test
     fun failedCompletionIsNotLogged() = runTest(dispatcher) {
         val analytics = RecordingAnalyticsTracker()
         val repository = FakeListingRepository(completionError = IllegalStateException("Database unavailable"))

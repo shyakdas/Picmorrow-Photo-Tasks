@@ -24,6 +24,8 @@ import com.picmorrow.feature.appupdate.domain.SoftUpdateController
 import com.picmorrow.feature.phototasks.data.reminder.IosTaskReminderScheduler
 import com.picmorrow.feature.phototasks.domain.reminder.TaskReminderScheduler
 import com.picmorrow.feature.phototasks.domain.repository.PhotoTaskListingRepository
+import com.picmorrow.feature.review.data.IosReviewPrompter
+import com.picmorrow.feature.review.domain.ReviewPrompter
 import com.picmorrow.feature.taskdetails.data.IosTaskPhotoStorage
 import com.picmorrow.feature.taskdetails.domain.TaskPhotoStorage
 import kotlinx.coroutines.CancellationException
@@ -59,6 +61,7 @@ object PicmorrowIos {
         single<SoftUpdateController> {
             RemoteConfigSoftUpdateController(featureFlags = get(), installedVersionCode = bundleVersion().code)
         }
+        single<ReviewPrompter> { IosReviewPrompter() }
     }
 
     /**
