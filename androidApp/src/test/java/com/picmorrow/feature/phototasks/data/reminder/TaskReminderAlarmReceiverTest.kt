@@ -33,7 +33,10 @@ class TaskReminderAlarmReceiverTest {
                 module {
                     single {
                         TaskReminderAlarmHandler(
-                            delivery = TaskReminderDelivery(dao, notificationPublisher = { taskId, title -> shown += taskId to title }),
+                            delivery = TaskReminderDelivery(
+                                dao = dao,
+                                notificationPublisher = { taskId, title -> shown += taskId to title },
+                            ),
                             // Unconfined runs the work right away, so the test can check it at once.
                             scope = CoroutineScope(Dispatchers.Unconfined),
                         )
