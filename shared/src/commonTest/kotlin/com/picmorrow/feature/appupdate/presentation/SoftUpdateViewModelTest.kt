@@ -1,5 +1,7 @@
 package com.picmorrow.feature.appupdate.presentation
 
+import com.picmorrow.core.analytics.AnalyticsEvent
+import com.picmorrow.core.analytics.RecordingAnalyticsTracker
 import com.picmorrow.feature.appupdate.domain.NoSoftUpdates
 import com.picmorrow.feature.appupdate.domain.SoftUpdateController
 import com.picmorrow.feature.appupdate.domain.SoftUpdateState
@@ -29,6 +31,28 @@ class SoftUpdateViewModelTest {
         viewModel.onLater()
 
         assertEquals(SoftUpdateState.None, viewModel.state.value)
+    }
+
+    @Test
+    fun logsTheBannerOnceAndEachChoice() {
+        val analytics = RecordingAnalyticsTracker()
+        val viewModel = SoftUpdateViewModel(RecordingController(), analytics)
+
+        viewModel.onShown()
+        viewModel.onShown()
+        viewModel.onUpdate()
+        viewModel.onRestart()
+        viewModel.onLater()
+
+        assertEquals(
+            listOf<AnalyticsEvent>(
+                AnalyticsEvent.SoftUpdateShown,
+                AnalyticsEvent.SoftUpdateAccepted,
+                AnalyticsEvent.SoftUpdateRestarted,
+                AnalyticsEvent.SoftUpdateLater,
+            ),
+            analytics.events,
+        )
     }
 
     private class RecordingController : SoftUpdateController {

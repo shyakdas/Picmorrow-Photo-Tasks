@@ -3,6 +3,7 @@ package com.picmorrow.app
 import androidx.compose.ui.window.ComposeUIViewController
 import co.touchlab.kermit.Logger
 import com.picmorrow.PicmorrowApp
+import com.picmorrow.core.analytics.AnalyticsEvent
 import com.picmorrow.core.analytics.AnalyticsTracker
 import com.picmorrow.core.analytics.NoOpAnalyticsTracker
 import com.picmorrow.core.common.AppVersion
@@ -155,6 +156,10 @@ object PicmorrowIos {
         koin.get<CoroutineScope>().launch {
             try {
                 koin.get<PhotoTaskListingRepository>().complete(taskId, Clock.System.now().toEpochMilliseconds())
+                koin.get<AnalyticsTracker>().run {
+                    logEvent(AnalyticsEvent.ReminderMarkedDoneFromNotification)
+                    logEvent(AnalyticsEvent.TaskCompleted(source = AnalyticsEvent.Source.Notification))
+                }
             } catch (exception: CancellationException) {
                 throw exception
             } catch (exception: Exception) {

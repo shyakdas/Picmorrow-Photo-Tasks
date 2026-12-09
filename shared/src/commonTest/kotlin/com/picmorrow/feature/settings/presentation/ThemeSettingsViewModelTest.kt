@@ -1,5 +1,9 @@
 package com.picmorrow.feature.settings.presentation
 
+import com.picmorrow.core.analytics.AnalyticsEvent
+import com.picmorrow.core.analytics.AnalyticsTracker
+import com.picmorrow.core.analytics.NoOpAnalyticsTracker
+import com.picmorrow.core.analytics.RecordingAnalyticsTracker
 import com.picmorrow.feature.settings.domain.model.AppThemeMode
 import com.picmorrow.feature.settings.domain.usecase.FakeThemePreferenceRepository
 import com.picmorrow.feature.settings.domain.usecase.ObserveThemeModeUseCase
@@ -69,8 +73,22 @@ class ThemeSettingsViewModelTest {
         assertEquals(AppThemeMode.Dark, viewModel.uiState.value.selectedThemeMode)
     }
 
-    private fun viewModel(repository: FakeThemePreferenceRepository) = ThemeSettingsViewModel(
+    @Test
+    fun themeChangeIsLogged() = runTest(dispatcher) {
+        val analytics = RecordingAnalyticsTracker()
+        val viewModel = viewModel(FakeThemePreferenceRepository(), analytics)
+
+        viewModel.setThemeMode(AppThemeMode.Dark)
+
+        assertEquals(listOf<AnalyticsEvent>(AnalyticsEvent.ThemeChanged(mode = "dark")), analytics.events)
+    }
+
+    private fun viewModel(
+        repository: FakeThemePreferenceRepository,
+        analytics: AnalyticsTracker = NoOpAnalyticsTracker,
+    ) = ThemeSettingsViewModel(
         observeThemeModeUseCase = ObserveThemeModeUseCase(repository),
         setThemeModeUseCase = SetThemeModeUseCase(repository),
+        analytics = analytics,
     )
 }

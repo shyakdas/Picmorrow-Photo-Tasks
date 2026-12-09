@@ -16,7 +16,7 @@ class TaskReminderAlarmHandlerTest {
     private val shown = mutableListOf<Pair<Long, String>>()
     private val scope = TestScope(StandardTestDispatcher())
     private val handler = TaskReminderAlarmHandler(
-        delivery = TaskReminderDelivery(dao) { taskId, title -> shown += taskId to title },
+        delivery = TaskReminderDelivery(dao, notificationPublisher = { taskId, title -> shown += taskId to title }),
         scope = scope,
     )
 

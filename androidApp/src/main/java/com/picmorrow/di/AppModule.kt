@@ -76,6 +76,7 @@ internal val reminderNotificationModule = module {
             notificationCanceller = get(),
             scope = CoroutineScope(SupervisorJob() + Dispatchers.IO),
             nowMillis = System::currentTimeMillis,
+            analytics = get(),
         )
     }
 }

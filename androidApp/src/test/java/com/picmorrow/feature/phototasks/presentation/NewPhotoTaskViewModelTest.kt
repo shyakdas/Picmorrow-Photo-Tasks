@@ -1,6 +1,8 @@
 package com.picmorrow.feature.phototasks.presentation
 
 import android.util.Log
+import com.picmorrow.core.analytics.AnalyticsEvent
+import com.picmorrow.core.analytics.AnalyticsTracker
 import com.picmorrow.core.crash.CrashReporter
 import com.picmorrow.core.performance.PerformanceMonitor
 import com.picmorrow.core.performance.PerformanceTrace
@@ -340,23 +342,177 @@ class NewPhotoTaskViewModelTest {
         }
     }
 
+    @Test
+    fun readingResultsAreLoggedWithoutTheText() = runTest(dispatcher) {
+        Mockito.mockStatic(Log::class.java).use {
+            val analytics = RecordingAnalytics()
+            val found = readingViewModel(analytics = analytics) { milkReading() }
+            val empty = readingViewModel(analytics = analytics) { PhotoReading(1f, emptyList()) }
+            val broken = readingViewModel(analytics = analytics) { throw IllegalStateException("Unreadable") }
+
+            found.readPhoto("/private/a.jpg", TaskCategory.Buy)
+            empty.readPhoto("/private/b.jpg", null)
+            broken.readPhoto("/private/c.jpg", null)
+            advanceUntilIdle()
+
+            assertEquals(listOf("found", "nothing", "error"), analytics.events.map { it.params["result"] })
+            assertEquals("1-5", analytics.events.first().params["lines"])
+            assertTrue(analytics.events.all { it.name == "photo_text_read" })
+        }
+    }
+
+    @Test
+    fun savedTaskIsLoggedWithWhetherTheAiTitleWasKept() = runTest(dispatcher) {
+        val analytics = RecordingAnalytics()
+        val repository = RecordingRepository().apply { allowSave.complete(Unit) }
+        val viewModel = readingViewModel(analytics = analytics, repository = repository) { milkReading() }
+        viewModel.readPhoto("/private/a.jpg", TaskCategory.Buy)
+        advanceUntilIdle()
+
+        viewModel.save(draft().copy(category = TaskCategory.Buy, title = "Buy oat milk 1L", notes = ""))
+        advanceUntilIdle()
+
+        assertEquals(
+            AnalyticsEvent.TaskCreated(
+                category = "Buy",
+                aiSuggested = true,
+                aiTitleKept = true,
+                hasReminder = true,
+                hasNotes = false,
+                deadlineSuggested = false,
+            ),
+            analytics.events.last(),
+        )
+    }
+
+    @Test
+    fun blankTitleFailedSaveAndDiscardAreLogged() = runTest(dispatcher) {
+        Mockito.mockStatic(Log::class.java).use {
+            val analytics = RecordingAnalytics()
+            val failing = RecordingRepository().apply { failure = IllegalStateException("Storage full") }
+            val viewModel = newViewModel(failing, analytics = analytics)
+
+            viewModel.save(draft().copy(title = " "))
+            viewModel.save(draft())
+            advanceUntilIdle()
+            viewModel.discardCapture("/private/capture.jpg", NewPhotoTaskExitAction.Retake)
+            advanceUntilIdle()
+
+            assertEquals(
+                listOf(
+                    AnalyticsEvent.TaskTitleMissing,
+                    AnalyticsEvent.TaskSaveFailed,
+                    AnalyticsEvent.TaskDiscarded("retake"),
+                ),
+                analytics.events,
+            )
+        }
+    }
+
+    @Test
+    fun readingWithADeadlineButNoWordsIsLogged() = runTest(dispatcher) {
+        val analytics = RecordingAnalytics()
+        val date = java.time.LocalDate.now().plusDays(30)
+        val text = "Best before %02d/%02d/%d".format(date.dayOfMonth, date.monthValue, date.year)
+        val viewModel = readingViewModel(analytics = analytics) {
+            PhotoReading(1f, listOf(ReadTextLine(text, left = 0f, top = 0f, right = 1f, bottom = 0.1f)))
+        }
+
+        viewModel.readPhoto("/private/a.jpg", null)
+        advanceUntilIdle()
+
+        assertEquals("true", analytics.events.single().params["deadline_found"])
+    }
+
+    @Test
+    fun taskSavedWithoutAReadingIsLoggedAsNotSuggested() = runTest(dispatcher) {
+        val analytics = RecordingAnalytics()
+        val repository = RecordingRepository().apply { allowSave.complete(Unit) }
+        val viewModel = newViewModel(repository, analytics = analytics)
+
+        viewModel.save(draft().copy(reminderAtMillis = null))
+        advanceUntilIdle()
+
+        assertEquals(
+            AnalyticsEvent.TaskCreated(
+                category = "Parking",
+                aiSuggested = false,
+                aiTitleKept = false,
+                hasReminder = false,
+                hasNotes = true,
+                deadlineSuggested = false,
+            ),
+            analytics.events.single(),
+        )
+    }
+
+    @Test
+    fun readingWithoutWordsHasNoSuggestedCategory() = runTest(dispatcher) {
+        val analytics = RecordingAnalytics()
+        val viewModel = readingViewModel(analytics = analytics) {
+            PhotoReading(1f, listOf(ReadTextLine("1234 5678", left = 0f, top = 0f, right = 1f, bottom = 0.1f)))
+        }
+
+        viewModel.readPhoto("/private/a.jpg", null)
+        advanceUntilIdle()
+
+        assertEquals("none", analytics.events.single().params["suggested_category"])
+    }
+
+    @Test
+    fun editedAiTitleIsLoggedAsNotKept() = runTest(dispatcher) {
+        val analytics = RecordingAnalytics()
+        val repository = RecordingRepository().apply { allowSave.complete(Unit) }
+        val viewModel = readingViewModel(analytics = analytics, repository = repository) { milkReading() }
+        viewModel.readPhoto("/private/a.jpg", TaskCategory.Buy)
+        advanceUntilIdle()
+
+        viewModel.save(draft().copy(title = "Get milk on the way home"))
+        advanceUntilIdle()
+
+        val created = analytics.events.last()
+        assertEquals("true", created.params["ai_suggested"])
+        assertEquals("false", created.params["ai_title_kept"])
+    }
+
+    private fun milkReading() = PhotoReading(
+        imageAspectRatio = 0.75f,
+        lines = listOf(ReadTextLine("OAT MILK 1L", left = 0.1f, top = 0.3f, right = 0.9f, bottom = 0.4f)),
+    )
+
+    private class RecordingAnalytics : AnalyticsTracker {
+        val events = mutableListOf<AnalyticsEvent>()
+
+        override fun logEvent(event: AnalyticsEvent) {
+            events += event
+        }
+
+        override fun logScreen(screenName: String) = Unit
+
+        override fun setCollectionEnabled(enabled: Boolean) = Unit
+    }
+
     private fun readingViewModel(
         crashReporter: CrashReporter = RecordingCrashReporter(),
         performance: PerformanceMonitor = RecordingPerformanceMonitor(),
+        analytics: AnalyticsTracker = RecordingAnalytics(),
+        repository: PhotoTaskRepository = RecordingRepository(),
         reader: PhotoTextReader,
     ) = NewPhotoTaskViewModel(
-        SavePhotoTaskUseCase(RecordingRepository(), FilePhotoChecker),
+        SavePhotoTaskUseCase(repository, FilePhotoChecker),
         RecordingPhotoStorage(),
         reader,
         SuggestTaskUseCase(),
         crashReporter = crashReporter,
         performance = performance,
+        analytics = analytics,
     )
 
     private fun newViewModel(
         repository: PhotoTaskRepository,
         photoStorage: TaskPhotoStorage = RecordingPhotoStorage(),
-    ) = NewPhotoTaskViewModel(SavePhotoTaskUseCase(repository, FilePhotoChecker), photoStorage)
+        analytics: AnalyticsTracker = RecordingAnalytics(),
+    ) = NewPhotoTaskViewModel(SavePhotoTaskUseCase(repository, FilePhotoChecker), photoStorage, analytics = analytics)
 
     private fun draft(): PhotoTaskDraft {
         val photo = File(temporaryFolder.root, "capture.jpg").apply { writeBytes(byteArrayOf(1)) }

@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -13,6 +14,7 @@ import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.picmorrow.core.common.AppVersion
 import com.picmorrow.core.common.LocalAppVersion
+import com.picmorrow.feature.appupdate.domain.SoftUpdateState
 import com.picmorrow.feature.appupdate.presentation.SoftUpdateViewModel
 import com.picmorrow.feature.appupdate.presentation.components.SoftUpdateBanner
 import com.picmorrow.feature.appupdate.presentation.screen.ForceUpdateScreen
@@ -77,7 +79,10 @@ fun PicmorrowApp(
                 Box(modifier = Modifier.fillMaxSize()) {
                     when (val state = uiState) {
                         MainUiState.Loading -> Unit
-                        is MainUiState.UpdateRequired -> ForceUpdateScreen(storeUrl = state.storeUrl)
+                        is MainUiState.UpdateRequired -> ForceUpdateScreen(
+                            storeUrl = state.storeUrl,
+                            onUpdateClick = mainViewModel::onForceUpdateTapped,
+                        )
                         MainUiState.Introduction -> PicmorrowNavHost(
                             startDestination = AppDestination.Welcome.route,
                             deepLinkRoutes = routesToOpen,
@@ -89,6 +94,9 @@ fun PicmorrowApp(
                     }
                     // The optional update offer never covers the blocking update screen.
                     if (uiState == MainUiState.Home || uiState == MainUiState.Introduction) {
+                        LaunchedEffect(softUpdateState is SoftUpdateState.Available) {
+                            if (softUpdateState is SoftUpdateState.Available) softUpdateViewModel.onShown()
+                        }
                         SoftUpdateBanner(
                             state = softUpdateState,
                             onUpdate = softUpdateViewModel::onUpdate,

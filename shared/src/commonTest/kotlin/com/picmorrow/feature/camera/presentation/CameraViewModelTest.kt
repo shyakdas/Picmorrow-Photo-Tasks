@@ -1,5 +1,7 @@
 package com.picmorrow.feature.camera.presentation
 
+import com.picmorrow.core.analytics.AnalyticsEvent
+import com.picmorrow.core.analytics.RecordingAnalyticsTracker
 import com.picmorrow.feature.phototasks.presentation.common.model.PhotoTaskCategory
 import com.picmorrow.resources.Res
 import com.picmorrow.resources.camera_photo_failed
@@ -12,6 +14,28 @@ import kotlin.test.assertTrue
 
 class CameraViewModelTest {
     private val viewModel = CameraViewModel()
+
+    @Test
+    fun logsFlashCategoryAndCaptureEvents() {
+        val analytics = RecordingAnalyticsTracker()
+        val viewModel = CameraViewModel(analytics)
+
+        viewModel.toggleFlash()
+        viewModel.selectCategory(PhotoTaskCategory.Buy)
+        viewModel.onPhotoCaptured()
+        viewModel.selectCategory(PhotoTaskCategory.Buy)
+        viewModel.onPhotoCaptureFailed()
+
+        assertEquals(
+            listOf<AnalyticsEvent>(
+                AnalyticsEvent.CameraFlashToggled(enabled = true),
+                AnalyticsEvent.CameraCategorySelected(category = "Buy"),
+                AnalyticsEvent.PhotoCaptured(category = "Buy"),
+                AnalyticsEvent.PhotoCaptureFailed,
+            ),
+            analytics.events,
+        )
+    }
 
     @Test
     fun uiState_defaultsToNoCategoryAndFlashOff() {

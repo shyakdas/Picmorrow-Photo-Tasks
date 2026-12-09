@@ -21,6 +21,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import androidx.savedstate.read
+import com.picmorrow.core.analytics.AnalyticsEvent
 import com.picmorrow.core.analytics.AnalyticsTracker
 import com.picmorrow.core.analytics.screenNameForRoute
 import com.picmorrow.feature.camera.presentation.screen.CameraRoute
@@ -53,12 +54,15 @@ fun PicmorrowNavHost(
 ) {
     // Routes to open on top of the start screen: a shortcut or reminder tap at launch, or a reminder
     // tapped while the app is open on iOS.
+    val analytics = koinInject<AnalyticsTracker>()
     LaunchedEffect(navController, deepLinkRoutes) {
-        deepLinkRoutes.collect { route -> navController.navigate(route) { launchSingleTop = true } }
+        deepLinkRoutes.collect { route ->
+            screenNameForRoute(route)?.let { screen -> analytics.logEvent(AnalyticsEvent.DeepLinkOpened(screen)) }
+            navController.navigate(route) { launchSingleTop = true }
+        }
     }
 
     // One screen_view per destination, named by its route pattern (no task ids or photo paths).
-    val analytics = koinInject<AnalyticsTracker>()
     LaunchedEffect(navController, analytics) {
         navController.currentBackStackEntryFlow.collect { entry ->
             screenNameForRoute(entry.destination.route)?.let(analytics::logScreen)
@@ -85,7 +89,7 @@ fun PicmorrowNavHost(
                         popEnterTransition = transitions.popEnter,
                         popExitTransition = transitions.popExit,
                     ) {
-                        appDestinations(navController)
+                        appDestinations(navController, analytics)
                     }
                 }
             }
@@ -94,31 +98,21 @@ fun PicmorrowNavHost(
     }
 }
 
-private fun NavGraphBuilder.appDestinations(navController: NavHostController) {
-    animatedComposable(AppDestination.Welcome.route) {
-        WelcomeRoute(
-            onTakeFirstPhotoClick = {
-                navController.navigate(AppDestination.Camera.route)
-            },
-            onExploreFirstClick = {
-                navController.navigate(AppDestination.Home.route) {
-                    popUpTo(AppDestination.Welcome.route) {
-                        inclusive = true
-                    }
-                }
-            },
-        )
-    }
+private fun NavGraphBuilder.appDestinations(navController: NavHostController, analytics: AnalyticsTracker) {
+    welcomeDestination(navController, analytics)
 
     animatedComposable(AppDestination.Home.route) {
         HomeRoute(
             onTakePhotoClick = {
+                analytics.logEvent(AnalyticsEvent.CameraOpened(AnalyticsEvent.Source.Home))
                 navController.navigate(AppDestination.Camera.route)
             },
             onSettingsClick = {
+                analytics.logEvent(AnalyticsEvent.SettingsOpened)
                 navController.navigate(AppDestination.Settings.route)
             },
             onTaskClick = { taskId ->
+                analytics.logEvent(AnalyticsEvent.TaskOpened(AnalyticsEvent.Source.Home))
                 navController.navigate(AppDestination.TaskDetails.route(taskId))
             },
         )
@@ -127,6 +121,7 @@ private fun NavGraphBuilder.appDestinations(navController: NavHostController) {
     animatedComposable(AppDestination.Camera.route) {
         CameraRoute(
             onCloseClick = {
+                analytics.logEvent(AnalyticsEvent.CameraClosed)
                 navController.navigateUp()
             },
             onPhotoCaptured = { photoPath, category ->
@@ -144,6 +139,26 @@ private fun NavGraphBuilder.appDestinations(navController: NavHostController) {
 
     newPhotoTaskDestination(navController)
     taskDetailsDestination(navController)
+}
+
+private fun NavGraphBuilder.welcomeDestination(navController: NavHostController, analytics: AnalyticsTracker) {
+    animatedComposable(AppDestination.Welcome.route) {
+        WelcomeRoute(
+            onTakeFirstPhotoClick = {
+                analytics.logEvent(AnalyticsEvent.OnboardingChoice(AnalyticsEvent.Choice.TakePhoto))
+                analytics.logEvent(AnalyticsEvent.CameraOpened(AnalyticsEvent.Source.Welcome))
+                navController.navigate(AppDestination.Camera.route)
+            },
+            onExploreFirstClick = {
+                analytics.logEvent(AnalyticsEvent.OnboardingChoice(AnalyticsEvent.Choice.Explore))
+                navController.navigate(AppDestination.Home.route) {
+                    popUpTo(AppDestination.Welcome.route) {
+                        inclusive = true
+                    }
+                }
+            },
+        )
+    }
 }
 
 /** A destination that exposes its animated scope so shared elements inside it can join transitions. */

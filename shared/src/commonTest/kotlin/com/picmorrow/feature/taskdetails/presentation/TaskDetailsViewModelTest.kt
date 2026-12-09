@@ -1,5 +1,9 @@
 package com.picmorrow.feature.taskdetails.presentation
 
+import com.picmorrow.core.analytics.AnalyticsEvent
+import com.picmorrow.core.analytics.AnalyticsTracker
+import com.picmorrow.core.analytics.NoOpAnalyticsTracker
+import com.picmorrow.core.analytics.RecordingAnalyticsTracker
 import com.picmorrow.feature.phototasks.domain.model.PhotoTask
 import com.picmorrow.feature.phototasks.domain.model.TaskCategory
 import com.picmorrow.feature.phototasks.domain.repository.PhotoTaskDetailsRepository
@@ -317,10 +321,68 @@ class TaskDetailsViewModelTest {
         assertTrue((viewModel.uiState.value as TaskDetailsUiState.Content).isCompleting)
     }
 
+    @Test
+    fun logsCompletionWithGalleryChoice() = runTest(dispatcher) {
+        val analytics = RecordingAnalyticsTracker()
+        val viewModel = viewModel(FakeDetailsRepository(task()), analytics = analytics)
+        advanceUntilIdle()
+
+        viewModel.saveToGalleryAndComplete()
+        advanceUntilIdle()
+
+        assertEquals(
+            listOf<AnalyticsEvent>(AnalyticsEvent.TaskCompleted(AnalyticsEvent.Source.Details, savedToGallery = true)),
+            analytics.events,
+        )
+    }
+
+    @Test
+    fun logsEachCompletionFailureReason() = runTest(dispatcher) {
+        val analytics = RecordingAnalyticsTracker()
+        val denied = viewModel(
+            FakeDetailsRepository(task()),
+            FakePhotoStorage(saveError = GalleryAccessDeniedException()),
+            analytics,
+        )
+        val galleryFailed = viewModel(FakeDetailsRepository(task()), FakePhotoStorage(failSave = true), analytics)
+        val repository = FakeDetailsRepository(task(), failCompletion = true)
+        val dbFailed = viewModel(repository, analytics = analytics)
+        advanceUntilIdle()
+
+        denied.saveToGalleryAndComplete()
+        galleryFailed.saveToGalleryAndComplete()
+        dbFailed.completeForReview()
+        advanceUntilIdle()
+
+        assertTrue(analytics.events.all { it is AnalyticsEvent.TaskCompleteFailed })
+        assertEquals(listOf("gallery_denied", "gallery_failed", "failed"), analytics.events.map { it.params["reason"] })
+    }
+
+    @Test
+    fun logsDeleteAndDeleteFailure() = runTest(dispatcher) {
+        val analytics = RecordingAnalyticsTracker()
+        val deleted = viewModel(FakeDetailsRepository(task()), analytics = analytics)
+        val failing = viewModel(
+            FakeDetailsRepository(task(), deleteError = IllegalStateException("Database unavailable")),
+            analytics = analytics,
+        )
+        advanceUntilIdle()
+
+        deleted.deletePhotoAndTask()
+        failing.deletePhotoAndTask()
+        advanceUntilIdle()
+
+        assertEquals(
+            listOf<AnalyticsEvent>(AnalyticsEvent.TaskDeleted, AnalyticsEvent.TaskDeleteFailed),
+            analytics.events,
+        )
+    }
+
     private fun viewModel(
         repository: FakeDetailsRepository,
         storage: FakePhotoStorage = FakePhotoStorage(),
-    ) = TaskDetailsViewModel(7, repository, storage, currentTimeMillis = { 9_000L })
+        analytics: AnalyticsTracker = NoOpAnalyticsTracker,
+    ) = TaskDetailsViewModel(7, repository, storage, currentTimeMillis = { 9_000L }, analytics = analytics)
 
     private fun task() = PhotoTask(7, "/photo.jpg", TaskCategory.Parking, "Find car", "Near lift", null, null, 1_000L)
 

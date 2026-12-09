@@ -8,17 +8,21 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import com.picmorrow.core.common.hasNotificationPermission
 
 @Composable
-actual fun RequestNotificationPermissionEffect() {
+actual fun RequestNotificationPermissionEffect(onResult: (granted: Boolean) -> Unit) {
     val context = LocalContext.current
     var permissionRequested by rememberSaveable { mutableStateOf(false) }
+    val currentOnResult by rememberUpdatedState(onResult)
     val notificationPermissionLauncher =
-        rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {}
+        rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+            currentOnResult(granted)
+        }
 
     LaunchedEffect(Unit) {
         if (

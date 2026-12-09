@@ -16,14 +16,17 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.picmorrow.core.analytics.AnalyticsTracker
 import com.picmorrow.feature.onboarding.presentation.components.WelcomeActions
 import com.picmorrow.feature.onboarding.presentation.components.WelcomeCopy
 import com.picmorrow.feature.onboarding.presentation.components.WelcomeHero
@@ -33,6 +36,7 @@ import com.picmorrow.feature.onboarding.presentation.components.WelcomeStoryStat
 import com.picmorrow.feature.onboarding.presentation.components.WelcomeSwipeUpArrow
 import com.picmorrow.feature.onboarding.presentation.components.rememberWelcomeStoryState
 import com.picmorrow.feature.onboarding.presentation.components.welcomeStoryScroll
+import com.picmorrow.feature.onboarding.presentation.model.OnboardingFunnel
 import com.picmorrow.feature.onboarding.presentation.model.WelcomeUiState
 import com.picmorrow.resources.Res
 import com.picmorrow.resources.onboarding_hero_dark
@@ -41,6 +45,7 @@ import com.picmorrow.ui.adaptive.LocalAdaptiveLayoutInfo
 import com.picmorrow.ui.motion.cascadeIn
 import com.picmorrow.ui.theme.PicmorrowTheme
 import com.picmorrow.ui.theme.isPicmorrowDarkTheme
+import org.koin.compose.koinInject
 import kotlin.math.roundToInt
 
 @Composable
@@ -50,11 +55,24 @@ fun WelcomeRoute(
     modifier: Modifier = Modifier,
     darkTheme: Boolean = isPicmorrowDarkTheme(),
 ) {
+    val storyState = rememberWelcomeStoryState()
+    val analytics = koinInject<AnalyticsTracker>()
+    val funnel = remember(analytics) { OnboardingFunnel(analytics) }
+    val adaptiveInfo = LocalAdaptiveLayoutInfo.current
+    val showsHero = adaptiveInfo.isShortHeight && !(adaptiveInfo.useWideLayout && !adaptiveInfo.isTabletop)
+
+    LaunchedEffect(funnel, storyState) {
+        funnel.onStarted(if (showsHero) OnboardingFunnel.LayoutHero else OnboardingFunnel.LayoutStory)
+        snapshotFlow { storyState.progress to storyState.actionsReveal }
+            .collect { (progress, reveal) -> funnel.onStoryPosition(progress, reveal) }
+    }
+
     WelcomeScreen(
         uiState = remember(darkTheme) { WelcomeUiState.forTheme(darkTheme) },
         onTakeFirstPhotoClick = onTakeFirstPhotoClick,
         onExploreFirstClick = onExploreFirstClick,
         modifier = modifier,
+        storyState = storyState,
     )
 }
 

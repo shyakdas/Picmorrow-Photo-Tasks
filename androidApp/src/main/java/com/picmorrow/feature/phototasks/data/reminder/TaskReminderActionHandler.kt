@@ -1,6 +1,9 @@
 package com.picmorrow.feature.phototasks.data.reminder
 
 import android.util.Log
+import com.picmorrow.core.analytics.AnalyticsEvent
+import com.picmorrow.core.analytics.AnalyticsTracker
+import com.picmorrow.core.analytics.NoOpAnalyticsTracker
 import com.picmorrow.feature.phototasks.domain.repository.PhotoTaskListingRepository
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -16,6 +19,7 @@ class TaskReminderActionHandler(
     private val notificationCanceller: TaskReminderNotificationCanceller,
     private val scope: CoroutineScope,
     private val nowMillis: () -> Long,
+    private val analytics: AnalyticsTracker = NoOpAnalyticsTracker,
 ) {
     @Suppress("TooGenericExceptionCaught")
     fun handle(action: String?, taskId: Long, onDone: () -> Unit) {
@@ -27,6 +31,8 @@ class TaskReminderActionHandler(
             try {
                 repository.complete(taskId, nowMillis())
                 notificationCanceller.cancel(taskId)
+                analytics.logEvent(AnalyticsEvent.ReminderMarkedDoneFromNotification)
+                analytics.logEvent(AnalyticsEvent.TaskCompleted(source = AnalyticsEvent.Source.Notification))
             } catch (exception: CancellationException) {
                 throw exception
             } catch (exception: Exception) {

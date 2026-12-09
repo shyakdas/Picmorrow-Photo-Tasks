@@ -1,5 +1,7 @@
 package com.picmorrow.feature.phototasks.data.reminder
 
+import com.picmorrow.core.analytics.AnalyticsEvent
+import com.picmorrow.core.analytics.RecordingAnalyticsTracker
 import com.picmorrow.feature.phototasks.data.local.PhotoTaskDao
 import com.picmorrow.feature.phototasks.data.local.PhotoTaskEntity
 import kotlinx.coroutines.flow.Flow
@@ -52,6 +54,16 @@ class TaskReminderDeliveryTest {
             TaskReminderDelivery(FakeDao(task), publisher).deliver(TaskId, ReminderAt)
             assertEquals(null, publisher.published)
         }
+    }
+
+    @Test
+    fun loggedOnlyWhenTheReminderIsShown() = runTest {
+        val analytics = RecordingAnalyticsTracker()
+
+        TaskReminderDelivery(FakeDao(activeTask), RecordingPublisher(), analytics).deliver(TaskId, ReminderAt)
+        TaskReminderDelivery(FakeDao(null), RecordingPublisher(), analytics).deliver(TaskId, ReminderAt)
+
+        assertEquals(listOf<AnalyticsEvent>(AnalyticsEvent.ReminderShown), analytics.events)
     }
 
     private class RecordingPublisher : TaskReminderNotificationPublisher {

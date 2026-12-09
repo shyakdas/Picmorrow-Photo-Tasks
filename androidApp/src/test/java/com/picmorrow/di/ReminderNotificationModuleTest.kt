@@ -1,6 +1,8 @@
 package com.picmorrow.di
 
 import android.content.Context
+import com.picmorrow.core.analytics.AnalyticsTracker
+import com.picmorrow.core.analytics.NoOpAnalyticsTracker
 import com.picmorrow.feature.phototasks.data.reminder.TaskReminderActionHandler
 import com.picmorrow.feature.phototasks.data.reminder.TaskReminderNotificationCanceller
 import com.picmorrow.feature.phototasks.data.reminder.TaskReminderNotificationPublisher
@@ -30,7 +32,10 @@ class ReminderNotificationModuleTest {
             androidContext(Mockito.mock(Context::class.java))
             modules(
                 reminderNotificationModule,
-                module { single<PhotoTaskListingRepository> { EmptyListingRepository } },
+                module {
+                    single<PhotoTaskListingRepository> { EmptyListingRepository }
+                    single<AnalyticsTracker> { NoOpAnalyticsTracker }
+                },
             )
         }.koin
 

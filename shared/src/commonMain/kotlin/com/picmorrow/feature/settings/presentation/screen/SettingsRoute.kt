@@ -9,12 +9,15 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.picmorrow.core.analytics.AnalyticsEvent
+import com.picmorrow.core.analytics.AnalyticsTracker
 import com.picmorrow.feature.settings.platform.rememberPlatformSettingsActions
 import com.picmorrow.feature.settings.presentation.ThemeSettingsViewModel
 import com.picmorrow.resources.Res
 import com.picmorrow.resources.settings_camera_shortcut_label
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
+import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
@@ -25,6 +28,7 @@ fun SettingsRoute(
     viewModel: ThemeSettingsViewModel = koinViewModel(),
 ) {
     val actions = rememberPlatformSettingsActions()
+    val analytics = koinInject<AnalyticsTracker>()
     val shortcutLabel = stringResource(Res.string.settings_camera_shortcut_label)
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val scope = rememberCoroutineScope()
@@ -42,8 +46,14 @@ fun SettingsRoute(
         isCameraShortcutPinned = isCameraShortcutPinned,
         onBackClick = onBackClick,
         onThemeModeSelected = viewModel::setThemeMode,
-        onNotificationClick = actions::openNotificationSettings,
-        onAddCameraShortcutClick = { actions.requestCameraShortcut(shortcutLabel) },
+        onNotificationClick = {
+            analytics.logEvent(AnalyticsEvent.NotificationSettingsOpened)
+            actions.openNotificationSettings()
+        },
+        onAddCameraShortcutClick = {
+            analytics.logEvent(AnalyticsEvent.CameraShortcutRequested)
+            actions.requestCameraShortcut(shortcutLabel)
+        },
         onAboutClick = onAboutClick,
         onPrivacyPolicyClick = onPrivacyPolicyClick,
         showCameraShortcut = actions.isCameraShortcutSupported,

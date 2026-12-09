@@ -3,6 +3,9 @@ package com.picmorrow
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import co.touchlab.kermit.Logger
+import com.picmorrow.core.analytics.AnalyticsEvent
+import com.picmorrow.core.analytics.AnalyticsTracker
+import com.picmorrow.core.analytics.NoOpAnalyticsTracker
 import com.picmorrow.core.config.FeatureFlags
 import com.picmorrow.feature.appupdate.domain.CheckForceUpdateUseCase
 import com.picmorrow.feature.phototasks.domain.usecase.HasPhotoTasksUseCase
@@ -20,6 +23,7 @@ class MainViewModel(
     private val hasPhotoTasks: HasPhotoTasksUseCase,
     private val checkForceUpdate: CheckForceUpdateUseCase,
     private val featureFlags: FeatureFlags,
+    private val analytics: AnalyticsTracker = NoOpAnalyticsTracker,
 ) : ViewModel() {
     private val _uiState = MutableStateFlow<MainUiState>(MainUiState.Loading)
     val uiState: StateFlow<MainUiState> = _uiState.asStateFlow()
@@ -34,10 +38,21 @@ class MainViewModel(
                         },
                         onFailure = { MainUiState.Introduction },
                     )
-            _uiState.value = updateRequiredOr(startScreen)
+            showScreen(updateRequiredOr(startScreen))
             refreshRemoteSettings()
-            _uiState.value = updateRequiredOr(startScreen)
+            showScreen(updateRequiredOr(startScreen))
         }
+    }
+
+    /** The user tapped "Update" on the force update screen. */
+    fun onForceUpdateTapped() {
+        analytics.logEvent(AnalyticsEvent.ForceUpdateTapped)
+    }
+
+    private fun showScreen(screen: MainUiState) {
+        val wasBlocked = _uiState.value is MainUiState.UpdateRequired
+        _uiState.value = screen
+        if (screen is MainUiState.UpdateRequired && !wasBlocked) analytics.logEvent(AnalyticsEvent.ForceUpdateShown)
     }
 
     private fun updateRequiredOr(startScreen: MainUiState): MainUiState =

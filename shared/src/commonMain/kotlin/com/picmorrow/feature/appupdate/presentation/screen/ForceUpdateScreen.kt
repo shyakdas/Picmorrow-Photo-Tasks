@@ -43,6 +43,7 @@ import org.jetbrains.compose.resources.stringResource
 fun ForceUpdateScreen(
     storeUrl: String?,
     modifier: Modifier = Modifier,
+    onUpdateClick: () -> Unit = {},
 ) {
     val uriHandler = LocalUriHandler.current
     Surface(modifier = modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
@@ -78,7 +79,13 @@ fun ForceUpdateScreen(
                     textAlign = TextAlign.Center,
                 )
                 Spacer(Modifier.height(32.dp))
-                ForceUpdateAction(storeUrl = storeUrl, onOpenStore = { uriHandler.openUri(it) })
+                ForceUpdateAction(
+                    storeUrl = storeUrl,
+                    onOpenStore = { url ->
+                        onUpdateClick()
+                        uriHandler.openUri(url)
+                    },
+                )
             }
         }
     }

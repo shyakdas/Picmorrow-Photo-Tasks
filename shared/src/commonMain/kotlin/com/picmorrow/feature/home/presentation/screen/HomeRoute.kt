@@ -20,7 +20,7 @@ fun HomeRoute(
     val contentState by viewModel.contentState.collectAsStateWithLifecycle()
     val aiIntroVisible by viewModel.aiIntroVisible.collectAsStateWithLifecycle()
 
-    RequestNotificationPermissionEffect()
+    RequestNotificationPermissionEffect(onResult = viewModel::onNotificationPermissionResult)
 
     HomeScreen(
         onTakePhotoClick = onTakePhotoClick,
