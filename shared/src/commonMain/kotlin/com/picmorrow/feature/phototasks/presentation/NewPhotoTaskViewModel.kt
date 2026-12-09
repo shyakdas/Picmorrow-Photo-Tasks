@@ -3,6 +3,9 @@ package com.picmorrow.feature.phototasks.presentation
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import co.touchlab.kermit.Logger
+import com.picmorrow.core.analytics.AnalyticsEvent
+import com.picmorrow.core.analytics.AnalyticsTracker
+import com.picmorrow.core.analytics.NoOpAnalyticsTracker
 import com.picmorrow.core.crash.CrashReporter
 import com.picmorrow.core.crash.NoOpCrashReporter
 import com.picmorrow.core.performance.NoOpPerformanceMonitor
@@ -43,6 +46,7 @@ class NewPhotoTaskViewModel(
     private val findDeadline: FindDeadlineUseCase = FindDeadlineUseCase(),
     private val crashReporter: CrashReporter = NoOpCrashReporter,
     private val performance: PerformanceMonitor = NoOpPerformanceMonitor,
+    private val analytics: AnalyticsTracker = NoOpAnalyticsTracker,
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(PhotoTaskSaveUiState())
     val uiState = _uiState.asStateFlow()
@@ -72,6 +76,7 @@ class NewPhotoTaskViewModel(
 
         _readingState.value = PhotoReadingUiState.Reading
         readJob = viewModelScope.launch {
+            var failed = false
             _readingState.value = try {
                 val reading = performance.createTrace(TraceName.PhotoTextRead).measure { trace ->
                     photoTextReader.read(photoPath).also { result ->
@@ -92,10 +97,24 @@ class NewPhotoTaskViewModel(
             } catch (exception: Exception) {
                 Logger.withTag(TAG).w(exception) { "Could not read the photo's text" }
                 crashReporter.recordNonFatal(exception)
+                failed = true
                 PhotoReadingUiState.NothingFound
             }
+            analytics.logEvent(readingEvent(_readingState.value, failed))
         }
     }
+
+    private fun readingEvent(state: PhotoReadingUiState, failed: Boolean): AnalyticsEvent =
+        if (state is PhotoReadingUiState.Found) {
+            AnalyticsEvent.PhotoTextRead(
+                result = ReadFound,
+                lines = state.reading.lines.size,
+                suggestedCategory = state.suggestion?.category?.name,
+                deadlineFound = state.deadline != null,
+            )
+        } else {
+            AnalyticsEvent.PhotoTextRead(result = if (failed) ReadError else ReadNothing)
+        }
 
     @Suppress("TooGenericExceptionCaught")
     fun save(draft: PhotoTaskDraft) {
@@ -103,6 +122,7 @@ class NewPhotoTaskViewModel(
 
         if (draft.title.isBlank()) {
             _uiState.update { it.copy(errorMessageRes = Res.string.new_photo_task_title_required) }
+            analytics.logEvent(AnalyticsEvent.TaskTitleMissing)
             return
         }
 
@@ -111,11 +131,13 @@ class NewPhotoTaskViewModel(
             try {
                 savePhotoTask(draft)
                 _uiState.update { it.copy(isSaving = false, isSaved = true) }
+                analytics.logEvent(taskCreatedEvent(draft))
             } catch (exception: CancellationException) {
                 throw exception
             } catch (exception: Exception) {
                 Logger.withTag(TAG).e(exception) { "Failed to save photo task" }
                 crashReporter.recordNonFatal(exception)
+                analytics.logEvent(AnalyticsEvent.TaskSaveFailed)
                 _uiState.update { it.copy(isSaving = false, errorMessageRes = Res.string.new_photo_task_save_failed) }
             }
         }
@@ -126,6 +148,7 @@ class NewPhotoTaskViewModel(
         if (_uiState.value.isSaving || _uiState.value.isSaved || isDiscarding) return
 
         isDiscarding = true
+        analytics.logEvent(AnalyticsEvent.TaskDiscarded(action = exitAction.name.lowercase()))
         viewModelScope.launch {
             try {
                 taskPhotoStorage.deleteLocalPhoto(photoPath)
@@ -139,12 +162,28 @@ class NewPhotoTaskViewModel(
         }
     }
 
+    private fun taskCreatedEvent(draft: PhotoTaskDraft): AnalyticsEvent {
+        val found = _readingState.value as? PhotoReadingUiState.Found
+        val suggestion = found?.suggestion
+        return AnalyticsEvent.TaskCreated(
+            category = draft.category.name,
+            aiSuggested = suggestion != null,
+            aiTitleKept = suggestion != null && draft.title.trim() == suggestion.title.trim(),
+            hasReminder = draft.reminderAtMillis != null,
+            hasNotes = draft.notes.isNotBlank(),
+            deadlineSuggested = found?.deadline != null,
+        )
+    }
+
     fun clearError() {
         _uiState.update { it.copy(errorMessageRes = null) }
     }
 
     private companion object {
         const val TAG = "NewPhotoTaskViewModel"
+        const val ReadFound = "found"
+        const val ReadNothing = "nothing"
+        const val ReadError = "error"
     }
 }
 

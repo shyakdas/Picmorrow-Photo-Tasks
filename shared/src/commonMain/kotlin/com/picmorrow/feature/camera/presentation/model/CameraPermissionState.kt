@@ -1,10 +1,11 @@
 package com.picmorrow.feature.camera.presentation.model
 
-enum class CameraPermissionState {
-    Granted,
-    Requestable,
-    Rationale,
-    PermanentlyDenied,
+/** [analyticsValue] is the status sent with the camera permission analytics event. */
+enum class CameraPermissionState(val analyticsValue: String) {
+    Granted("granted"),
+    Requestable("requestable"),
+    Rationale("denied"),
+    PermanentlyDenied("permanently_denied"),
 }
 
 fun resolveCameraPermissionState(

@@ -1,5 +1,9 @@
 package com.picmorrow
 
+import com.picmorrow.core.analytics.AnalyticsEvent
+import com.picmorrow.core.analytics.AnalyticsTracker
+import com.picmorrow.core.analytics.NoOpAnalyticsTracker
+import com.picmorrow.core.analytics.RecordingAnalyticsTracker
 import com.picmorrow.core.config.FeatureFlag
 import com.picmorrow.core.config.FeatureFlags
 import com.picmorrow.core.config.RemoteNumber
@@ -21,6 +25,7 @@ import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class MainViewModelTest {
@@ -139,16 +144,40 @@ class MainViewModelTest {
         assertEquals(MainUiState.Home, viewModel.uiState.value)
     }
 
+    @Test
+    fun forceUpdateIsLoggedOnceWhenShownAndWhenTapped() = runTest(dispatcher) {
+        val analytics = RecordingAnalyticsTracker()
+        val flags = FakeFlags(minimumVersionCode = 10L, minimumAfterRefresh = 10L)
+        val viewModel = mainViewModel(PhotoTaskStatusRepository { true }, flags, analytics)
+
+        advanceUntilIdle()
+        viewModel.onForceUpdateTapped()
+
+        assertEquals(listOf(AnalyticsEvent.ForceUpdateShown, AnalyticsEvent.ForceUpdateTapped), analytics.events)
+    }
+
+    @Test
+    fun supportedBuildLogsNothing() = runTest(dispatcher) {
+        val analytics = RecordingAnalyticsTracker()
+        mainViewModel(PhotoTaskStatusRepository { true }, analytics = analytics)
+
+        advanceUntilIdle()
+
+        assertTrue(analytics.events.isEmpty())
+    }
+
     private fun createViewModel(hasTasks: Boolean): MainViewModel =
         mainViewModel(PhotoTaskStatusRepository { hasTasks })
 
     private fun mainViewModel(
         repository: PhotoTaskStatusRepository,
         flags: FakeFlags = FakeFlags(),
+        analytics: AnalyticsTracker = NoOpAnalyticsTracker,
     ) = MainViewModel(
         hasPhotoTasks = HasPhotoTasksUseCase(repository),
         checkForceUpdate = CheckForceUpdateUseCase(flags, InstalledAppInfo.android(versionCode = 5)),
         featureFlags = flags,
+        analytics = analytics,
     )
 
     private class FakeFlags(

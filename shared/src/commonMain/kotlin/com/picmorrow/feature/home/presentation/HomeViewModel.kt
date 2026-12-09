@@ -3,6 +3,9 @@ package com.picmorrow.feature.home.presentation
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import co.touchlab.kermit.Logger
+import com.picmorrow.core.analytics.AnalyticsEvent
+import com.picmorrow.core.analytics.AnalyticsTracker
+import com.picmorrow.core.analytics.NoOpAnalyticsTracker
 import com.picmorrow.feature.home.domain.repository.AiIntroRepository
 import com.picmorrow.feature.home.presentation.model.HomeContentState
 import com.picmorrow.feature.phototasks.domain.repository.PhotoTaskListingRepository
@@ -21,6 +24,7 @@ import kotlin.time.ExperimentalTime
 class HomeViewModel(
     private val repository: PhotoTaskListingRepository,
     private val aiIntroRepository: AiIntroRepository,
+    private val analytics: AnalyticsTracker = NoOpAnalyticsTracker,
 ) : ViewModel() {
     val contentState = combine(repository.observeActive(), repository.observeCompleted()) { active, completed ->
         HomeContentState(activeTasks = active, completedTasks = completed)
@@ -38,17 +42,26 @@ class HomeViewModel(
     init {
         viewModelScope.launch {
             val seen = readIntroSeen()
-            if (!seen) _aiIntroVisible.value = true
+            if (!seen) {
+                _aiIntroVisible.value = true
+                analytics.logEvent(AnalyticsEvent.AiIntroShown(trigger = "auto"))
+            }
         }
+    }
+
+    fun onNotificationPermissionResult(granted: Boolean) {
+        analytics.logEvent(AnalyticsEvent.NotificationPermissionResult(granted))
     }
 
     fun showAiIntro() {
         _aiIntroVisible.value = true
+        analytics.logEvent(AnalyticsEvent.AiIntroShown(trigger = "badge"))
     }
 
     @Suppress("TooGenericExceptionCaught")
     fun dismissAiIntro() {
         _aiIntroVisible.value = false
+        analytics.logEvent(AnalyticsEvent.AiIntroDismissed)
         viewModelScope.launch {
             try {
                 aiIntroRepository.markIntroSeen()
@@ -67,6 +80,7 @@ class HomeViewModel(
         viewModelScope.launch {
             try {
                 repository.complete(id, Clock.System.now().toEpochMilliseconds())
+                analytics.logEvent(AnalyticsEvent.TaskCompleted(source = AnalyticsEvent.Source.Home))
             } catch (exception: CancellationException) {
                 throw exception
             } catch (exception: Exception) {

@@ -1,5 +1,7 @@
 package com.picmorrow.feature.home.presentation
 
+import com.picmorrow.core.analytics.AnalyticsEvent
+import com.picmorrow.core.analytics.RecordingAnalyticsTracker
 import com.picmorrow.feature.home.domain.repository.AiIntroRepository
 import com.picmorrow.feature.phototasks.domain.model.PhotoTask
 import com.picmorrow.feature.phototasks.domain.model.TaskCategory
@@ -120,6 +122,43 @@ class HomeViewModelTest {
         viewModel.dismissAiIntro()
         advanceUntilIdle()
         assertFalse(viewModel.aiIntroVisible.value)
+    }
+
+    @Test
+    fun logsAiIntroCompletionAndPermissionEvents() = runTest(dispatcher) {
+        val analytics = RecordingAnalyticsTracker()
+        val repository = FakeListingRepository()
+        val viewModel = HomeViewModel(repository, FakeAiIntroRepository(seen = false), analytics)
+        advanceUntilIdle()
+
+        viewModel.dismissAiIntro()
+        viewModel.showAiIntro()
+        viewModel.onNotificationPermissionResult(granted = false)
+        viewModel.complete(7)
+        advanceUntilIdle()
+
+        assertEquals(
+            listOf(
+                AnalyticsEvent.AiIntroShown(trigger = "auto"),
+                AnalyticsEvent.AiIntroDismissed,
+                AnalyticsEvent.AiIntroShown(trigger = "badge"),
+                AnalyticsEvent.NotificationPermissionResult(granted = false),
+                AnalyticsEvent.TaskCompleted(source = AnalyticsEvent.Source.Home),
+            ),
+            analytics.events,
+        )
+    }
+
+    @Test
+    fun failedCompletionIsNotLogged() = runTest(dispatcher) {
+        val analytics = RecordingAnalyticsTracker()
+        val repository = FakeListingRepository(completionError = IllegalStateException("Database unavailable"))
+        val viewModel = HomeViewModel(repository, FakeAiIntroRepository(seen = true), analytics)
+
+        viewModel.complete(7)
+        advanceUntilIdle()
+
+        assertTrue(analytics.events.isEmpty())
     }
 
     @Test

@@ -2,6 +2,9 @@ package com.picmorrow.feature.settings.presentation
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.picmorrow.core.analytics.AnalyticsEvent
+import com.picmorrow.core.analytics.AnalyticsTracker
+import com.picmorrow.core.analytics.NoOpAnalyticsTracker
 import com.picmorrow.feature.settings.domain.model.AppThemeMode
 import com.picmorrow.feature.settings.domain.usecase.ObserveThemeModeUseCase
 import com.picmorrow.feature.settings.domain.usecase.SetThemeModeUseCase
@@ -14,6 +17,7 @@ import kotlinx.coroutines.launch
 class ThemeSettingsViewModel(
     observeThemeModeUseCase: ObserveThemeModeUseCase,
     private val setThemeModeUseCase: SetThemeModeUseCase,
+    private val analytics: AnalyticsTracker = NoOpAnalyticsTracker,
 ) : ViewModel() {
     val uiState =
         observeThemeModeUseCase()
@@ -25,6 +29,7 @@ class ThemeSettingsViewModel(
             )
 
     fun setThemeMode(themeMode: AppThemeMode) {
+        analytics.logEvent(AnalyticsEvent.ThemeChanged(mode = themeMode.name.lowercase()))
         viewModelScope.launch {
             setThemeModeUseCase(themeMode)
         }

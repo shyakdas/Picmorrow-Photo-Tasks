@@ -3,6 +3,9 @@ package com.picmorrow.feature.taskdetails.presentation
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import co.touchlab.kermit.Logger
+import com.picmorrow.core.analytics.AnalyticsEvent
+import com.picmorrow.core.analytics.AnalyticsTracker
+import com.picmorrow.core.analytics.NoOpAnalyticsTracker
 import com.picmorrow.feature.phototasks.domain.repository.PhotoTaskDetailsRepository
 import com.picmorrow.feature.taskdetails.domain.GalleryAccessDeniedException
 import com.picmorrow.feature.taskdetails.domain.TaskPhotoStorage
@@ -26,6 +29,7 @@ class TaskDetailsViewModel(
     private val repository: PhotoTaskDetailsRepository,
     private val photoStorage: TaskPhotoStorage,
     private val currentTimeMillis: () -> Long = ::nowMillis,
+    private val analytics: AnalyticsTracker = NoOpAnalyticsTracker,
 ) : ViewModel() {
     private val _uiState = MutableStateFlow<TaskDetailsUiState>(TaskDetailsUiState.Loading)
     val uiState = _uiState.asStateFlow()
@@ -62,6 +66,7 @@ class TaskDetailsViewModel(
                 throw exception
             } catch (exception: Exception) {
                 logger.e(exception) { "Failed to delete task $taskId" }
+                analytics.logEvent(AnalyticsEvent.TaskDeleteFailed)
                 _uiState.value = content.copy(errorMessageRes = Res.string.task_details_delete_failed)
                 return@launch
             }
@@ -73,6 +78,7 @@ class TaskDetailsViewModel(
                 // The task is already removed; an orphaned private file must not restore it.
                 logger.w(exception) { "Task $taskId deleted but its photo could not be removed" }
             }
+            analytics.logEvent(AnalyticsEvent.TaskDeleted)
             _uiState.value = TaskDetailsUiState.Deleted
         }
     }
@@ -94,10 +100,13 @@ class TaskDetailsViewModel(
                         isSavedToGallery = saveToGallery,
                     ),
                 )
+                analytics.logEvent(AnalyticsEvent.TaskCompleted(AnalyticsEvent.Source.Details, saveToGallery))
             } catch (exception: CancellationException) {
                 throw exception
             } catch (exception: Exception) {
                 logger.e(exception) { "Failed to complete task $taskId (saveToGallery=$saveToGallery)" }
+                val reason = completionFailureReason(exception, saveToGallery)
+                analytics.logEvent(AnalyticsEvent.TaskCompleteFailed(reason = reason))
                 _uiState.value = content.copy(errorMessageRes = completionErrorMessage(exception, saveToGallery))
             }
         }
@@ -111,6 +120,13 @@ class TaskDetailsViewModel(
             exception is GalleryAccessDeniedException -> Res.string.task_details_gallery_access_denied
             saveToGallery -> Res.string.task_details_save_to_gallery_failed
             else -> Res.string.task_details_complete_failed
+        }
+
+    private fun completionFailureReason(exception: Exception, saveToGallery: Boolean): String =
+        when {
+            exception is GalleryAccessDeniedException -> "gallery_denied"
+            saveToGallery -> "gallery_failed"
+            else -> "failed"
         }
 
     private companion object {

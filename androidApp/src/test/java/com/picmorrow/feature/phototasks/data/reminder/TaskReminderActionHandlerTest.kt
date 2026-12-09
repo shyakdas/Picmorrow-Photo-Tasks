@@ -1,6 +1,8 @@
 package com.picmorrow.feature.phototasks.data.reminder
 
 import android.util.Log
+import com.picmorrow.core.analytics.AnalyticsEvent
+import com.picmorrow.core.analytics.AnalyticsTracker
 import com.picmorrow.feature.phototasks.domain.model.PhotoTask
 import com.picmorrow.feature.phototasks.domain.repository.PhotoTaskListingRepository
 import kotlinx.coroutines.flow.Flow
@@ -18,11 +20,22 @@ class TaskReminderActionHandlerTest {
     private val repository = RecordingListingRepository()
     private val cancelled = mutableListOf<Long>()
     private val scope = TestScope(StandardTestDispatcher())
+    private val events = mutableListOf<AnalyticsEvent>()
+    private val analytics = object : AnalyticsTracker {
+        override fun logEvent(event: AnalyticsEvent) {
+            events += event
+        }
+
+        override fun logScreen(screenName: String) = Unit
+
+        override fun setCollectionEnabled(enabled: Boolean) = Unit
+    }
     private val handler = TaskReminderActionHandler(
         repository = repository,
         notificationCanceller = { taskId -> cancelled += taskId },
         scope = scope,
         nowMillis = { Now },
+        analytics = analytics,
     )
 
     @Test
@@ -35,6 +48,13 @@ class TaskReminderActionHandlerTest {
         assertEquals(listOf(TaskId to Now), repository.completed)
         assertEquals(listOf(TaskId), cancelled)
         assertEquals(1, done)
+        assertEquals(
+            listOf(
+                AnalyticsEvent.ReminderMarkedDoneFromNotification,
+                AnalyticsEvent.TaskCompleted(source = AnalyticsEvent.Source.Notification),
+            ),
+            events,
+        )
     }
 
     @Test
@@ -62,6 +82,7 @@ class TaskReminderActionHandlerTest {
 
             assertTrue(cancelled.isEmpty())
             assertEquals(1, done)
+            assertTrue(events.isEmpty())
         }
     }
 

@@ -1,6 +1,8 @@
 package com.picmorrow.feature.phototasks.presentation
 
 import android.util.Log
+import com.picmorrow.core.analytics.AnalyticsEvent
+import com.picmorrow.core.analytics.AnalyticsTracker
 import com.picmorrow.core.crash.CrashReporter
 import com.picmorrow.core.performance.PerformanceMonitor
 import com.picmorrow.core.performance.PerformanceTrace
@@ -340,23 +342,111 @@ class NewPhotoTaskViewModelTest {
         }
     }
 
+    @Test
+    fun readingResultsAreLoggedWithoutTheText() = runTest(dispatcher) {
+        Mockito.mockStatic(Log::class.java).use {
+            val analytics = RecordingAnalytics()
+            val found = readingViewModel(analytics = analytics) { milkReading() }
+            val empty = readingViewModel(analytics = analytics) { PhotoReading(1f, emptyList()) }
+            val broken = readingViewModel(analytics = analytics) { throw IllegalStateException("Unreadable") }
+
+            found.readPhoto("/private/a.jpg", TaskCategory.Buy)
+            empty.readPhoto("/private/b.jpg", null)
+            broken.readPhoto("/private/c.jpg", null)
+            advanceUntilIdle()
+
+            assertEquals(listOf("found", "nothing", "error"), analytics.events.map { it.params["result"] })
+            assertEquals("1-5", analytics.events.first().params["lines"])
+            assertTrue(analytics.events.all { it.name == "photo_text_read" })
+        }
+    }
+
+    @Test
+    fun savedTaskIsLoggedWithWhetherTheAiTitleWasKept() = runTest(dispatcher) {
+        val analytics = RecordingAnalytics()
+        val repository = RecordingRepository().apply { allowSave.complete(Unit) }
+        val viewModel = readingViewModel(analytics = analytics, repository = repository) { milkReading() }
+        viewModel.readPhoto("/private/a.jpg", TaskCategory.Buy)
+        advanceUntilIdle()
+
+        viewModel.save(draft().copy(category = TaskCategory.Buy, title = "Buy oat milk 1L", notes = ""))
+        advanceUntilIdle()
+
+        assertEquals(
+            AnalyticsEvent.TaskCreated(
+                category = "Buy",
+                aiSuggested = true,
+                aiTitleKept = true,
+                hasReminder = true,
+                hasNotes = false,
+                deadlineSuggested = false,
+            ),
+            analytics.events.last(),
+        )
+    }
+
+    @Test
+    fun blankTitleFailedSaveAndDiscardAreLogged() = runTest(dispatcher) {
+        Mockito.mockStatic(Log::class.java).use {
+            val analytics = RecordingAnalytics()
+            val failing = RecordingRepository().apply { failure = IllegalStateException("Storage full") }
+            val viewModel = newViewModel(failing, analytics = analytics)
+
+            viewModel.save(draft().copy(title = " "))
+            viewModel.save(draft())
+            advanceUntilIdle()
+            viewModel.discardCapture("/private/capture.jpg", NewPhotoTaskExitAction.Retake)
+            advanceUntilIdle()
+
+            assertEquals(
+                listOf(
+                    AnalyticsEvent.TaskTitleMissing,
+                    AnalyticsEvent.TaskSaveFailed,
+                    AnalyticsEvent.TaskDiscarded("retake"),
+                ),
+                analytics.events,
+            )
+        }
+    }
+
+    private fun milkReading() = PhotoReading(
+        imageAspectRatio = 0.75f,
+        lines = listOf(ReadTextLine("OAT MILK 1L", left = 0.1f, top = 0.3f, right = 0.9f, bottom = 0.4f)),
+    )
+
+    private class RecordingAnalytics : AnalyticsTracker {
+        val events = mutableListOf<AnalyticsEvent>()
+
+        override fun logEvent(event: AnalyticsEvent) {
+            events += event
+        }
+
+        override fun logScreen(screenName: String) = Unit
+
+        override fun setCollectionEnabled(enabled: Boolean) = Unit
+    }
+
     private fun readingViewModel(
         crashReporter: CrashReporter = RecordingCrashReporter(),
         performance: PerformanceMonitor = RecordingPerformanceMonitor(),
+        analytics: AnalyticsTracker = RecordingAnalytics(),
+        repository: PhotoTaskRepository = RecordingRepository(),
         reader: PhotoTextReader,
     ) = NewPhotoTaskViewModel(
-        SavePhotoTaskUseCase(RecordingRepository(), FilePhotoChecker),
+        SavePhotoTaskUseCase(repository, FilePhotoChecker),
         RecordingPhotoStorage(),
         reader,
         SuggestTaskUseCase(),
         crashReporter = crashReporter,
         performance = performance,
+        analytics = analytics,
     )
 
     private fun newViewModel(
         repository: PhotoTaskRepository,
         photoStorage: TaskPhotoStorage = RecordingPhotoStorage(),
-    ) = NewPhotoTaskViewModel(SavePhotoTaskUseCase(repository, FilePhotoChecker), photoStorage)
+        analytics: AnalyticsTracker = RecordingAnalytics(),
+    ) = NewPhotoTaskViewModel(SavePhotoTaskUseCase(repository, FilePhotoChecker), photoStorage, analytics = analytics)
 
     private fun draft(): PhotoTaskDraft {
         val photo = File(temporaryFolder.root, "capture.jpg").apply { writeBytes(byteArrayOf(1)) }
