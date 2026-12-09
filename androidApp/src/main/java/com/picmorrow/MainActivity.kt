@@ -10,6 +10,7 @@ import androidx.core.view.WindowCompat
 import com.picmorrow.core.common.AppVersion
 import com.picmorrow.core.common.StartDestinationExtra
 import com.picmorrow.feature.appupdate.data.PlayInAppUpdateController
+import com.picmorrow.feature.review.data.PlayReviewPrompter
 import com.picmorrow.feature.settings.presentation.ThemeSettingsViewModel
 import org.koin.android.ext.android.get
 import org.koin.androidx.viewmodel.ext.android.viewModel
@@ -28,6 +29,8 @@ class MainActivity : ComponentActivity() {
         get<PlayInAppUpdateController>().attach(
             registerForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) {},
         )
+        // Play's rating sheet is shown over an Activity.
+        get<PlayReviewPrompter>().attach(this)
         // Only on a fresh launch: after recreation the restored back stack already contains it.
         val startDestination = intent.getStringExtra(EXTRA_START_DESTINATION).takeIf { savedInstanceState == null }
         setContent {
@@ -44,6 +47,11 @@ class MainActivity : ComponentActivity() {
                 themeViewModel = themeViewModel,
             )
         }
+    }
+
+    override fun onDestroy() {
+        get<PlayReviewPrompter>().detach(this)
+        super.onDestroy()
     }
 
     companion object {

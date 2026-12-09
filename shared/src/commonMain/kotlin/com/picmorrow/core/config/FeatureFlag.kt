@@ -7,6 +7,9 @@ package com.picmorrow.core.config
 enum class FeatureFlag(val key: String, val defaultValue: Boolean) {
     WelcomeStoryEnabled(key = "welcome_story_enabled", defaultValue = true),
     AiAutofillEnabled(key = "ai_autofill_enabled", defaultValue = true),
+
+    /** Off stops the in-app rating prompt. */
+    ReviewPromptEnabled(key = "review_prompt_enabled", defaultValue = true),
     ;
 
     companion object {

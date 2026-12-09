@@ -164,6 +164,12 @@ sealed class AnalyticsEvent(val name: String, val params: Map<String, String> = 
 
     data object SoftUpdateRestarted : AnalyticsEvent("soft_update_restarted")
 
+    // Ratings
+
+    /** The store's rating sheet was requested (the store may still not show it). */
+    data class ReviewPromptRequested(val completedTasks: Int) :
+        AnalyticsEvent("review_prompt_requested", mapOf("completed_tasks" to completedTasks.toString()))
+
     /** Where an action started. */
     enum class Source(val value: String) {
         Welcome("welcome"),

@@ -7,6 +7,8 @@ import com.picmorrow.core.analytics.AnalyticsEvent
 import com.picmorrow.core.analytics.AnalyticsTracker
 import com.picmorrow.core.analytics.NoOpAnalyticsTracker
 import com.picmorrow.feature.phototasks.domain.repository.PhotoTaskDetailsRepository
+import com.picmorrow.feature.review.domain.NoReviewMoments
+import com.picmorrow.feature.review.domain.ReviewMoments
 import com.picmorrow.feature.taskdetails.domain.GalleryAccessDeniedException
 import com.picmorrow.feature.taskdetails.domain.TaskPhotoStorage
 import com.picmorrow.feature.taskdetails.presentation.model.TaskDetailsUiState
@@ -30,6 +32,7 @@ class TaskDetailsViewModel(
     private val photoStorage: TaskPhotoStorage,
     private val currentTimeMillis: () -> Long = ::nowMillis,
     private val analytics: AnalyticsTracker = NoOpAnalyticsTracker,
+    private val reviewMoments: ReviewMoments = NoReviewMoments,
 ) : ViewModel() {
     private val _uiState = MutableStateFlow<TaskDetailsUiState>(TaskDetailsUiState.Loading)
     val uiState = _uiState.asStateFlow()
@@ -101,6 +104,7 @@ class TaskDetailsViewModel(
                     ),
                 )
                 analytics.logEvent(AnalyticsEvent.TaskCompleted(AnalyticsEvent.Source.Details, saveToGallery))
+                reviewMoments.onTaskCompleted()
             } catch (exception: CancellationException) {
                 throw exception
             } catch (exception: Exception) {

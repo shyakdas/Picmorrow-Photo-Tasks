@@ -186,6 +186,7 @@ tasks.register<JacocoReport>("jacocoTestReport") {
             "**/core/firebase/**",
             // Google Play in-app updates glue; the offer logic is tested in shared appupdate.
             "**/feature/appupdate/data/PlayInAppUpdateController*.*",
+            "**/feature/review/data/PlayReviewPrompter*.*",
             // Debug-only Crashlytics test crash, sent with adb.
             "**/com/picmorrow/debug/**",
             // Compose animation modifiers and nav transitions: visual only, checked by snapshots and by hand.
@@ -266,6 +267,7 @@ dependencies {
     implementation(libs.firebase.config)
     implementation(libs.firebase.perf)
     implementation(libs.play.app.update)
+    implementation(libs.play.review)
     testImplementation(libs.junit)
     testImplementation(kotlin("test"))
     testImplementation(libs.paparazzi)
