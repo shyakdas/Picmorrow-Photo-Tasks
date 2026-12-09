@@ -182,6 +182,8 @@ tasks.register<JacocoReport>("jacocoTestReport") {
             "**/ui/theme/**",
             // Firebase SDK glue (Analytics, Crashlytics, Remote Config, Performance); its rules live in core/analytics, core/config.
             "**/core/firebase/**",
+            // Google Play in-app updates glue; the offer logic is tested in shared appupdate.
+            "**/feature/appupdate/data/PlayInAppUpdateController*.*",
             // Debug-only Crashlytics test crash, sent with adb.
             "**/com/picmorrow/debug/**",
             // Compose animation modifiers and nav transitions: visual only, checked by snapshots and by hand.
@@ -261,6 +263,7 @@ dependencies {
     implementation(libs.firebase.crashlytics)
     implementation(libs.firebase.config)
     implementation(libs.firebase.perf)
+    implementation(libs.play.app.update)
     testImplementation(libs.junit)
     testImplementation(kotlin("test"))
     testImplementation(libs.paparazzi)

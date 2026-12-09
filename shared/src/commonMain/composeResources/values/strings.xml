@@ -178,4 +178,9 @@
     <string name="force_update_body">This version is no longer supported. Update to the latest version to keep using the app. Your tasks and photos stay on your phone.</string>
     <string name="force_update_button">Update now</string>
     <string name="force_update_no_store_link">Open the App Store and update Picmorrow to keep using it.</string>
+    <string name="soft_update_available">A new version of Picmorrow is available.</string>
+    <string name="soft_update_downloaded">The update is ready. Restart Picmorrow to finish.</string>
+    <string name="soft_update_update">Update</string>
+    <string name="soft_update_restart">Restart</string>
+    <string name="soft_update_later">Later</string>
 </resources>

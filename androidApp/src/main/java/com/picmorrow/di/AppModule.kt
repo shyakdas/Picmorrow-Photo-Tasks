@@ -1,5 +1,6 @@
 package com.picmorrow.di
 
+import com.google.android.play.core.appupdate.AppUpdateManagerFactory
 import com.google.firebase.analytics.FirebaseAnalytics
 import com.google.firebase.crashlytics.FirebaseCrashlytics
 import com.google.firebase.perf.FirebasePerformance
@@ -13,7 +14,9 @@ import com.picmorrow.core.firebase.FirebaseCrashReporter
 import com.picmorrow.core.firebase.FirebaseFeatureFlags
 import com.picmorrow.core.firebase.FirebasePerformanceMonitor
 import com.picmorrow.core.performance.PerformanceMonitor
+import com.picmorrow.feature.appupdate.data.PlayInAppUpdateController
 import com.picmorrow.feature.appupdate.domain.InstalledAppInfo
+import com.picmorrow.feature.appupdate.domain.SoftUpdateController
 import com.picmorrow.feature.camera.data.CameraPermissionRequestTracker
 import com.picmorrow.feature.phototasks.data.reading.MlKitPhotoTextReader
 import com.picmorrow.feature.phototasks.data.reminder.AndroidTaskReminderNotifier
@@ -82,6 +85,8 @@ val appModule = module {
 
     single { CameraPermissionRequestTracker(androidContext()) }
     single { InstalledAppInfo.android(versionCode = BuildConfig.VERSION_CODE) }
+    single { PlayInAppUpdateController(AppUpdateManagerFactory.create(androidContext())) }
+    single<SoftUpdateController> { get<PlayInAppUpdateController>() }
 
     single(ReminderScopeQualifier) { CoroutineScope(SupervisorJob() + Dispatchers.IO) }
     single<TaskReminderScheduler> { AndroidTaskReminderScheduler(androidContext()) }

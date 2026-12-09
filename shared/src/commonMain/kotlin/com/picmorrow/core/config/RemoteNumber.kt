@@ -10,6 +10,9 @@ enum class RemoteNumber(val key: String, val defaultValue: Long) {
 
     /** iOS builds with a lower CFBundleVersion must update before they can be used. 0 = no limit. */
     MinSupportedVersionCodeIos(key = "min_supported_version_code_ios", defaultValue = 0L),
+
+    /** iOS builds below this CFBundleVersion are offered an optional update. 0 = never offer. */
+    LatestVersionCodeIos(key = "latest_version_code_ios", defaultValue = 0L),
     ;
 
     companion object {
