@@ -3,6 +3,13 @@ package com.picmorrow.feature.phototasks.presentation
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import co.touchlab.kermit.Logger
+import com.picmorrow.core.crash.CrashReporter
+import com.picmorrow.core.crash.NoOpCrashReporter
+import com.picmorrow.core.performance.NoOpPerformanceMonitor
+import com.picmorrow.core.performance.PerformanceMonitor
+import com.picmorrow.core.performance.TraceMetric
+import com.picmorrow.core.performance.TraceName
+import com.picmorrow.core.performance.measure
 import com.picmorrow.feature.phototasks.domain.model.PhotoTaskDraft
 import com.picmorrow.feature.phototasks.domain.model.TaskCategory
 import com.picmorrow.feature.phototasks.domain.reading.FindDeadlineUseCase
@@ -27,12 +34,15 @@ import kotlinx.datetime.TimeZone
 import kotlin.time.Clock
 import kotlin.time.ExperimentalTime
 
+@Suppress("LongParameterList") // Everything past the photo storage has a default for tests.
 class NewPhotoTaskViewModel(
     private val savePhotoTask: SavePhotoTaskUseCase,
     private val taskPhotoStorage: TaskPhotoStorage,
     private val photoTextReader: PhotoTextReader = PhotoTextReader { null },
     private val suggestTask: SuggestTaskUseCase = SuggestTaskUseCase(),
     private val findDeadline: FindDeadlineUseCase = FindDeadlineUseCase(),
+    private val crashReporter: CrashReporter = NoOpCrashReporter,
+    private val performance: PerformanceMonitor = NoOpPerformanceMonitor,
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(PhotoTaskSaveUiState())
     val uiState = _uiState.asStateFlow()
@@ -63,7 +73,11 @@ class NewPhotoTaskViewModel(
         _readingState.value = PhotoReadingUiState.Reading
         readJob = viewModelScope.launch {
             _readingState.value = try {
-                val reading = photoTextReader.read(photoPath)
+                val reading = performance.createTrace(TraceName.PhotoTextRead).measure { trace ->
+                    photoTextReader.read(photoPath).also { result ->
+                        trace.putMetric(TraceMetric.TextLines, result?.lines?.size?.toLong() ?: 0L)
+                    }
+                }
                 if (reading == null || reading.lines.isEmpty()) {
                     PhotoReadingUiState.NothingFound
                 } else {
@@ -77,6 +91,7 @@ class NewPhotoTaskViewModel(
                 throw exception
             } catch (exception: Exception) {
                 Logger.withTag(TAG).w(exception) { "Could not read the photo's text" }
+                crashReporter.recordNonFatal(exception)
                 PhotoReadingUiState.NothingFound
             }
         }
@@ -100,6 +115,7 @@ class NewPhotoTaskViewModel(
                 throw exception
             } catch (exception: Exception) {
                 Logger.withTag(TAG).e(exception) { "Failed to save photo task" }
+                crashReporter.recordNonFatal(exception)
                 _uiState.update { it.copy(isSaving = false, errorMessageRes = Res.string.new_photo_task_save_failed) }
             }
         }
@@ -117,6 +133,7 @@ class NewPhotoTaskViewModel(
                 throw exception
             } catch (exception: Exception) {
                 Logger.withTag(TAG).e(exception) { "Failed to delete abandoned capture" }
+                crashReporter.recordNonFatal(exception)
             }
             _exitActions.send(exitAction)
         }

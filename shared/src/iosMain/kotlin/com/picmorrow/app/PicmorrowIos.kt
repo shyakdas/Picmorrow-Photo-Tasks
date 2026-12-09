@@ -13,6 +13,8 @@ import com.picmorrow.core.crash.CrashReporter
 import com.picmorrow.core.crash.NoOpCrashReporter
 import com.picmorrow.core.firebase.IosFeatureFlags
 import com.picmorrow.core.firebase.IosRemoteFlagReader
+import com.picmorrow.core.performance.NoOpPerformanceMonitor
+import com.picmorrow.core.performance.PerformanceMonitor
 import com.picmorrow.di.sharedDataModule
 import com.picmorrow.di.sharedUiModule
 import com.picmorrow.feature.phototasks.data.reminder.IosTaskReminderScheduler
@@ -34,6 +36,8 @@ import org.koin.dsl.module
 import org.koin.mp.KoinPlatform
 import platform.Foundation.NSBundle
 import platform.UIKit.UIViewController
+import kotlin.experimental.ExperimentalNativeApi
+import kotlin.native.setUnhandledExceptionHook
 import kotlin.time.Clock
 import kotlin.time.ExperimentalTime
 
@@ -51,13 +55,14 @@ object PicmorrowIos {
 
     /**
      * Starts dependency injection without Firebase (no GoogleService-Info.plist in the build, e.g. CI):
-     * events, crash reports and remote flags are no-ops. Call once, before showing any UI.
+     * events, crash reports, traces and remote flags are no-ops. Call once, before showing any UI.
      */
     fun start() {
         startWith(
             module {
                 single<AnalyticsTracker> { NoOpAnalyticsTracker }
                 single<CrashReporter> { NoOpCrashReporter }
+                single<PerformanceMonitor> { NoOpPerformanceMonitor }
                 single<FeatureFlags> { DefaultFeatureFlags }
             },
         )
@@ -70,16 +75,40 @@ object PicmorrowIos {
     fun startWithFirebase(
         analytics: AnalyticsTracker,
         crashReporter: CrashReporter,
+        performanceMonitor: PerformanceMonitor,
         flagReader: IosRemoteFlagReader,
     ) {
+        reportUncaughtKotlinExceptions(crashReporter)
         startWith(
             module {
                 single<AnalyticsTracker> { analytics }
                 single<CrashReporter> { crashReporter }
+                single<PerformanceMonitor> { performanceMonitor }
                 single<FeatureFlags> { IosFeatureFlags(flagReader) }
             },
         )
     }
+
+    /**
+     * A Kotlin exception nobody catches ends the app with a native crash whose stack shows only
+     * Kotlin runtime frames. Recording it first gives Crashlytics the Kotlin type, message and stack.
+     */
+    @OptIn(ExperimentalNativeApi::class)
+    private fun reportUncaughtKotlinExceptions(crashReporter: CrashReporter) {
+        var previousHook: ((Throwable) -> Unit)? = null
+        previousHook = setUnhandledExceptionHook { throwable ->
+            crashReporter.log("Uncaught Kotlin exception")
+            crashReporter.recordNonFatal(throwable)
+            previousHook?.invoke(throwable)
+        }
+    }
+
+    /** The Kotlin class name of [throwable], for Crashlytics on iOS. */
+    fun throwableTypeName(throwable: Throwable): String = throwable::class.simpleName ?: "KotlinException"
+
+    /** The Kotlin stack of [throwable], one frame per entry, for Crashlytics on iOS. */
+    fun throwableStackFrames(throwable: Throwable): List<String> =
+        throwable.stackTraceToString().lines().map { it.trim() }.filter { it.isNotEmpty() }
 
     private fun startWith(telemetryModule: Module) {
         if (KoinPlatform.getKoinOrNull() != null) return

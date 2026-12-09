@@ -1,6 +1,7 @@
 import FirebaseAnalytics
 import FirebaseCore
 import FirebaseCrashlytics
+import FirebasePerformance
 import FirebaseRemoteConfig
 import Foundation
 import Shared
@@ -32,8 +33,23 @@ enum FirebaseTelemetry {
         PicmorrowIos.shared.startWithFirebase(
             analytics: FirebaseAnalyticsTracker(),
             crashReporter: FirebaseCrashReporter(),
+            performanceMonitor: FirebasePerformanceMonitor(),
             flagReader: FirebaseRemoteFlagReader(remoteConfig: remoteConfig)
         )
+        scheduleTestCrashIfAsked()
+    }
+
+    /// Debug builds only: launched with the `-PicmorrowTestCrash` argument (Edit Scheme > Run >
+    /// Arguments), the app crashes 5 seconds after start so you can check Crashlytics. Run it without
+    /// the debugger attached (stop in Xcode, then open the app from the home screen), then open the
+    /// app again so the report is uploaded.
+    private static func scheduleTestCrashIfAsked() {
+        #if DEBUG
+        guard ProcessInfo.processInfo.arguments.contains("-PicmorrowTestCrash") else { return }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 5) {
+            fatalError("Test crash from a Picmorrow debug build")
+        }
+        #endif
     }
 }
 
@@ -61,17 +77,54 @@ final class FirebaseCrashReporter: CrashReporter {
         Crashlytics.crashlytics().log(message)
     }
 
+    /// Records the Kotlin type, message and stack, so Crashlytics groups reports by where they came from.
     func recordNonFatal(throwable: KotlinThrowable) {
-        let error = NSError(
-            domain: "com.picmorrow.kotlin",
-            code: 0,
-            userInfo: [NSLocalizedDescriptionKey: throwable.message ?? String(describing: throwable)]
+        let model = ExceptionModel(
+            name: PicmorrowIos.shared.throwableTypeName(throwable: throwable),
+            reason: throwable.message ?? ""
         )
-        Crashlytics.crashlytics().record(error: error)
+        model.stackTrace = PicmorrowIos.shared.throwableStackFrames(throwable: throwable)
+            .map { StackFrame(symbol: $0, file: "", line: 0) }
+        Crashlytics.crashlytics().record(exceptionModel: model)
     }
 
     func setCollectionEnabled(enabled: Bool) {
         Crashlytics.crashlytics().setCrashlyticsCollectionEnabled(enabled)
+    }
+}
+
+/// Custom traces for Firebase Performance Monitoring. App start and screen rendering are automatic.
+final class FirebasePerformanceMonitor: PerformanceMonitor {
+    func createTrace(name: String) -> PerformanceTrace {
+        FirebasePerformanceTrace(trace: Performance.sharedInstance().trace(name: name))
+    }
+
+    func setCollectionEnabled(enabled: Bool) {
+        Performance.sharedInstance().isDataCollectionEnabled = enabled
+    }
+}
+
+private final class FirebasePerformanceTrace: PerformanceTrace {
+    private let trace: Trace?
+
+    init(trace: Trace?) {
+        self.trace = trace
+    }
+
+    func start() {
+        trace?.start()
+    }
+
+    func putMetric(name: String, value: Int64) {
+        trace?.setValue(value, forMetric: name)
+    }
+
+    func putAttribute(name: String, value: String) {
+        trace?.setValue(value, forAttribute: name)
+    }
+
+    func stop() {
+        trace?.stop()
     }
 }
 

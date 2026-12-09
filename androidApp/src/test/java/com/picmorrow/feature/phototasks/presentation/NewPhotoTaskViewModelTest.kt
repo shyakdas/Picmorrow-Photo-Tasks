@@ -1,6 +1,11 @@
 package com.picmorrow.feature.phototasks.presentation
 
 import android.util.Log
+import com.picmorrow.core.crash.CrashReporter
+import com.picmorrow.core.performance.PerformanceMonitor
+import com.picmorrow.core.performance.PerformanceTrace
+import com.picmorrow.core.performance.TraceMetric
+import com.picmorrow.core.performance.TraceName
 import com.picmorrow.feature.phototasks.domain.model.PhotoTaskDraft
 import com.picmorrow.feature.phototasks.domain.model.TaskCategory
 import com.picmorrow.feature.phototasks.domain.photo.PhotoFileChecker
@@ -260,11 +265,92 @@ class NewPhotoTaskViewModelTest {
         }
     }
 
-    private fun readingViewModel(reader: PhotoTextReader) = NewPhotoTaskViewModel(
+    @Test
+    fun readingIsTimedWithItsLineCount() = runTest(dispatcher) {
+        val performance = RecordingPerformanceMonitor()
+        val viewModel = readingViewModel(performance = performance) {
+            PhotoReading(
+                imageAspectRatio = 1f,
+                lines = listOf(
+                    ReadTextLine("Pay rent", left = 0.1f, top = 0.1f, right = 0.9f, bottom = 0.2f),
+                    ReadTextLine("by Friday", left = 0.1f, top = 0.3f, right = 0.9f, bottom = 0.4f),
+                ),
+            )
+        }
+
+        viewModel.readPhoto("/private/capture.jpg", chosenCategory = null)
+        advanceUntilIdle()
+
+        assertEquals(
+            listOf("new ${TraceName.PhotoTextRead}", "start", "metric ${TraceMetric.TextLines}=2", "stop"),
+            performance.calls,
+        )
+    }
+
+    @Test
+    fun readerFailureIsReportedAndTheTraceStillStops() = runTest(dispatcher) {
+        Mockito.mockStatic(Log::class.java).use {
+            val crashReporter = RecordingCrashReporter()
+            val performance = RecordingPerformanceMonitor()
+            val failure = IllegalStateException("Unreadable")
+            val viewModel = readingViewModel(crashReporter, performance) { throw failure }
+
+            viewModel.readPhoto("/private/capture.jpg", TaskCategory.Remember)
+            advanceUntilIdle()
+
+            assertEquals(listOf<Throwable>(failure), crashReporter.nonFatals)
+            assertEquals("stop", performance.calls.last())
+        }
+    }
+
+    @Test
+    fun failedSaveIsReportedAsNonFatal() = runTest(dispatcher) {
+        Mockito.mockStatic(Log::class.java).use {
+            val crashReporter = RecordingCrashReporter()
+            val failure = IllegalStateException("Storage full")
+            val repository = RecordingRepository().apply { this.failure = failure }
+            val viewModel = NewPhotoTaskViewModel(
+                SavePhotoTaskUseCase(repository, FilePhotoChecker),
+                RecordingPhotoStorage(),
+                crashReporter = crashReporter,
+            )
+
+            viewModel.save(draft())
+            advanceUntilIdle()
+
+            assertEquals(listOf<Throwable>(failure), crashReporter.nonFatals)
+        }
+    }
+
+    @Test
+    fun failedCaptureDeletionIsReportedAsNonFatal() = runTest(dispatcher) {
+        Mockito.mockStatic(Log::class.java).use {
+            val crashReporter = RecordingCrashReporter()
+            val failure = IllegalStateException("Delete failed")
+            val viewModel = NewPhotoTaskViewModel(
+                SavePhotoTaskUseCase(RecordingRepository(), FilePhotoChecker),
+                RecordingPhotoStorage().apply { deleteFailure = failure },
+                crashReporter = crashReporter,
+            )
+
+            viewModel.discardCapture("/private/capture.jpg", NewPhotoTaskExitAction.Cancel)
+            advanceUntilIdle()
+
+            assertEquals(listOf<Throwable>(failure), crashReporter.nonFatals)
+        }
+    }
+
+    private fun readingViewModel(
+        crashReporter: CrashReporter = RecordingCrashReporter(),
+        performance: PerformanceMonitor = RecordingPerformanceMonitor(),
+        reader: PhotoTextReader,
+    ) = NewPhotoTaskViewModel(
         SavePhotoTaskUseCase(RecordingRepository(), FilePhotoChecker),
         RecordingPhotoStorage(),
         reader,
         SuggestTaskUseCase(),
+        crashReporter = crashReporter,
+        performance = performance,
     )
 
     private fun newViewModel(
@@ -302,6 +388,44 @@ class NewPhotoTaskViewModelTest {
             deletedPaths += photoPath
             deleteFailure?.let { throw it }
         }
+    }
+    private class RecordingCrashReporter : CrashReporter {
+        val nonFatals = mutableListOf<Throwable>()
+
+        override fun log(message: String) = Unit
+
+        override fun recordNonFatal(throwable: Throwable) {
+            nonFatals += throwable
+        }
+
+        override fun setCollectionEnabled(enabled: Boolean) = Unit
+    }
+
+    private class RecordingPerformanceMonitor : PerformanceMonitor {
+        val calls = mutableListOf<String>()
+
+        override fun createTrace(name: String): PerformanceTrace {
+            calls += "new $name"
+            return object : PerformanceTrace {
+                override fun start() {
+                    calls += "start"
+                }
+
+                override fun putMetric(name: String, value: Long) {
+                    calls += "metric $name=$value"
+                }
+
+                override fun putAttribute(name: String, value: String) {
+                    calls += "attribute $name=$value"
+                }
+
+                override fun stop() {
+                    calls += "stop"
+                }
+            }
+        }
+
+        override fun setCollectionEnabled(enabled: Boolean) = Unit
     }
 }
 
