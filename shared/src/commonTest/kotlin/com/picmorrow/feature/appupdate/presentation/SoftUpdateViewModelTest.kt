@@ -45,7 +45,7 @@ class SoftUpdateViewModelTest {
         viewModel.onLater()
 
         assertEquals(
-            listOf(
+            listOf<AnalyticsEvent>(
                 AnalyticsEvent.SoftUpdateShown,
                 AnalyticsEvent.SoftUpdateAccepted,
                 AnalyticsEvent.SoftUpdateRestarted,

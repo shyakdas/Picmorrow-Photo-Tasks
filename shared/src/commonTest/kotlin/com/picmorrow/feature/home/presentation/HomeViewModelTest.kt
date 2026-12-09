@@ -138,7 +138,7 @@ class HomeViewModelTest {
         advanceUntilIdle()
 
         assertEquals(
-            listOf(
+            listOf<AnalyticsEvent>(
                 AnalyticsEvent.AiIntroShown(trigger = "auto"),
                 AnalyticsEvent.AiIntroDismissed,
                 AnalyticsEvent.AiIntroShown(trigger = "badge"),

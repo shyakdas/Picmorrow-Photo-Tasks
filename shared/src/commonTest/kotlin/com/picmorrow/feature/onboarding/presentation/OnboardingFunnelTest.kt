@@ -20,7 +20,7 @@ class OnboardingFunnelTest {
         funnel.onStoryPosition(3f, actionsReveal = 1f)
 
         assertEquals(
-            listOf(
+            listOf<AnalyticsEvent>(
                 AnalyticsEvent.OnboardingStarted("story"),
                 AnalyticsEvent.OnboardingChapterViewed(1),
                 AnalyticsEvent.OnboardingChapterViewed(2),

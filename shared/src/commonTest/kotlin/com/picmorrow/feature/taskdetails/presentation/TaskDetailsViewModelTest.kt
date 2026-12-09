@@ -331,7 +331,7 @@ class TaskDetailsViewModelTest {
         advanceUntilIdle()
 
         assertEquals(
-            listOf(AnalyticsEvent.TaskCompleted(AnalyticsEvent.Source.Details, savedToGallery = true)),
+            listOf<AnalyticsEvent>(AnalyticsEvent.TaskCompleted(AnalyticsEvent.Source.Details, savedToGallery = true)),
             analytics.events,
         )
     }
@@ -354,10 +354,8 @@ class TaskDetailsViewModelTest {
         dbFailed.completeForReview()
         advanceUntilIdle()
 
-        assertEquals(
-            listOf("gallery_denied", "gallery_failed", "failed").map { AnalyticsEvent.TaskCompleteFailed(it) },
-            analytics.events,
-        )
+        assertTrue(analytics.events.all { it is AnalyticsEvent.TaskCompleteFailed })
+        assertEquals(listOf("gallery_denied", "gallery_failed", "failed"), analytics.events.map { it.params["reason"] })
     }
 
     @Test
@@ -374,7 +372,10 @@ class TaskDetailsViewModelTest {
         failing.deletePhotoAndTask()
         advanceUntilIdle()
 
-        assertEquals(listOf(AnalyticsEvent.TaskDeleted, AnalyticsEvent.TaskDeleteFailed), analytics.events)
+        assertEquals(
+            listOf<AnalyticsEvent>(AnalyticsEvent.TaskDeleted, AnalyticsEvent.TaskDeleteFailed),
+            analytics.events,
+        )
     }
 
     private fun viewModel(

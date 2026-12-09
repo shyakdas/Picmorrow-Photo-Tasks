@@ -153,7 +153,10 @@ class MainViewModelTest {
         advanceUntilIdle()
         viewModel.onForceUpdateTapped()
 
-        assertEquals(listOf(AnalyticsEvent.ForceUpdateShown, AnalyticsEvent.ForceUpdateTapped), analytics.events)
+        assertEquals(
+            listOf<AnalyticsEvent>(AnalyticsEvent.ForceUpdateShown, AnalyticsEvent.ForceUpdateTapped),
+            analytics.events,
+        )
     }
 
     @Test

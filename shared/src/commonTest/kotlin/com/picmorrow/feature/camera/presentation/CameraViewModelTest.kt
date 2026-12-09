@@ -27,7 +27,7 @@ class CameraViewModelTest {
         viewModel.onPhotoCaptureFailed()
 
         assertEquals(
-            listOf(
+            listOf<AnalyticsEvent>(
                 AnalyticsEvent.CameraFlashToggled(enabled = true),
                 AnalyticsEvent.CameraCategorySelected(category = "Buy"),
                 AnalyticsEvent.PhotoCaptured(category = "Buy"),
