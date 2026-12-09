@@ -174,4 +174,8 @@
     <string name="ai_intro_parking">Keeps the parking level and bay it reads as a badge</string>
     <string name="ai_intro_privacy">Runs on your phone with ML Kit on Android and Apple Vision on iPhone. Your photos never leave your phone.</string>
     <string name="ai_intro_got_it">Got it</string>
+    <string name="force_update_title">Time to update Picmorrow</string>
+    <string name="force_update_body">This version is no longer supported. Update to the latest version to keep using the app. Your tasks and photos stay on your phone.</string>
+    <string name="force_update_button">Update now</string>
+    <string name="force_update_no_store_link">Open the App Store and update Picmorrow to keep using it.</string>
 </resources>

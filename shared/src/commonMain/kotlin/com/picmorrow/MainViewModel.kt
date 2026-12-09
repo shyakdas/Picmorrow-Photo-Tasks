@@ -2,19 +2,31 @@ package com.picmorrow
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import co.touchlab.kermit.Logger
+import com.picmorrow.core.config.FeatureFlags
+import com.picmorrow.feature.appupdate.domain.CheckForceUpdateUseCase
 import com.picmorrow.feature.phototasks.domain.usecase.HasPhotoTasksUseCase
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
-class MainViewModel(private val hasPhotoTasks: HasPhotoTasksUseCase) : ViewModel() {
+/**
+ * Picks the first screen. A build that Remote Config marks as too old gets [MainUiState.UpdateRequired]
+ * instead: checked first with the values already on the device, then again once fresh values arrive.
+ */
+class MainViewModel(
+    private val hasPhotoTasks: HasPhotoTasksUseCase,
+    private val checkForceUpdate: CheckForceUpdateUseCase,
+    private val featureFlags: FeatureFlags,
+) : ViewModel() {
     private val _uiState = MutableStateFlow<MainUiState>(MainUiState.Loading)
     val uiState: StateFlow<MainUiState> = _uiState.asStateFlow()
 
     init {
         viewModelScope.launch {
-            _uiState.value =
+            val startScreen =
                 runCatching { hasPhotoTasks() }
                     .fold(
                         onSuccess = { hasTasks ->
@@ -22,7 +34,28 @@ class MainViewModel(private val hasPhotoTasks: HasPhotoTasksUseCase) : ViewModel
                         },
                         onFailure = { MainUiState.Introduction },
                     )
+            _uiState.value = updateRequiredOr(startScreen)
+            refreshRemoteSettings()
+            _uiState.value = updateRequiredOr(startScreen)
         }
+    }
+
+    private fun updateRequiredOr(startScreen: MainUiState): MainUiState =
+        checkForceUpdate()?.let { MainUiState.UpdateRequired(it.storeUrl) } ?: startScreen
+
+    @Suppress("TooGenericExceptionCaught")
+    private suspend fun refreshRemoteSettings() {
+        try {
+            featureFlags.refresh()
+        } catch (exception: CancellationException) {
+            throw exception
+        } catch (exception: Exception) {
+            Logger.withTag(TAG).w(exception) { "Could not refresh remote settings" }
+        }
+    }
+
+    private companion object {
+        const val TAG = "MainViewModel"
     }
 }
 
@@ -32,4 +65,7 @@ sealed interface MainUiState {
     data object Introduction : MainUiState
 
     data object Home : MainUiState
+
+    /** This build is no longer supported; [storeUrl] opens the store page, when there is one. */
+    data class UpdateRequired(val storeUrl: String?) : MainUiState
 }

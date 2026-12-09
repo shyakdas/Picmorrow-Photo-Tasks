@@ -128,7 +128,7 @@ private final class FirebasePerformanceTrace: PerformanceTrace {
     }
 }
 
-/// Reads Remote Config booleans for the shared FeatureFlags; unknown keys fall back to the in-app default.
+/// Reads Remote Config values for the shared FeatureFlags; unknown keys fall back to the in-app default.
 final class FirebaseRemoteFlagReader: IosRemoteFlagReader {
     private let remoteConfig: RemoteConfig
 
@@ -139,5 +139,15 @@ final class FirebaseRemoteFlagReader: IosRemoteFlagReader {
     func boolValue(key: String, defaultValue: Bool) -> Bool {
         let value = remoteConfig.configValue(forKey: key)
         return value.source == .static ? defaultValue : value.boolValue
+    }
+
+    func longValue(key: String, defaultValue: Int64) -> Int64 {
+        let value = remoteConfig.configValue(forKey: key)
+        return value.source == .static ? defaultValue : value.numberValue.int64Value
+    }
+
+    func stringValue(key: String, defaultValue: String) -> String {
+        let value = remoteConfig.configValue(forKey: key)
+        return value.source == .static ? defaultValue : value.stringValue
     }
 }
