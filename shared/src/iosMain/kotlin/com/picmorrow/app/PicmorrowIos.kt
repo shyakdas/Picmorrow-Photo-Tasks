@@ -36,9 +36,9 @@ import org.koin.dsl.module
 import org.koin.mp.KoinPlatform
 import platform.Foundation.NSBundle
 import platform.UIKit.UIViewController
-import kotlin.time.Clock
 import kotlin.experimental.ExperimentalNativeApi
 import kotlin.native.setUnhandledExceptionHook
+import kotlin.time.Clock
 import kotlin.time.ExperimentalTime
 
 /** Entry points the Swift app calls: `PicmorrowIos.shared.start()` and friends. */
