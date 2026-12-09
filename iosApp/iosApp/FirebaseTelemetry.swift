@@ -84,7 +84,7 @@ final class FirebaseCrashReporter: CrashReporter {
             reason: throwable.message ?? ""
         )
         model.stackTrace = PicmorrowIos.shared.throwableStackFrames(throwable: throwable)
-            .map { StackFrame(symbol: $0) }
+            .map { StackFrame(symbol: $0, file: "", line: 0) }
         Crashlytics.crashlytics().record(exceptionModel: model)
     }
 
