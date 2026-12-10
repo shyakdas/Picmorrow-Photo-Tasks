@@ -1,0 +1,14 @@
+# Journey: first launch shows the welcome story and leads to an empty Home.
+appId: ${APP_ID}
+env:
+  APP_ID: com.picmorrow.debug
+tags:
+  - smoke
+  - android
+  - ios
+---
+- runFlow: subflows/launch_fresh.yaml
+- runFlow: subflows/skip_onboarding.yaml
+- assertVisible: "Active"
+- assertVisible: "Your next reminder can be a photo"
+- assertVisible: "Take photo"
