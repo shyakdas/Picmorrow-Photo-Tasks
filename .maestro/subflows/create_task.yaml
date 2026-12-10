@@ -25,11 +25,15 @@ appId: ${APP_ID}
 - tapOn: "Title"
 - eraseText: 80
 - inputText: ${TASK_TITLE}
-- hideKeyboard
+# No hideKeyboard here: on Android it can send Back, which closes the form. The Save button sits
+# below the scrolling fields and stays on screen; the reminder row is reached by scrolling.
 - runFlow:
     when:
       true: ${SET_REMINDER == 'true'}
     commands:
+      - scrollUntilVisible:
+          element: "Set a reminder"
+          direction: DOWN
       - tapOn: "Set a reminder"
       - extendedWaitUntil:
           visible: "Set reminder"
@@ -38,9 +42,11 @@ appId: ${APP_ID}
       # The reminder ticket now shows the chosen day and time, e.g. "Dec 8, 6:24 PM".
       - assertVisible: ".*, \\d{1,2}:\\d{2}.*"
       - assertNotVisible: "Set a reminder"
-- scrollUntilVisible:
-    element: "Save task"
-    direction: DOWN
+- runFlow:
+    when:
+      notVisible: "Save task"
+    commands:
+      - hideKeyboard
 - tapOn: "Save task"
 - extendedWaitUntil:
     visible: ${TASK_TITLE}
