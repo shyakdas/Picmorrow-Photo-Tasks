@@ -34,6 +34,7 @@ jobs:
             android:
               - 'androidApp/**'
               - 'shared/src/androidMain/**'
+              - 'scripts/release-smoke-test.sh'
             ios:
               - 'iosApp/**'
               - 'shared/src/iosMain/**'
