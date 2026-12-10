@@ -1,0 +1,40 @@
+# From Home: open the camera, pick a category, capture a photo and save it as a task titled
+# ${TASK_TITLE}. Set SET_REMINDER=true to also pick "In 1 hour" before saving.
+appId: ${APP_ID}
+---
+- tapOn: "Camera"
+- extendedWaitUntil:
+    visible: "Capture photo"
+    timeout: 15000
+- tapOn: "Buy"
+- tapOn: "Capture photo"
+- extendedWaitUntil:
+    visible: "New Photo-Task"
+    timeout: 20000
+# On-device text reading runs first and may prefill the title.
+- extendedWaitUntil:
+    notVisible: "Reading your photo…"
+    timeout: 20000
+- tapOn: "Title"
+- eraseText: 80
+- inputText: ${TASK_TITLE}
+- hideKeyboard
+- runFlow:
+    when:
+      true: ${SET_REMINDER == 'true'}
+    commands:
+      - tapOn: "Set a reminder"
+      - extendedWaitUntil:
+          visible: "Set reminder"
+          timeout: 5000
+      - tapOn: "In 1 hour"
+      # The reminder ticket now shows the chosen day and time, e.g. "Dec 8, 6:24 PM".
+      - assertVisible: ".*, \\d{1,2}:\\d{2}.*"
+      - assertNotVisible: "Set a reminder"
+- scrollUntilVisible:
+    element: "Save task"
+    direction: DOWN
+- tapOn: "Save task"
+- extendedWaitUntil:
+    visible: ${TASK_TITLE}
+    timeout: 10000

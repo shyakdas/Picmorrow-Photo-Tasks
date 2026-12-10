@@ -1,0 +1,11 @@
+# Maestro workspace config. Run all flows against an installed debug build: maestro test .maestro
+# Flows run in this order; each one starts from a fresh install state (clearState).
+flows:
+  - "*.yaml"
+executionOrder:
+  continueOnFailure: true
+  flowsOrder:
+    - 01_onboarding
+    - 02_take_photo_creates_task
+    - 03_set_reminder
+    - 04_mark_done_and_completed_list
