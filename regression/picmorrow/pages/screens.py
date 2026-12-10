@@ -4,10 +4,17 @@ from __future__ import annotations
 
 import time
 
-from selenium.common.exceptions import TimeoutException
-
 from picmorrow.expectations import CATEGORIES, normalise_spaces
-from picmorrow.pages.base_page import ANY_TEXT, BasePage, description_is, label, text_is, text_starts_with, xpath
+from picmorrow.pages.base_page import (
+    ANY_TEXT,
+    BasePage,
+    description_is,
+    label,
+    literal,
+    text_is,
+    text_starts_with,
+    xpath,
+)
 
 
 class WelcomePage(BasePage):
@@ -104,9 +111,15 @@ class CameraPage(BasePage):
 
 class NewTaskPage(BasePage):
     HEADER = text_is("New Photo-Task")
-    READING = text_is("Reading your photo…")
-    READ_FOUND = text_is("Filled in from your photo")
-    READ_NONE = text_is("No text to read. Add a title below.")
+    # The reading pill puts a sparkle in front of its words ("✨ Filled in from your photo"), so these
+    # match on the words alone. A result stays on screen for about 3.5 seconds before it fades out.
+    READING_WORDS = "Reading your photo"
+    FOUND_WORDS = "Filled in from your photo"
+    NONE_WORDS = "No text to read"
+    READING_PILL = xpath(
+        f"//*[contains(@text, {literal(READING_WORDS)}) or contains(@text, {literal(FOUND_WORDS)})"
+        f" or contains(@text, {literal(NONE_WORDS)})]"
+    )
     TEXT_FIELDS = xpath("//android.widget.EditText")
     SET_REMINDER = label("Set a reminder")
     REMOVE_SPOT = description_is("Remove parking spot")
@@ -114,19 +127,42 @@ class NewTaskPage(BasePage):
     DEADLINE_SOURCE = text_starts_with("From the photo: ")
     SAVE = label("Save task")
     REMINDER_TIME = r".*, \d{1,2}:\d{2}.*"
+    TITLE_TYPING_SECONDS = 5
 
     def wait_until_shown(self, seconds: float | None = None) -> NewTaskPage:
         self.find(self.HEADER, seconds=seconds or self.wait_seconds * 2)
         return self
 
     def wait_for_reading(self, seconds: float) -> bool:
-        """Waits for on-device text reading to finish; True when it found text on the photo."""
-        self.wait_until_gone(self.READING, seconds)
-        try:
-            self.wait(seconds).until(lambda _: self.is_visible(self.READ_FOUND) or self.is_visible(self.READ_NONE))
-        except TimeoutException as error:
-            raise AssertionError("The photo reading result never appeared") from error
-        return self.is_visible(self.READ_FOUND)
+        """Waits for on-device text reading to finish; True when it found text on the photo.
+
+        Reads the status pill once per poll. If the result faded before a poll caught it, a title that
+        the reading filled in still shows that text was found.
+        """
+        deadline = time.monotonic() + seconds
+        saw_reading = False
+        while time.monotonic() < deadline:
+            pills = self.find_all(self.READING_PILL)
+            words = self.label_of(pills[0]) if pills else ""
+            if self.FOUND_WORDS in words:
+                return True
+            if self.NONE_WORDS in words:
+                return False
+            if self.READING_WORDS in words:
+                saw_reading = True
+            elif saw_reading:
+                # Reading finished and its result already faded; the suggested title types itself in.
+                return self._title_appears(self.TITLE_TYPING_SECONDS)
+            time.sleep(0.5)
+        raise AssertionError(f"The photo reading result never appeared within {seconds}s")
+
+    def _title_appears(self, seconds: float) -> bool:
+        deadline = time.monotonic() + seconds
+        while time.monotonic() < deadline:
+            if self.title().strip():
+                return True
+            time.sleep(0.5)
+        return False
 
     def _fields(self):
         fields = self.find_all(self.TEXT_FIELDS)
