@@ -3,7 +3,6 @@ so screens are found by the words the user sees, the same strings the Maestro fl
 
 from __future__ import annotations
 
-import json
 import re
 
 from appium.webdriver.common.appiumby import AppiumBy
@@ -49,16 +48,6 @@ def label(text: str) -> tuple[str, str]:
 
 
 ANY_TEXT = xpath("//*[string-length(@text) > 0]")
-
-
-def ui_text(text: str, starts_with: bool = False) -> str:
-    """A UiSelector (for scroll_into_view) matching [text], or text that starts with it."""
-    method = "textStartsWith" if starts_with else "text"
-    return f"new UiSelector().{method}({json.dumps(text)})"
-
-
-def ui_description(text: str) -> str:
-    return f"new UiSelector().description({json.dumps(text)})"
 
 
 class BasePage:
@@ -127,22 +116,40 @@ class BasePage:
             self.swipe_up()
         return self.find(locator)
 
-    def scroll_into_view(self, selector: str, max_swipes: int = 8) -> bool:
-        """Scrolls the screen's scrolling list until a UiSelector match shows; False if it never does.
+    def _scroller(self) -> WebElement | None:
+        """The screen's main vertical scrolling container: the tallest scrollable element."""
+        scrollables = self.find_all(xpath('//*[@scrollable="true"]'))
+        return max(scrollables, key=lambda e: e.rect["height"], default=None)
+
+    def _scroll(self, direction: str) -> bool:
+        """One scroll of the main container; False when it could not scroll further that way."""
+        scroller = self._scroller()
+        if scroller is None:
+            return False
+        return bool(
+            self.driver.execute_script(
+                "mobile: scrollGesture", {"elementId": scroller.id, "direction": direction, "percent": 0.6}
+            )
+        )
+
+    def reveal(self, locator: tuple[str, str], max_scrolls: int = 8) -> bool:
+        """Scrolls down until [locator] is in the screen's tree; False if it never shows.
 
         Compose leaves rows that are scrolled out of view out of the accessibility tree entirely, so
-        allowInvisibleElements cannot see them. This scrolls with accessibility actions rather than
-        a swipe, so it is safe while the keyboard covers the lower half of the screen.
+        allowInvisibleElements cannot see them; they have to be scrolled into view first. The scroll
+        stays inside the scrolling container, above the keyboard when it is open.
         """
-        script = (
-            "new UiScrollable(new UiSelector().scrollable(true).instance(0))"
-            f".setMaxSearchSwipes({max_swipes}).scrollIntoView({selector})"
-        )
-        try:
-            self.driver.find_element(AppiumBy.ANDROID_UIAUTOMATOR, script)
-            return True
-        except NoSuchElementException:
-            return False
+        for _ in range(max_scrolls):
+            if self.is_visible(locator):
+                return True
+            if not self._scroll("down"):
+                break
+        return self.is_visible(locator)
+
+    def scroll_to_top(self, max_scrolls: int = 8) -> None:
+        for _ in range(max_scrolls):
+            if not self._scroll("up"):
+                return
 
     def swipe_up(self) -> None:
         size = self.driver.get_window_size()
