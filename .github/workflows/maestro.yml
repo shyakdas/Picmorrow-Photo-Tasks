@@ -77,7 +77,7 @@ jobs:
           disable-animations: true
           script: |
             adb install -r androidApp/build/outputs/apk/debug/androidApp-debug.apk
-            maestro test .maestro --format junit --output maestro-report/report.xml --test-output-dir maestro-report
+            maestro test .maestro --format junit --output maestro-report/report.xml --test-output-dir maestro-report || (cat maestro-report/report.xml; exit 1)
 
       - name: Upload Maestro report
         if: always()
