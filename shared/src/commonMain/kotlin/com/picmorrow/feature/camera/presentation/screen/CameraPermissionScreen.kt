@@ -56,20 +56,7 @@ fun CameraPermissionScreen(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center,
             ) {
-                Text(
-                    text = stringResource(
-                        if (isPermanentlyDenied) {
-                            Res.string.camera_permission_permanent_title
-                        } else {
-                            Res.string.camera_permission_title
-                        },
-                    ),
-                    modifier = Modifier.a11yHeading(),
-                    color = MaterialTheme.colorScheme.onBackground,
-                    style = MaterialTheme.typography.headlineSmall,
-                    fontWeight = FontWeight.Bold,
-                    textAlign = TextAlign.Center,
-                )
+                PermissionTitle(isPermanentlyDenied)
 
                 Spacer(modifier = Modifier.size(PERMISSION_BODY_TOP_SPACING))
 
@@ -102,6 +89,24 @@ fun CameraPermissionScreen(
             }
         }
     }
+}
+
+@Composable
+private fun PermissionTitle(isPermanentlyDenied: Boolean) {
+    Text(
+        text = stringResource(
+            if (isPermanentlyDenied) {
+                Res.string.camera_permission_permanent_title
+            } else {
+                Res.string.camera_permission_title
+            },
+        ),
+        modifier = Modifier.a11yHeading(),
+        color = MaterialTheme.colorScheme.onBackground,
+        style = MaterialTheme.typography.headlineSmall,
+        fontWeight = FontWeight.Bold,
+        textAlign = TextAlign.Center,
+    )
 }
 
 @ComposePreview(showBackground = true)
