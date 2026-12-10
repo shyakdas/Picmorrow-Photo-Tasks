@@ -16,7 +16,9 @@ plugins {
 // Firebase config: debug builds use the picmorrow-dev project, release builds picmorrow-prod. The
 // google-services.json files are kept out of the public repo. CI passes each one base64-encoded in
 // FIREBASE_CONFIG_DEBUG / FIREBASE_CONFIG_RELEASE; without it (forks, fresh clones) a placeholder
-// is written so the build, lint and tests still run. A placeholder build sends nothing anywhere.
+// is written so the build, lint and tests still run. A placeholder build sends nothing anywhere:
+// its key only has the right shape (so Firebase doesn't throw on start), and the manifest switches
+// Analytics, Performance and Crashlytics off for it (see firebasePlaceholderManifestValues).
 val firebasePlaceholderProjectId = "picmorrow-placeholder"
 val firebaseVariants = mapOf("debug" to "com.picmorrow.debug", "release" to "com.picmorrow")
 
@@ -37,7 +39,7 @@ fun placeholderFirebaseConfig(packageName: String): String =
             "android_client_info": { "package_name": "$packageName" }
           },
           "oauth_client": [],
-          "api_key": [{ "current_key": "placeholder" }],
+          "api_key": [{ "current_key": "APlaceholderKeyForLocalBuildsOnly000000" }],
           "services": { "appinvite_service": { "other_platform_oauth_client": [] } }
         }
       ],
@@ -60,6 +62,17 @@ firebaseVariants.forEach { (variant, packageName) ->
 
 fun isRealFirebaseConfig(variant: String): Boolean =
     !firebaseConfigFile(variant).readText().contains(firebasePlaceholderProjectId)
+
+// Manifest values that turn Firebase data collection off for a placeholder build, so a fresh clone,
+// a fork or a CI emulator run never tries to reach a Firebase project that doesn't exist.
+fun firebasePlaceholderManifestValues(variant: String): Map<String, Any> {
+    val placeholder = !isRealFirebaseConfig(variant)
+    return mapOf(
+        "firebaseAnalyticsDeactivated" to placeholder,
+        "firebasePerformanceDeactivated" to placeholder,
+        "firebaseCrashlyticsEnabled" to !placeholder,
+    )
+}
 
 android {
     namespace = "com.picmorrow"
@@ -98,12 +111,14 @@ android {
             // Firebase projects. src/debug/res renames it "Picmorrow Dev".
             applicationIdSuffix = ".debug"
             versionNameSuffix = "-debug"
+            manifestPlaceholders += firebasePlaceholderManifestValues("debug")
         }
         release {
             // Upload the R8 mapping so release crashes are readable; skipped for placeholder config.
             configure<CrashlyticsExtension> {
                 mappingFileUploadEnabled = isRealFirebaseConfig("release")
             }
+            manifestPlaceholders += firebasePlaceholderManifestValues("release")
             isMinifyEnabled = true
             isShrinkResources = true
             // Sign only when CI provides a keystore; otherwise build an unsigned bundle.
