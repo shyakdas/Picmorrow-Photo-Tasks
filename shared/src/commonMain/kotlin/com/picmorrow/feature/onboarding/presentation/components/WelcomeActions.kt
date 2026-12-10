@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
@@ -38,7 +39,7 @@ fun WelcomeActions(
             onClick = onTakeFirstPhotoClick,
             modifier = Modifier
                 .fillMaxWidth()
-                .height(PRIMARY_BUTTON_HEIGHT),
+                .heightIn(min = PRIMARY_BUTTON_HEIGHT),
             shape = RoundedCornerShape(percent = BUTTON_CORNER_PERCENT),
             colors = ButtonDefaults.buttonColors(
                 containerColor = MaterialTheme.colorScheme.primary,

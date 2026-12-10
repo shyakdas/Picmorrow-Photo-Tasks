@@ -13,7 +13,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -92,7 +92,7 @@ fun ReminderRow(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(REMINDER_HEIGHT)
+                .heightIn(min = REMINDER_HEIGHT)
                 .background(if (isSet) SetWash else EmptyWash)
                 .ticketOutline(outline, dashed = !isSet)
                 .padding(horizontal = REMINDER_HORIZONTAL_PADDING),

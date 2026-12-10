@@ -53,6 +53,7 @@ import com.picmorrow.resources.about_title
 import com.picmorrow.resources.about_version
 import com.picmorrow.resources.app_name
 import com.picmorrow.resources.settings_privacy_policy
+import com.picmorrow.ui.accessibility.a11yHeading
 import com.picmorrow.ui.preview.PreviewUiMode
 import com.picmorrow.ui.theme.PicmorrowTheme
 import org.jetbrains.compose.resources.stringResource
@@ -104,6 +105,7 @@ fun AboutScreen(
                     Spacer(Modifier.height(18.dp))
                     Text(
                         text = stringResource(Res.string.app_name),
+                        modifier = Modifier.a11yHeading(),
                         fontSize = 28.sp,
                         lineHeight = 34.sp,
                         fontWeight = FontWeight.Bold,

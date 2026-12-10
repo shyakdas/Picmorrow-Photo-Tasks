@@ -18,6 +18,7 @@ import androidx.compose.ui.unit.dp
 import com.picmorrow.resources.Res
 import com.picmorrow.resources.welcome_body
 import com.picmorrow.resources.welcome_title
+import com.picmorrow.ui.accessibility.a11yHeading
 import com.picmorrow.ui.theme.DarkSecondaryText
 import com.picmorrow.ui.theme.LightSecondaryText
 import com.picmorrow.ui.theme.PicmorrowTheme
@@ -31,6 +32,7 @@ fun WelcomeCopy(
     Column(modifier = modifier.fillMaxWidth()) {
         Text(
             text = stringResource(Res.string.welcome_title),
+            modifier = Modifier.a11yHeading(),
             color = MaterialTheme.colorScheme.onBackground,
             fontWeight = FontWeight.Black,
             lineHeight = MaterialTheme.typography.headlineLarge.lineHeight,

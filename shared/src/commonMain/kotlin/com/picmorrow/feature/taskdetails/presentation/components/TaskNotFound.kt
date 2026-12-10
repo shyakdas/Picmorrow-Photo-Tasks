@@ -20,6 +20,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.picmorrow.resources.Res
 import com.picmorrow.resources.task_details_not_found
+import com.picmorrow.ui.accessibility.a11yHeading
 import com.picmorrow.ui.preview.PreviewUiMode
 import com.picmorrow.ui.theme.PicmorrowTheme
 import org.jetbrains.compose.resources.stringResource
@@ -37,7 +38,7 @@ fun TaskNotFound(
         Spacer(Modifier.weight(1f))
         Text(
             text = stringResource(Res.string.task_details_not_found),
-            modifier = Modifier.padding(horizontal = 24.dp),
+            modifier = Modifier.padding(horizontal = 24.dp).a11yHeading(),
             fontSize = 20.sp,
             fontWeight = FontWeight.SemiBold,
         )

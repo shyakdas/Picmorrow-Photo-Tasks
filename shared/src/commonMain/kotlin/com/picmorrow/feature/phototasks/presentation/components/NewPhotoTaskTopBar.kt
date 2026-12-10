@@ -16,6 +16,7 @@ import com.picmorrow.feature.phototasks.presentation.screen.NewPhotoTaskColors
 import com.picmorrow.resources.Res
 import com.picmorrow.resources.new_photo_task_cancel
 import com.picmorrow.resources.new_photo_task_title
+import com.picmorrow.ui.accessibility.a11yHeading
 import com.picmorrow.ui.preview.PreviewUiMode
 import com.picmorrow.ui.theme.Coral
 import org.jetbrains.compose.resources.stringResource
@@ -31,6 +32,7 @@ fun NewPhotoTaskTopBar(
     ) {
         Text(
             text = stringResource(Res.string.new_photo_task_title),
+            modifier = Modifier.a11yHeading(),
             color = colors.primaryText,
             fontSize = SCREEN_TITLE_TEXT_SIZE,
             lineHeight = SCREEN_TITLE_LINE_HEIGHT,

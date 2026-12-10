@@ -28,6 +28,7 @@ import com.picmorrow.resources.ic_arrow_back
 import com.picmorrow.resources.task_details_back
 import com.picmorrow.resources.task_details_delete
 import com.picmorrow.resources.task_details_title
+import com.picmorrow.ui.accessibility.a11yHeading
 import com.picmorrow.ui.preview.PreviewUiMode
 import com.picmorrow.ui.theme.PicmorrowTheme
 import org.jetbrains.compose.resources.painterResource
@@ -52,7 +53,12 @@ fun TaskDetailsTopBar(
         IconButton(onClick = onBackClick) {
             Icon(painterResource(Res.drawable.ic_arrow_back), stringResource(Res.string.task_details_back))
         }
-        Text(stringResource(Res.string.task_details_title), fontSize = 24.sp, fontWeight = FontWeight.Bold)
+        Text(
+            stringResource(Res.string.task_details_title),
+            modifier = Modifier.a11yHeading(),
+            fontSize = 24.sp,
+            fontWeight = FontWeight.Bold,
+        )
         if (showDeleteAction) {
             IconButton(onClick = onDeleteClick, enabled = deleteActionEnabled) {
                 Icon(

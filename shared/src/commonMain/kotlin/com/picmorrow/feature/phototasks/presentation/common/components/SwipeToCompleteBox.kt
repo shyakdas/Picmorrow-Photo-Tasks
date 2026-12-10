@@ -21,8 +21,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import com.picmorrow.resources.Res
+import com.picmorrow.resources.reminder_action_done
 import com.picmorrow.ui.motion.rememberHaptics
+import org.jetbrains.compose.resources.stringResource
 
 /**
  * Swipe a task card to the right to complete it: a coral strip with a check grows in behind the
@@ -42,9 +48,18 @@ fun SwipeToCompleteBox(
     val haptics = rememberHaptics()
     val currentOnComplete by rememberUpdatedState(onComplete)
     val state = rememberSwipeToDismissBoxState()
+    // Screen reader users can't swipe the card, so offer the same action from the actions menu.
+    val markDoneLabel = stringResource(Res.string.reminder_action_done)
     SwipeToDismissBox(
         state = state,
-        modifier = modifier,
+        modifier = modifier.semantics {
+            customActions = listOf(
+                CustomAccessibilityAction(markDoneLabel) {
+                    currentOnComplete()
+                    true
+                },
+            )
+        },
         enableDismissFromEndToStart = false,
         onDismiss = { direction ->
             if (direction == SwipeToDismissBoxValue.StartToEnd) {

@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.selectable
@@ -34,6 +35,7 @@ import com.picmorrow.resources.settings_theme
 import com.picmorrow.resources.settings_theme_dark
 import com.picmorrow.resources.settings_theme_light
 import com.picmorrow.resources.settings_theme_system
+import com.picmorrow.ui.accessibility.a11yHeading
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -67,6 +69,7 @@ fun ThemeSheetContent(
     ) {
         Text(
             text = stringResource(Res.string.settings_theme),
+            modifier = Modifier.a11yHeading(),
             fontSize = 22.sp,
             lineHeight = 28.sp,
             fontWeight = FontWeight.Bold,
@@ -76,7 +79,7 @@ fun ThemeSheetContent(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(56.dp)
+                    .heightIn(min = 56.dp)
                     .selectable(
                         selected = selectedMode == mode,
                         onClick = { onSelected(mode) },

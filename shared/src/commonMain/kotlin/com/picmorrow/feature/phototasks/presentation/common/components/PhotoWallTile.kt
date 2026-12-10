@@ -39,6 +39,7 @@ import com.picmorrow.feature.phototasks.domain.model.PhotoTask
 import com.picmorrow.feature.phototasks.presentation.common.model.PhotoTaskCategory
 import com.picmorrow.feature.phototasks.presentation.common.model.gradientBrush
 import com.picmorrow.resources.Res
+import com.picmorrow.resources.active_completed_tab
 import com.picmorrow.resources.task_complete_content_description
 import com.picmorrow.ui.motion.pressBounce
 import com.picmorrow.ui.motion.rememberHaptics
@@ -140,7 +141,12 @@ private fun DoneMark(category: PhotoTaskCategory, modifier: Modifier = Modifier)
             .border(1.5.dp, Color.White, CircleShape),
         contentAlignment = Alignment.Center,
     ) {
-        Icon(Icons.Rounded.Check, contentDescription = null, modifier = Modifier.size(15.dp), tint = Color.White)
+        Icon(
+            Icons.Rounded.Check,
+            contentDescription = stringResource(Res.string.active_completed_tab),
+            modifier = Modifier.size(15.dp),
+            tint = Color.White,
+        )
     }
 }
 

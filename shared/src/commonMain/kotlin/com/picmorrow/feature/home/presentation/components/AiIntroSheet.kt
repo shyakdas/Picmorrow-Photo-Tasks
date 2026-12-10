@@ -47,6 +47,7 @@ import com.picmorrow.resources.ai_intro_parking
 import com.picmorrow.resources.ai_intro_privacy
 import com.picmorrow.resources.ai_intro_subtitle
 import com.picmorrow.resources.ai_intro_title
+import com.picmorrow.ui.accessibility.a11yHeading
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -91,6 +92,7 @@ fun AiIntroSheetContent(
         Spacer(Modifier.height(14.dp))
         Text(
             text = stringResource(Res.string.ai_intro_title),
+            modifier = Modifier.a11yHeading(),
             fontSize = 24.sp,
             lineHeight = 30.sp,
             fontWeight = FontWeight.Bold,

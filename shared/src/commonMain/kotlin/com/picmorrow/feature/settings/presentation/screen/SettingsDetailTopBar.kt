@@ -20,6 +20,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.picmorrow.resources.Res
 import com.picmorrow.resources.settings_back
+import com.picmorrow.ui.accessibility.a11yHeading
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -38,7 +39,7 @@ fun SettingsDetailTopBar(
                 contentDescription = stringResource(Res.string.settings_back),
             )
         }
-        Text(text = title, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+        Text(text = title, modifier = Modifier.a11yHeading(), fontSize = 22.sp, fontWeight = FontWeight.Bold)
         Spacer(Modifier.size(48.dp))
     }
 }

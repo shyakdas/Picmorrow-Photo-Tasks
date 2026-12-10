@@ -56,6 +56,7 @@ import com.picmorrow.resources.privacy_security_body
 import com.picmorrow.resources.privacy_security_title
 import com.picmorrow.resources.privacy_title
 import com.picmorrow.resources.privacy_view_online
+import com.picmorrow.ui.accessibility.a11yHeading
 import com.picmorrow.ui.preview.PreviewUiMode
 import com.picmorrow.ui.theme.PicmorrowTheme
 import org.jetbrains.compose.resources.StringResource
@@ -132,6 +133,7 @@ private fun PrivacySection(titleRes: StringResource, bodyRes: StringResource) {
     Spacer(Modifier.height(24.dp))
     Text(
         text = stringResource(titleRes),
+        modifier = Modifier.a11yHeading(),
         fontSize = 18.sp,
         lineHeight = 24.sp,
         fontWeight = FontWeight.Bold,

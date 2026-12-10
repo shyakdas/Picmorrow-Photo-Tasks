@@ -32,6 +32,7 @@ import com.picmorrow.resources.force_update_body
 import com.picmorrow.resources.force_update_button
 import com.picmorrow.resources.force_update_no_store_link
 import com.picmorrow.resources.force_update_title
+import com.picmorrow.ui.accessibility.a11yHeading
 import org.jetbrains.compose.resources.stringResource
 
 /**
@@ -67,6 +68,7 @@ fun ForceUpdateScreen(
                 Spacer(Modifier.height(24.dp))
                 Text(
                     text = stringResource(Res.string.force_update_title),
+                    modifier = Modifier.a11yHeading(),
                     style = MaterialTheme.typography.headlineSmall,
                     color = MaterialTheme.colorScheme.onBackground,
                     textAlign = TextAlign.Center,

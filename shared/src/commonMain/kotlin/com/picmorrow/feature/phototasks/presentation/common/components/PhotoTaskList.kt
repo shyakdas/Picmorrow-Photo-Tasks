@@ -31,6 +31,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -151,7 +153,9 @@ private fun LazyGridScope.sectionHeader(group: TaskSectionGroup, colors: PhotoTa
 @Composable
 private fun SectionHeader(group: TaskSectionGroup, colors: PhotoTaskListColors) {
     Row(
-        modifier = Modifier.padding(top = SECTION_TOP_PADDING, start = 4.dp),
+        modifier = Modifier
+            .padding(top = SECTION_TOP_PADDING, start = 4.dp)
+            .semantics(mergeDescendants = true) { heading() },
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(modifier = Modifier.width(4.dp).height(16.dp).background(CoralGradient, CircleShape))

@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -29,6 +30,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -42,6 +44,7 @@ import com.picmorrow.resources.task_completion_review_later
 import com.picmorrow.resources.task_completion_save_to_gallery
 import com.picmorrow.resources.task_completion_subtitle
 import com.picmorrow.resources.task_completion_title
+import com.picmorrow.ui.accessibility.a11yHeading
 import com.picmorrow.ui.preview.PreviewUiMode
 import com.picmorrow.ui.theme.Coral
 import com.picmorrow.ui.theme.DarkBorder
@@ -111,6 +114,7 @@ private fun TaskCompletionSheetContent(
     ) {
         Text(
             text = stringResource(Res.string.task_completion_title),
+            modifier = Modifier.a11yHeading(),
             color = primaryText,
             fontSize = 24.sp,
             lineHeight = 30.sp,
@@ -151,9 +155,9 @@ private fun TaskCompletionSheetContent(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(52.dp)
+                .heightIn(min = 52.dp)
                 .alpha(if (isProcessing) DISABLED_ALPHA else 1f)
-                .clickable(enabled = !isProcessing, onClick = onReviewLater),
+                .clickable(enabled = !isProcessing, role = Role.Button, onClick = onReviewLater),
             contentAlignment = Alignment.Center,
         ) {
             Text(
@@ -182,9 +186,9 @@ private fun CompletionActionRow(
     Surface(
         modifier = Modifier
             .fillMaxWidth()
-            .height(56.dp)
+            .heightIn(min = 56.dp)
             .alpha(if (enabled) 1f else DISABLED_ALPHA)
-            .clickable(enabled = enabled, onClick = onClick),
+            .clickable(enabled = enabled, role = Role.Button, onClick = onClick),
         shape = RoundedCornerShape(14.dp),
         color = background,
         border = BorderStroke(1.dp, border),
