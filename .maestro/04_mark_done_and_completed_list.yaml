@@ -20,6 +20,11 @@ tags:
     visible: "Task done!"
     timeout: 5000
 - tapOn: "Review later"
+# The details screen stays open and shows the task as done; go back to the list from there.
+- extendedWaitUntil:
+    visible: "DONE"
+    timeout: 5000
+- tapOn: "Back"
 - extendedWaitUntil:
     visible: "Active"
     timeout: 5000

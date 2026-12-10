@@ -65,7 +65,10 @@ appId: ${APP_ID}
           timeout: 5000
       - tapOn: "In 1 hour"
       # The reminder ticket now shows the chosen day and time, e.g. "Dec 8, 6:24 PM".
-      - assertVisible: ".*, \\d{1,2}:\\d{2}.*"
+      # The keyboard may still cover the lower half, so scroll the ticket into view first.
+      - scrollUntilVisible:
+          element: ".*, \\d{1,2}:\\d{2}.*"
+          direction: DOWN
       - assertNotVisible: "Set a reminder"
 # The form pads itself above the keyboard, so Save stays on screen while typing. Never press Back
 # (hideKeyboard can) here: Back leaves the form and discards the photo.
