@@ -11,9 +11,7 @@ import android.content.Intent
  * app again so the report is uploaded.
  */
 class TestCrashReceiver : BroadcastReceiver() {
-    override fun onReceive(context: Context, intent: Intent) {
-        throw TestCrashException()
-    }
+    override fun onReceive(context: Context, intent: Intent): Unit = throw TestCrashException()
 }
 
 /** The exception behind a test crash, so it is easy to find and ignore in Crashlytics. */

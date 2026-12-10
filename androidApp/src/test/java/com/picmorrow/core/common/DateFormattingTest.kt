@@ -1,10 +1,10 @@
 package com.picmorrow.core.common
 
+import org.junit.Assert.assertEquals
+import org.junit.Test
 import java.time.Instant
 import java.time.ZoneId
 import java.util.Locale
-import org.junit.Assert.assertEquals
-import org.junit.Test
 
 class DateFormattingTest {
     @Test

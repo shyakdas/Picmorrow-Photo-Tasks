@@ -52,7 +52,15 @@ class PhotoTaskDatabaseTest {
         val database = Room.inMemoryDatabaseBuilder(context, AppDatabase::class.java).build()
         try {
             val dao = database.photoTaskDao()
-            val id = dao.insert(PhotoTaskEntity(photoPath = "/photo.jpg", category = "Parking", title = "Find car", notes = "", reminderAtMillis = null))
+            val id = dao.insert(
+                PhotoTaskEntity(
+                    photoPath = "/photo.jpg",
+                    category = "Parking",
+                    title = "Find car",
+                    notes = "",
+                    reminderAtMillis = null,
+                ),
+            )
             assertEquals(listOf(id), dao.observeActive().first().map { it.id })
             assertEquals(emptyList<PhotoTaskEntity>(), dao.observeCompleted().first())
 
@@ -75,7 +83,15 @@ class PhotoTaskDatabaseTest {
             val dao = database.photoTaskDao()
             assertFalse(dao.hasTasks())
 
-            dao.insert(PhotoTaskEntity(photoPath = "/photo.jpg", category = "Parking", title = "Find car", notes = "", reminderAtMillis = null))
+            dao.insert(
+                PhotoTaskEntity(
+                    photoPath = "/photo.jpg",
+                    category = "Parking",
+                    title = "Find car",
+                    notes = "",
+                    reminderAtMillis = null,
+                ),
+            )
 
             assertTrue(dao.hasTasks())
         } finally {

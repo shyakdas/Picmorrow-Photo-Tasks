@@ -8,11 +8,11 @@ import com.picmorrow.feature.home.presentation.model.HomeTab
 import com.picmorrow.feature.home.presentation.screen.HomeScreen
 import com.picmorrow.feature.phototasks.domain.model.PhotoTask
 import com.picmorrow.feature.phototasks.domain.model.TaskCategory
-import com.picmorrow.ui.theme.PicmorrowTheme
-import java.time.Instant
 import com.picmorrow.testing.stillSnapshot
+import com.picmorrow.ui.theme.PicmorrowTheme
 import org.junit.Rule
 import org.junit.Test
+import java.time.Instant
 
 class CompletedScreenScreenshotTest {
     @get:Rule
