@@ -120,7 +120,8 @@ class NewTaskPage(BasePage):
         f"//*[contains(@text, {literal(READING_WORDS)}) or contains(@text, {literal(FOUND_WORDS)})"
         f" or contains(@text, {literal(NONE_WORDS)})]"
     )
-    TEXT_FIELDS = xpath("//android.widget.EditText")
+    TITLE_FIELD = xpath('//*[@text="TITLE"]/following::android.widget.EditText[1]')
+    NOTES_FIELD = xpath('//*[starts-with(@text, "NOTES")]/following::android.widget.EditText[1]')
     SET_REMINDER = label("Set a reminder")
     REMOVE_SPOT = description_is("Remove parking spot")
     DEADLINE_REMIND = text_starts_with("Remind me ")
@@ -170,17 +171,22 @@ class NewTaskPage(BasePage):
             time.sleep(0.5)
         return False
 
-    def _fields(self):
-        fields = self.find_all(self.TEXT_FIELDS)
-        if len(fields) < 2:
-            raise AssertionError(f"Expected Title and Notes fields, found {len(fields)} text fields")
-        return fields
+    def _field(self, locator: tuple[str, str], name: str):
+        """A text field found by the label above it. With the keyboard open the form shows only part of
+        itself, and Compose leaves the rest out of the tree, so scroll the field into view first."""
+        if not self.is_visible(locator):
+            self.scroll_to_top()
+            self.reveal(locator)
+        found = self.find_all(locator)
+        if not found:
+            raise AssertionError(f"The {name} field is not on the New Photo-Task form")
+        return found[0]
 
     def title(self) -> str:
-        return self._fields()[0].get_attribute("text") or ""
+        return self._field(self.TITLE_FIELD, "Title").get_attribute("text") or ""
 
     def notes(self) -> str:
-        return self._fields()[1].get_attribute("text") or ""
+        return self._field(self.NOTES_FIELD, "Notes").get_attribute("text") or ""
 
     def wait_for_title(self, expected: str, seconds: float) -> str:
         """The title once it matches [expected] or has stopped changing; the suggestion types itself in."""
@@ -197,7 +203,7 @@ class NewTaskPage(BasePage):
     def type_title(self, title: str) -> None:
         # The keyboard is left open on purpose: hiding it can send Back, which closes the form and
         # discards the photo. The form keeps Save above the keyboard.
-        field = self._fields()[0]
+        field = self._field(self.TITLE_FIELD, "Title")
         field.click()
         field.clear()
         field.send_keys(title)
