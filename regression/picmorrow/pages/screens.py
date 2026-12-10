@@ -126,7 +126,11 @@ class NewTaskPage(BasePage):
     DEADLINE_REMIND = text_starts_with("Remind me ")
     DEADLINE_SOURCE = text_starts_with("From the photo: ")
     SAVE = label("Save task")
-    PICKED = xpath('//*[@selected="true" or (@checkable="true" and @checked="true")]')
+    # The chip itself has no text; its label is a child text view.
+    PICKED = xpath(
+        '//*[@selected="true" or (@checkable="true" and @checked="true")]'
+        "/descendant-or-self::*[string-length(@text) > 0]"
+    )
     REMINDER_TIME = r".*, \d{1,2}:\d{2}.*"
     REMINDER_ROW_SET = xpath('//*[contains(@text, ", ") and contains(@text, ":")]')
     TITLE_TYPING_SECONDS = 5
