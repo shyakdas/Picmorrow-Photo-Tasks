@@ -175,8 +175,9 @@ jobs:
 
       - run: chmod +x ./gradlew
 
-      - name: Build app and test APKs
-        run: ./gradlew :androidApp:assembleDebug :androidApp:assembleDebugAndroidTest
+      - name: Build app, test and release APKs
+        # The release APK is R8-shrunk; the smoke test below proves it still launches.
+        run: ./gradlew :androidApp:assembleDebug :androidApp:assembleDebugAndroidTest :androidApp:assembleRelease
 
       - name: Create emulator snapshot
         if: steps.avd-cache.outputs.cache-hit != 'true'
@@ -199,7 +200,9 @@ jobs:
           force-avd-creation: false
           emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           disable-animations: true
-          script: ./gradlew :androidApp:connectedDebugAndroidTest
+          script: |
+            ./gradlew :androidApp:connectedDebugAndroidTest
+            ./scripts/release-smoke-test.sh
 
       - name: Upload UI test reports
         if: always()
