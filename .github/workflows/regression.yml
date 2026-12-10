@@ -155,6 +155,27 @@ jobs:
           appium driver install uiautomator2
           pip install -r regression/requirements.txt
 
+      # The emulator action downloads the system image itself and gives up on the first bad download
+      # ("Error reading Zip content"), which failed a run before any test started. Fetch it here with
+      # retries; the action then finds it installed and skips the download.
+      - name: Download the emulator system image
+        run: |
+          image="system-images;android-${API_LEVEL};google_apis;x86_64"
+          image_dir="$ANDROID_HOME/system-images/android-${API_LEVEL}/google_apis/x86_64"
+          sdkmanager="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$sdkmanager" --licenses > /dev/null || true
+          for attempt in 1 2 3 4; do
+            if "$sdkmanager" --install "$image" --channel=0 > /dev/null && [ -f "$image_dir/package.xml" ]; then
+              echo "Installed $image on attempt $attempt."
+              exit 0
+            fi
+            echo "::warning::Downloading $image failed (attempt $attempt of 4); retrying."
+            rm -rf "$image_dir" "$ANDROID_HOME/.temp"
+            sleep $((attempt * 15))
+          done
+          echo "::error::Could not download $image after 4 attempts."
+          exit 1
+
       - name: Run Maestro journeys and the Appium suite
         uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
         with:
@@ -194,11 +215,23 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Download results
+      # Downloaded by name into fixed folders. A pattern download unpacks a lone matching artifact
+      # straight into the target folder instead of a subfolder named after it, so when the device job
+      # uploaded nothing the unit results landed where the report did not look. A missing artifact
+      # (a job that never got to upload) is fine: the report then counts that suite as not run.
+      - name: Download unit test results
+        continue-on-error: true
         uses: actions/download-artifact@v8
         with:
-          pattern: regression-*-results
-          path: results
+          name: regression-unit-results
+          path: results/unit
+
+      - name: Download device test results
+        continue-on-error: true
+        uses: actions/download-artifact@v8
+        with:
+          name: regression-device-results
+          path: results/device
 
       - name: Find the pull request
         id: pr
@@ -224,10 +257,10 @@ jobs:
           SUITE_CHECK: ${{ needs.suite-check.result }}
         run: |
           python regression/tools/build_report.py \
-            --suite "Unit tests=results/regression-unit-results" \
-            --suite "Maestro journeys=results/regression-device-results/maestro" \
-            --suite "Appium regression=results/regression-device-results/appium" \
-            --screenshots results/regression-device-results/appium/screenshots \
+            --suite "Unit tests=results/unit" \
+            --suite "Maestro journeys=results/device/maestro" \
+            --suite "Appium regression=results/device/appium" \
+            --screenshots results/device/appium/screenshots \
             --meta "Branch=$REF" \
             --meta "Commit=${SHA:0:7}" \
             --meta "Pull request=${PR_NUMBER:+#$PR_NUMBER}" \
