@@ -122,6 +122,11 @@ android {
             manifestPlaceholders += firebasePlaceholderManifestValues("release")
             isMinifyEnabled = true
             isShrinkResources = true
+            // Bundle the native libraries' symbol tables (ML Kit, SQLite) so Play can read
+            // native crashes and ANRs, and the "no debug symbols" upload warning goes away.
+            ndk {
+                debugSymbolLevel = "SYMBOL_TABLE"
+            }
             // Sign only when CI provides a keystore; otherwise build an unsigned bundle.
             if (System.getenv("KEYSTORE_PATH") != null) {
                 signingConfig = signingConfigs.getByName("release")
