@@ -127,7 +127,7 @@ internal fun HomeBottomBar(
             .fillMaxWidth()
             .navigationBarsPadding()
             .padding(start = DOCK_SIDE_MARGIN, end = DOCK_SIDE_MARGIN, bottom = DOCK_BOTTOM_MARGIN)
-            .heightIn(min = DOCK_HEIGHT)
+            .height(DOCK_HEIGHT)
             .shadow(DOCK_ELEVATION, shape, ambientColor = Coral, spotColor = Coral)
             .clip(shape)
             .background(colors.bottomBarBackground)

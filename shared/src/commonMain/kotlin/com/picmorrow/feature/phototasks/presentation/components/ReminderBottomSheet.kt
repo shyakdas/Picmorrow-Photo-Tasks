@@ -311,7 +311,7 @@ private fun ReminderPresetTile(
             modifier = Modifier
                 .background(Brush.linearGradient(preset.skyColors()))
                 .fillMaxWidth()
-                .heightIn(min = 124.dp)
+                .height(124.dp)
                 .padding(12.dp),
         ) {
             Icon(
