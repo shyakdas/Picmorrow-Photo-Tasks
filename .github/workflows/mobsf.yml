@@ -90,6 +90,8 @@ jobs:
             done
             echo "Full report: the mobsf-report artifact (JSON and PDF)."
           } >> "$GITHUB_STEP_SUMMARY"
+          # Also print it to the log, so the findings can be read without opening the run page.
+          cat "$GITHUB_STEP_SUMMARY"
 
       - name: Upload report
         if: always()
