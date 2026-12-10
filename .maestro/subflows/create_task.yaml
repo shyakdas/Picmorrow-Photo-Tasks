@@ -9,10 +9,15 @@ appId: ${APP_ID}
     visible: "Capture photo"
     timeout: 15000
 - tapOn: "Buy"
-- tapOn: "Capture photo"
-- extendedWaitUntil:
-    visible: "New Photo-Task"
-    timeout: 20000
+# The emulator camera can take a few seconds to start streaming, and a tap before that is ignored.
+# Tap again until the New Photo-Task form opens.
+- retry:
+    maxRetries: 3
+    commands:
+      - tapOn: "Capture photo"
+      - extendedWaitUntil:
+          visible: "New Photo-Task"
+          timeout: 15000
 # On-device text reading runs first and may prefill the title.
 - extendedWaitUntil:
     notVisible: "Reading your photo…"
