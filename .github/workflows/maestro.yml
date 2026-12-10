@@ -72,14 +72,12 @@ jobs:
           api-level: ${{ env.API_LEVEL }}
           target: google_apis
           arch: x86_64
-          # A phone-sized screen; the default AVD is 320x640, which pushes chips and buttons off screen.
-          profile: pixel_6
           # The emulated back camera shows a virtual scene, so CameraX can capture a real photo.
           emulator-options: -no-snapshot -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back emulated
           disable-animations: true
           script: |
             adb install -r androidApp/build/outputs/apk/debug/androidApp-debug.apk
-            maestro test .maestro --format junit --output maestro-report/report.xml --test-output-dir maestro-report || (cat maestro-report/report.xml; adb logcat -d -v brief | grep -v 'I/Maestro' | grep -iE 'camera|picmorrow|AndroidRuntime|FATAL|Exception' | tail -n 150; exit 1)
+            maestro test .maestro --format junit --output maestro-report/report.xml --test-output-dir maestro-report || (cat maestro-report/report.xml; echo '--- screen at failure ---'; maestro hierarchy 2>/dev/null | grep -oE '"(text|accessibilityText|hintText)" *: *"[^"]+"' | head -n 80; echo '--- app log ---'; adb logcat -d -v brief | grep -v 'I/Maestro' | grep -v AppsFilter | grep -iE 'camera|picmorrow|AndroidRuntime|FATAL' | tail -n 120; exit 1)
 
       - name: Upload Maestro report
         if: always()
