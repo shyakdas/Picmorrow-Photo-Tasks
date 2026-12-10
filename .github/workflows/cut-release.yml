@@ -1,0 +1,204 @@
+# Copyright (c) 2026 shyakdas
+
+name: Cut Release
+
+# One click to prepare a release, one approval to ship it. Run it from Actions > Cut Release with a
+# version like 1.1.0:
+#  1. prepare: makes release/1.1 from main (or reuses it for a patch like 1.1.1), sets the iOS
+#     MARKETING_VERSION, drafts the Play "What's new" text from PRs merged since the last v* tag,
+#     opens the release PR into main and starts the Regression workflow on the branch.
+#  2. ship: waits for approval in the "release" environment. After approval it checks that the
+#     Regression report passed for the branch's latest commit, tags it v1.1.0 and starts Play Release
+#     for that tag (closed testing track by default). Nothing is tagged or shipped without approval.
+# Needs: a "release" environment with you as required reviewer, and Settings > Actions > General >
+# "Allow GitHub Actions to create and approve pull requests". See docs/releasing.md.
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version to release, like 1.1.0
+        required: true
+        type: string
+      track:
+        description: Play track to ship to after approval
+        type: choice
+        options:
+          - alpha
+          - internal
+          - production
+        default: alpha
+
+concurrency:
+  group: cut-release
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  prepare:
+    name: Prepare release branch and PR
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: write
+      actions: write
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      branch: ${{ steps.version.outputs.branch }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+      VERSION_INPUT: ${{ inputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Check the version
+        id: version
+        run: |
+          version="${VERSION_INPUT#v}"
+          if ! [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::Version must look like 1.1.0, got '$VERSION_INPUT'."
+            exit 1
+          fi
+          if git ls-remote --exit-code --tags origin "refs/tags/v$version" > /dev/null; then
+            echo "::error::Tag v$version already exists. Pick the next version."
+            exit 1
+          fi
+          branch="release/${version%.*}"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "branch=$branch" >> "$GITHUB_OUTPUT"
+
+      - name: Create or reuse the release branch
+        env:
+          BRANCH: ${{ steps.version.outputs.branch }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git ls-remote --exit-code --heads origin "$BRANCH" > /dev/null; then
+            echo "Reusing $BRANCH for a patch release."
+            git checkout -B "$BRANCH" "origin/$BRANCH"
+          else
+            git checkout -b "$BRANCH"
+          fi
+
+      - name: Set the version and draft release notes
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          sed -i -E "s/^MARKETING_VERSION=.*/MARKETING_VERSION=$VERSION/" iosApp/Configuration/Config.xcconfig
+          python3 scripts/release_notes.py --version "$VERSION" \
+            --play-out fastlane/metadata/android/en-US/changelogs/default.txt \
+            --markdown-out "$RUNNER_TEMP/notes.md"
+          git add iosApp/Configuration/Config.xcconfig fastlane/metadata/android/en-US/changelogs/default.txt
+          if git diff --cached --quiet; then
+            echo "Version and notes already up to date."
+          else
+            git commit -m "chore(release): prepare v$VERSION"
+          fi
+
+      - name: Push the branch
+        env:
+          BRANCH: ${{ steps.version.outputs.branch }}
+        run: git push origin "$BRANCH"
+
+      - name: Open the release PR
+        id: pr
+        env:
+          BRANCH: ${{ steps.version.outputs.branch }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          owner="${REPO%%/*}"
+          number=$(gh api "repos/$REPO/pulls?state=open&head=$owner:$BRANCH" --jq '.[0].number // empty')
+          if [ -z "$number" ]; then
+            number=$(gh api "repos/$REPO/pulls" -f title="chore(release): prepare v$VERSION" \
+              -f head="$BRANCH" -f base=main -F body=@"$RUNNER_TEMP/notes.md" --jq .number)
+          else
+            gh api "repos/$REPO/issues/$number/comments" -F body=@"$RUNNER_TEMP/notes.md" > /dev/null
+          fi
+          # The label is for people reading the PR; a label added by this workflow's token does not
+          # start workflows, so Regression is started directly in the next step.
+          gh api "repos/$REPO/labels" -f name=regression -f color=d93f0b \
+            -f description="Run the full regression suite" > /dev/null 2>&1 || true
+          gh api "repos/$REPO/issues/$number/labels" -f "labels[]=regression" > /dev/null
+          echo "number=$number" >> "$GITHUB_OUTPUT"
+
+      - name: Start the regression run
+        env:
+          BRANCH: ${{ steps.version.outputs.branch }}
+        run: gh api -X POST "repos/$REPO/actions/workflows/regression.yml/dispatches" -f ref="$BRANCH"
+
+      - name: Summary
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+          BRANCH: ${{ steps.version.outputs.branch }}
+          PR: ${{ steps.pr.outputs.number }}
+          SERVER: ${{ github.server_url }}
+        run: |
+          {
+            echo "### v$VERSION is ready for regression"
+            echo ""
+            echo "- Branch: \`$BRANCH\`"
+            echo "- Release PR: $SERVER/$REPO/pull/$PR"
+            echo "- Regression is running on the branch; its report is linked on the PR when it finishes."
+            echo ""
+            echo "Edit the Play notes on the branch if needed. When the report is green, approve the"
+            echo "**ship** job of this run to tag v$VERSION and start Play Release."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  ship:
+    name: Tag and ship (needs approval)
+    needs: prepare
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # Required reviewers on this environment make the job wait for your approval.
+    environment: release
+    permissions:
+      contents: write
+      actions: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+      VERSION: ${{ needs.prepare.outputs.version }}
+      BRANCH: ${{ needs.prepare.outputs.branch }}
+      TRACK: ${{ inputs.track }}
+    steps:
+      - name: Check regression passed on the latest commit
+        id: check
+        run: |
+          sha=$(gh api "repos/$REPO/git/ref/heads/$BRANCH" --jq .object.sha)
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          passed=""
+          for run in $(gh api "repos/$REPO/actions/workflows/regression.yml/runs?head_sha=$sha&status=completed&per_page=20" \
+            --jq '.workflow_runs[].id'); do
+            # Only a run whose report job passed counts: a run without the label skips every check.
+            result=$(gh api "repos/$REPO/actions/runs/$run/jobs" \
+              --jq '[.jobs[] | select(.name == "Regression report") | .conclusion][0] // ""')
+            if [ "$result" = "success" ]; then passed="$run"; break; fi
+          done
+          if [ -z "$passed" ]; then
+            echo "::error::No passing Regression report for $BRANCH at ${sha:0:7}. Re-run this job once it passes."
+            exit 1
+          fi
+          echo "Regression passed in run $passed for ${sha:0:7}."
+
+      - name: Tag the release
+        env:
+          SHA: ${{ steps.check.outputs.sha }}
+        run: gh api "repos/$REPO/git/refs" -f ref="refs/tags/v$VERSION" -f sha="$SHA" > /dev/null
+
+      - name: Start Play Release for the tag
+        # A tag created with this workflow's token does not start workflows by itself, so start
+        # Play Release for the tag directly. It builds the signed AAB named after the tag.
+        run: |
+          gh api -X POST "repos/$REPO/actions/workflows/play-release.yml/dispatches" \
+            -f ref="v$VERSION" -f "inputs[track]=$TRACK" -f "inputs[status]=completed"
+          {
+            echo "### v$VERSION tagged and sent to Play Release ($TRACK track)"
+            echo ""
+            echo "Follow it in Actions > Play Release. Merge the release PR into main afterwards."
+          } >> "$GITHUB_STEP_SUMMARY"
