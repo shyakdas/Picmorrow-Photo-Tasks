@@ -2,7 +2,9 @@
 # ${TASK_TITLE}. Set SET_REMINDER=true to also pick "In 1 hour" before saving.
 appId: ${APP_ID}
 ---
-- tapOn: "Camera"
+# An empty Home shows a "Take photo" button and hides the camera FAB ("Camera"); once there are
+# tasks the FAB is back. Match whichever one is on screen.
+- tapOn: "Take photo|Camera"
 - extendedWaitUntil:
     visible: "Capture photo"
     timeout: 15000
