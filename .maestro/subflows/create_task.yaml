@@ -9,6 +9,15 @@ appId: ${APP_ID}
     visible: "Capture photo"
     timeout: 15000
 - tapOn: "Buy"
+# On a slow software-rendered emulator CameraX rebinds the preview a few times right after the
+# screen opens, and a capture started during a rebind is dropped. Let it settle first.
+- waitForAnimationToEnd:
+    timeout: 10000
+# Maestro has no plain sleep: wait for text that never appears, as an optional step.
+- extendedWaitUntil:
+    visible: "camera-settle-wait"
+    timeout: 8000
+    optional: true
 # The emulator camera can take a few seconds to start streaming, and a tap before that is ignored.
 # Tap again until the New Photo-Task form opens.
 - retry:
@@ -17,7 +26,7 @@ appId: ${APP_ID}
       - tapOn: "Capture photo"
       - extendedWaitUntil:
           visible: "New Photo-Task"
-          timeout: 15000
+          timeout: 30000
 # On-device text reading runs first and may prefill the title.
 - extendedWaitUntil:
     notVisible: "Reading your photo…"
