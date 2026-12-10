@@ -144,7 +144,7 @@
     <string name="about_privacy_summary">Your photos and task details stay on this device unless you save a photo to your gallery. Anonymous usage statistics and crash reports help improve the app, and you can turn them off in Settings.</string>
     <string name="about_copyright">Copyright &#169; 2026 shyakdas</string>
     <string name="privacy_title">Privacy Policy</string>
-    <string name="privacy_effective_date">Effective 9 December 2026</string>
+    <string name="privacy_effective_date">Effective 10 December 2026</string>
     <string name="privacy_intro">Picmorrow keeps your photos and tasks on your device. This policy explains what the app accesses, the limited usage and crash data it sends to improve the app, and the controls available to you.</string>
     <string name="privacy_local_title">Information handled on your device</string>
     <string name="privacy_local_body">Picmorrow stores captured photos, task titles, notes, categories, reminder times, completion status, and app preferences in private app storage on your device. Picmorrow does not require an account.</string>
@@ -157,9 +157,9 @@
     <string name="privacy_export_title">Gallery exports</string>
     <string name="privacy_export_body">When you choose Save to gallery, Picmorrow copies that photo to your gallery: the Pictures/Picmorrow folder on Android, or your photo library on iOS. That copy is outside Picmorrow's private storage and remains in your gallery until you delete it there.</string>
     <string name="privacy_retention_title">Retention and deletion</string>
-    <string name="privacy_retention_body">Tasks and app-held photos remain on your device until you delete them in Picmorrow or uninstall the app. Deleting a completed task removes its app-held record and photo but does not delete a copy previously saved to your gallery. Usage statistics are kept for up to 14 months and crash reports for up to 90 days, then deleted by Google. Picmorrow has no account, so there is no server copy of your tasks to delete.</string>
+    <string name="privacy_retention_body">Tasks and app-held photos remain on your device until you delete them in Picmorrow or uninstall the app. Deleting a completed task removes its app-held record and photo but does not delete a copy previously saved to your gallery. Usage statistics are kept for up to 14 months and crash reports for up to 90 days, then deleted by Google. Picmorrow has no account, so there is no Picmorrow server copy of your tasks to delete. An Android device backup can be removed in your Google account's backup settings.</string>
     <string name="privacy_security_title">Security</string>
-    <string name="privacy_security_body">App-held information uses the operating system's private app storage and is excluded from device and cloud backups, including iCloud. Device access protections, operating-system security, and any gallery backup service you enable remain under your control.</string>
+    <string name="privacy_security_body">App-held information uses the operating system's private app storage. On Android, if Google backup is on, your task text, reminders and settings are included in it so they can be restored on a new phone. Photos are never included in cloud backups. On iOS, app-held information is excluded from iCloud backups. Device access protections, operating-system security, and any gallery backup service you enable remain under your control.</string>
     <string name="privacy_children_title">Children</string>
     <string name="privacy_children_body">Picmorrow is not directed at children and does not knowingly collect personal information from children.</string>
     <string name="privacy_changes_title">Changes to this policy</string>
