@@ -1,7 +1,10 @@
 package com.picmorrow.feature.home
 
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertHasClickAction
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
@@ -123,7 +126,13 @@ class HomeScreenUiTest {
             ),
         )
 
-        composeRule.onAllNodesWithText(string(Res.string.filter_buy)).onFirst().performClick()
+        // The Buy filter chip, not the "Buy" category label on the Buy milk card: only chips are selectable.
+        composeRule
+            .onNode(
+                hasText(string(Res.string.filter_buy)) and
+                    SemanticsMatcher.keyIsDefined(SemanticsProperties.Selected),
+            )
+            .performClick()
         composeRule.onNodeWithText("Buy milk").assertIsDisplayed()
         composeRule.onNodeWithText("Find car").assertDoesNotExist()
         composeRule.onNodeWithText(string(Res.string.filter_all)).performClick()
