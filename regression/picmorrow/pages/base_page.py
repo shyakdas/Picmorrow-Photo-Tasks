@@ -3,6 +3,7 @@ so screens are found by the words the user sees, the same strings the Maestro fl
 
 from __future__ import annotations
 
+import json
 import re
 
 from appium.webdriver.common.appiumby import AppiumBy
@@ -48,6 +49,16 @@ def label(text: str) -> tuple[str, str]:
 
 
 ANY_TEXT = xpath("//*[string-length(@text) > 0]")
+
+
+def ui_text(text: str, starts_with: bool = False) -> str:
+    """A UiSelector (for scroll_into_view) matching [text], or text that starts with it."""
+    method = "textStartsWith" if starts_with else "text"
+    return f"new UiSelector().{method}({json.dumps(text)})"
+
+
+def ui_description(text: str) -> str:
+    return f"new UiSelector().description({json.dumps(text)})"
 
 
 class BasePage:
@@ -115,6 +126,23 @@ class BasePage:
                 break
             self.swipe_up()
         return self.find(locator)
+
+    def scroll_into_view(self, selector: str, max_swipes: int = 8) -> bool:
+        """Scrolls the screen's scrolling list until a UiSelector match shows; False if it never does.
+
+        Compose leaves rows that are scrolled out of view out of the accessibility tree entirely, so
+        allowInvisibleElements cannot see them. This scrolls with accessibility actions rather than
+        a swipe, so it is safe while the keyboard covers the lower half of the screen.
+        """
+        script = (
+            "new UiScrollable(new UiSelector().scrollable(true).instance(0))"
+            f".setMaxSearchSwipes({max_swipes}).scrollIntoView({selector})"
+        )
+        try:
+            self.driver.find_element(AppiumBy.ANDROID_UIAUTOMATOR, script)
+            return True
+        except NoSuchElementException:
+            return False
 
     def swipe_up(self) -> None:
         size = self.driver.get_window_size()
