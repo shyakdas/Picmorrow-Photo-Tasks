@@ -1,0 +1,4 @@
+# Python regression suite for Picmorrow (pytest + Appium UiAutomator2). See regression/README.md.
+Appium-Python-Client==6.7.3
+pytest==9.2.0
+PyYAML==6.0.4
