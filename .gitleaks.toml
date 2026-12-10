@@ -1,0 +1,12 @@
+# Gitleaks config: the default rules, plus files that hold no real secrets.
+title = "Picmorrow gitleaks config"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Generated files and test fixtures"
+paths = [
+  '''shared/schemas/.*\.json''',
+  '''androidApp/src/test/snapshots/.*''',
+]
