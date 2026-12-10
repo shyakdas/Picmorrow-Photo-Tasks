@@ -1,1 +1,9 @@
-First release of Picmorrow. Point. Snap. Done: turn a photo into a task with a reminder, with on-device AI that reads the text for you.
+• Upload signed release bundles to google play from ci.
+• Turn on android auto backup for tasks and settings.
+• Create a signing key for the release smoke test when the runner has none.
+• Add r8 rules for crashlytics and smoke-test the release apk in ci.
+• Accessibility pass for screen readers, font scaling and contrast.
+• Ask for a store rating after a few completed tasks.
+• Let users turn off usage data and crash reports.
+• Log the user journey and the onboarding funnel.
+• Koin implementation.
