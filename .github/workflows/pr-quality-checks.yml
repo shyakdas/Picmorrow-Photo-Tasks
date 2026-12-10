@@ -8,8 +8,77 @@ on:
       - main
 
 jobs:
+  # Decides which platform's checks this PR needs. Android-only changes skip the iOS job, iOS-only
+  # changes skip the Android jobs, and changes to shared code, build files or CI run everything.
+  # A skipped job counts as passed, so required checks still go green.
+  changes:
+    name: Detect changed platforms
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      android: ${{ steps.platforms.outputs.android }}
+      ios: ${{ steps.platforms.outputs.ios }}
+      kotlin: ${{ steps.platforms.outputs.kotlin }}
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Match changed files
+        id: filter
+        uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
+        with:
+          filters: |
+            android:
+              - 'androidApp/**'
+              - 'shared/src/androidMain/**'
+            ios:
+              - 'iosApp/**'
+              - 'shared/src/iosMain/**'
+              - 'shared/src/iosTest/**'
+            both:
+              - 'shared/src/commonMain/**'
+              - 'shared/src/commonTest/**'
+              - 'shared/build.gradle.kts'
+              - 'shared/schemas/**'
+              - 'build.gradle.kts'
+              - 'settings.gradle.kts'
+              - 'gradle.properties'
+              - 'gradle/**'
+              - 'gradlew'
+              - 'config/**'
+              - '.editorconfig'
+              - 'Makefile'
+              - '.github/workflows/pr-quality-checks.yml'
+            iosKotlin:
+              - 'shared/src/iosMain/**'
+              - 'shared/src/iosTest/**'
+
+      - name: Decide platforms
+        id: platforms
+        env:
+          ANDROID: ${{ steps.filter.outputs.android }}
+          IOS: ${{ steps.filter.outputs.ios }}
+          BOTH: ${{ steps.filter.outputs.both }}
+          IOS_KOTLIN: ${{ steps.filter.outputs.iosKotlin }}
+        run: |
+          android=false; ios=false; kotlin=false
+          if [ "$BOTH" = "true" ]; then android=true; ios=true; fi
+          if [ "$ANDROID" = "true" ]; then android=true; fi
+          if [ "$IOS" = "true" ]; then ios=true; fi
+          # ktlint and detekt also cover the shared iOS Kotlin, so iOS Kotlin changes still get linted.
+          if [ "$android" = "true" ] || [ "$IOS_KOTLIN" = "true" ]; then kotlin=true; fi
+          echo "android=$android" >> "$GITHUB_OUTPUT"
+          echo "ios=$ios" >> "$GITHUB_OUTPUT"
+          echo "kotlin=$kotlin" >> "$GITHUB_OUTPUT"
+          echo "Android checks: $android, iOS checks: $ios, Kotlin lint: $kotlin" >> "$GITHUB_STEP_SUMMARY"
+
   lint:
     name: Lint & Static Analysis
+    needs: changes
+    if: needs.changes.outputs.kotlin == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
@@ -37,6 +106,8 @@ jobs:
 
   tests:
     name: Unit Tests & Coverage
+    needs: changes
+    if: needs.changes.outputs.android == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
@@ -94,6 +165,8 @@ jobs:
 
   snapshots:
     name: Snapshot Tests
+    needs: changes
+    if: needs.changes.outputs.android == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
@@ -133,6 +206,8 @@ jobs:
 
   ui-tests:
     name: UI Tests (emulator)
+    needs: changes
+    if: needs.changes.outputs.android == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 45
     permissions:
@@ -216,6 +291,8 @@ jobs:
 
   ios:
     name: iOS Build & Tests
+    needs: changes
+    if: needs.changes.outputs.ios == 'true'
     runs-on: macos-26
     timeout-minutes: 45
     permissions:
