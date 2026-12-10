@@ -1,0 +1,1 @@
+First release of Picmorrow. Point. Snap. Done: turn a photo into a task with a reminder, with on-device AI that reads the text for you.

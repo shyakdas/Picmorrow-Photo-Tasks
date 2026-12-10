@@ -49,3 +49,24 @@ Recheck every transitive SDK before answering. Adding crash reporting, analytics
 - [Provide information for the Data safety section](https://support.google.com/googleplay/android-developer/answer/10787469)
 - [Account deletion requirements](https://support.google.com/googleplay/android-developer/answer/13327111)
 - [Android permission best practices](https://developer.android.com/training/permissions/usage-notes)
+
+## Automated Play uploads (`.github/workflows/play-release.yml`)
+
+One-time setup:
+
+1. Pay the one-time developer fee, verify your identity, create the app in Play Console.
+2. Upload the first signed AAB by hand (artifact of the latest **Build - Release AAB** run on main) to the
+   **Closed testing** track and accept Play App Signing. Play API uploads only work after this.
+3. In Google Cloud (any project), enable the **Google Play Android Developer API**, create a service account
+   and download a JSON key.
+4. In Play Console > **Users and permissions**, invite the service account email with "Release to testing
+   tracks" (and "Release to production" when you are ready), for Picmorrow.
+5. Add the JSON key as the GitHub Actions secret `PLAY_SERVICE_ACCOUNT_JSON`.
+
+Releasing:
+
+- Push a tag such as `v1.0.1`: the workflow builds the signed AAB (versionName `1.0.1`, versionCode
+  100 + run number) and sends it to the closed testing track (`alpha`).
+- Or run **Actions > Play Release** and pick `internal`, `alpha` or `production`, and `completed` or `draft`.
+- Release notes come from `fastlane/metadata/android/en-US/changelogs/default.txt` (500 characters max).
+- The R8 mapping file is uploaded with the bundle so Play vitals shows readable stack traces.
