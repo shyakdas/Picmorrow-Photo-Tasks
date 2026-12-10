@@ -37,10 +37,10 @@ def test_reminder_is_kept_after_saving(home: HomePage) -> None:
     picked = form.set_reminder_in_one_hour()
     assert TIME_ON_SCREEN.search(picked), f"The form should show the reminder time, got {picked!r}"
 
-    details = form.save().open_task("Collect parcel")
-    shown = details.reminder_text()
-    assert shown is not None, "Task details should show the reminder"
-    assert TIME_ON_SCREEN.search(picked).group() in shown, f"Reminder changed after saving: {picked!r} -> {shown!r}"
+    # The task's Home card shows its reminder ("Dec 10, 10:41 PM", like the form); Task details does not.
+    home = form.save()
+    assert home.has_task("Collect parcel"), "The saved task should be listed on Home"
+    assert home.shows_text(picked), f"The Home card should show the reminder {picked!r}"
 
 
 def test_done_task_moves_to_completed(home: HomePage) -> None:
