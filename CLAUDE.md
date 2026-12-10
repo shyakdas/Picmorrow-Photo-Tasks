@@ -138,8 +138,9 @@ New Task form, shared list UI), taskdetails, settings. Inside a feature: `data/`
 
 ## Other places
 
-- CI: `.github/workflows/pr-quality-checks.yml` (lint, unit tests + coverage, snapshots on Ubuntu;
-  iOS simulator tests + app build on macOS), `build-apk-main.yml` (signed AAB), `nightly.yml`, `pr-rules.yml`.
+- CI: `.github/workflows/pr-quality-checks.yml` (lint, unit tests + coverage, snapshots and emulator UI tests
+  on Ubuntu; iOS simulator tests + app build on macOS). A `changes` job runs only the platform a PR touches:
+  `androidApp/` or `androidMain` = Android jobs, `iosApp/` or `iosMain` = iOS job, shared code/build/CI = all, `build-apk-main.yml` (signed AAB), `nightly.yml`, `pr-rules.yml`.
   Release signing via env vars `KEYSTORE_PATH`, `RELEASE_KEYSTORE_PASSWORD`, `RELEASE_KEY_ALIAS`, `RELEASE_KEY_PASSWORD`.
 - Play listing: `fastlane/metadata/`, `docs/play-store-release-checklist.md`; privacy page `docs/privacy-policy.html`.
 - Agent skills: `.claude/skills/` (project workflows) and `.agents/skills/` (Google Android skills).
