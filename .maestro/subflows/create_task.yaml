@@ -31,9 +31,11 @@ appId: ${APP_ID}
 - extendedWaitUntil:
     notVisible: "Reading your photo…"
     timeout: 20000
+- assertVisible: "New Photo-Task"
 - tapOn: "Title"
 - eraseText: 80
 - inputText: ${TASK_TITLE}
+- assertVisible: ${TASK_TITLE}
 # No hideKeyboard here: on Android it can send Back, which closes the form. The Save button sits
 # below the scrolling fields and stays on screen; the reminder row is reached by scrolling.
 - runFlow:
@@ -51,11 +53,9 @@ appId: ${APP_ID}
       # The reminder ticket now shows the chosen day and time, e.g. "Dec 8, 6:24 PM".
       - assertVisible: ".*, \\d{1,2}:\\d{2}.*"
       - assertNotVisible: "Set a reminder"
-- runFlow:
-    when:
-      notVisible: "Save task"
-    commands:
-      - hideKeyboard
+# The form pads itself above the keyboard, so Save stays on screen while typing. Never press Back
+# (hideKeyboard can) here: Back leaves the form and discards the photo.
+- assertVisible: "Save task"
 - tapOn: "Save task"
 - extendedWaitUntil:
     visible: ${TASK_TITLE}
