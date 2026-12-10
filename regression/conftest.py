@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import re
 import sys
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 import pytest
@@ -92,6 +93,33 @@ def pytest_runtest_makereport(item, call):
     name = re.sub(r"[^A-Za-z0-9_.-]+", "_", item.nodeid)
     try:
         driver.get_screenshot_as_file(str(folder / f"{name}.png"))
-        (folder / f"{name}.xml").write_text(driver.page_source, encoding="utf-8")
+        source = driver.page_source
+        (folder / f"{name}.xml").write_text(source, encoding="utf-8")
+        # Also in the log, so a failure can be read from the job output without the artifact.
+        report.sections.append(("Screen at failure", describe_screen(source)))
     except Exception as error:  # noqa: BLE001 - a missing screenshot must not hide the real failure
         print(f"Could not save failure screenshot: {error}")
+
+
+SCREEN_FLAGS = ("clickable", "checkable", "checked", "selected", "scrollable", "focused")
+
+
+def describe_screen(source: str) -> str:
+    """One line per element that has words or a state, from the UiAutomator2 page source."""
+    lines = []
+    for node in ET.fromstring(source.encode("utf-8")).iter():
+        words = node.get("text") or ""
+        description = node.get("content-desc") or ""
+        flags = [flag for flag in SCREEN_FLAGS if node.get(flag) == "true"]
+        if not (words or description or flags):
+            continue
+        kind = (node.get("class") or node.tag).rsplit(".", 1)[-1]
+        parts = [kind]
+        if words:
+            parts.append(f"text={words!r}")
+        if description:
+            parts.append(f"desc={description!r}")
+        parts.extend(flags)
+        parts.append(node.get("bounds") or "")
+        lines.append(" ".join(parts))
+    return "\n".join(lines)

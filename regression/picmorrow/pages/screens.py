@@ -13,8 +13,6 @@ from picmorrow.pages.base_page import (
     literal,
     text_is,
     text_starts_with,
-    ui_description,
-    ui_text,
     xpath,
 )
 
@@ -130,6 +128,7 @@ class NewTaskPage(BasePage):
     SAVE = label("Save task")
     PICKED = xpath('//*[@selected="true" or (@checkable="true" and @checked="true")]')
     REMINDER_TIME = r".*, \d{1,2}:\d{2}.*"
+    REMINDER_ROW_SET = xpath('//*[contains(@text, ", ") and contains(@text, ":")]')
     TITLE_TYPING_SECONDS = 5
 
     def wait_until_shown(self, seconds: float | None = None) -> NewTaskPage:
@@ -201,9 +200,11 @@ class NewTaskPage(BasePage):
 
     def selected_category(self) -> str | None:
         # Compose reports a selected chip as checked (with "Selected" as its state); only tabs get the
-        # platform's selected flag. Accept either.
+        # platform's selected flag. Accept either. The chips sit above the fields, so with the keyboard
+        # open they can be scrolled out of the tree.
         found = self._picked_category()
-        if found is None and self.scroll_into_view("new UiSelector().checked(true)"):
+        if found is None:
+            self.scroll_to_top()
             found = self._picked_category()
         return found
 
@@ -217,17 +218,16 @@ class NewTaskPage(BasePage):
 
     def parking_spot(self) -> str | None:
         """The parking badge text, or None when the form shows no badge."""
-        if not self.is_visible(self.REMOVE_SPOT) and not self.scroll_into_view(ui_description("Remove parking spot")):
+        if not self.reveal(self.REMOVE_SPOT):
             return None
         badges = self.find_all(text_starts_with("Level ", "Bay "))
         return normalise_spaces(self.label_of(badges[0])) if badges else ""
 
     def deadline_suggestion(self) -> tuple[str, str] | None:
         """("Remind me Mar 15, 9:00 AM", "From the photo: Collect by 15 Mar"), or None with no suggestion."""
-        if not self.is_visible(self.DEADLINE_REMIND) and not self.scroll_into_view(
-            ui_text("Remind me ", starts_with=True)
-        ):
+        if not self.reveal(self.DEADLINE_REMIND):
             return None
+        self.reveal(self.DEADLINE_SOURCE)
         remind = normalise_spaces(self.label_of(self.find(self.DEADLINE_REMIND)))
         source = normalise_spaces(self.label_of(self.find(self.DEADLINE_SOURCE)))
         return remind, source
@@ -238,13 +238,14 @@ class NewTaskPage(BasePage):
 
     def set_reminder_in_one_hour(self) -> str:
         """Picks "In 1 hour" and returns the reminder text the form then shows."""
-        if not self.is_visible(self.SET_REMINDER):
-            # With the keyboard open the reminder row sits below the fold.
-            self.scroll_into_view(ui_text("Set a reminder")) or self.scroll_into_view(ui_description("Set a reminder"))
+        # With the keyboard open the reminder row sits below the fold.
+        self.reveal(self.SET_REMINDER)
         self.tap(self.SET_REMINDER)
         self.find(text_is("Set reminder"))
         self.tap(label("In 1 hour"))
         self.wait_until_gone(self.SET_REMINDER)
+        # Closing the sheet can bring the keyboard back and scroll the row away again.
+        self.reveal(self.REMINDER_ROW_SET)
         shown = self.texts_matching(self.REMINDER_TIME)
         assert shown, "The form should show the picked reminder time"
         return normalise_spaces(shown[0])
