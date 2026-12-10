@@ -16,7 +16,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.tooling.preview.Preview as ComposePreview
 import androidx.compose.ui.unit.dp
 import com.picmorrow.feature.camera.presentation.components.CameraTopBar
 import com.picmorrow.resources.Res
@@ -30,6 +29,7 @@ import com.picmorrow.resources.camera_permission_title
 import com.picmorrow.ui.accessibility.a11yHeading
 import com.picmorrow.ui.theme.PicmorrowTheme
 import org.jetbrains.compose.resources.stringResource
+import androidx.compose.ui.tooling.preview.Preview as ComposePreview
 
 @Composable
 fun CameraPermissionScreen(

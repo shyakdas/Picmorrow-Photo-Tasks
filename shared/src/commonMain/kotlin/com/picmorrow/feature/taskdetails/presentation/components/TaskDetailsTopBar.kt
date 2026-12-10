@@ -56,7 +56,9 @@ fun TaskDetailsTopBar(
         Text(
             stringResource(Res.string.task_details_title),
             modifier = Modifier.a11yHeading(),
-            fontSize = 24.sp, fontWeight = FontWeight.Bold)
+            fontSize = 24.sp,
+            fontWeight = FontWeight.Bold,
+        )
         if (showDeleteAction) {
             IconButton(onClick = onDeleteClick, enabled = deleteActionEnabled) {
                 Icon(
