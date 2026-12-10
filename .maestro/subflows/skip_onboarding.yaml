@@ -4,7 +4,8 @@ appId: ${APP_ID}
 ---
 - extendedWaitUntil:
     visible: "Point. Snap. Done."
-    timeout: 15000
+    # First launch after clearState can be slow on a software-rendered CI emulator.
+    timeout: 45000
 - repeat:
     times: 8
     while:
