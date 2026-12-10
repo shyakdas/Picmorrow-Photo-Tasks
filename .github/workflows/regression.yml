@@ -1,0 +1,257 @@
+# Copyright (c) 2026 shyakdas
+
+name: Regression
+
+# Full regression before a release: unit tests, the Maestro journeys and the Python Appium suite
+# (regression/), which checks every value the app reads from fixed test photos. Runs when the
+# "regression" label is added to a PR (and again on new commits while the label is on), or from
+# Actions > Regression > Run workflow. Any failure fails this check, so it can block a release.
+# The report is published to GitHub Pages (under /regression/) by pages.yml and linked on the PR.
+on:
+  pull_request:
+    branches:
+      - main
+    types: [labeled, synchronize, reopened]
+  workflow_dispatch:
+
+# Adding an unrelated label gets its own group, so it never cancels a regression run in progress.
+concurrency:
+  group: >-
+    regression-${{ github.event.pull_request.number || github.ref }}-${{
+    github.event.action == 'labeled' && github.event.label.name != 'regression' && github.run_id || 'run' }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  RUN_REGRESSION: >-
+    ${{ github.event_name == 'workflow_dispatch'
+    || (github.event.action == 'labeled' && github.event.label.name == 'regression')
+    || (github.event.action != 'labeled' && contains(github.event.pull_request.labels.*.name, 'regression')) }}
+
+jobs:
+  gate:
+    name: Should regression run
+    runs-on: ubuntu-latest
+    outputs:
+      run: ${{ steps.decide.outputs.run }}
+    steps:
+      - id: decide
+        run: echo "run=$RUN_REGRESSION" >> "$GITHUB_OUTPUT"
+
+  suite-check:
+    name: Regression suite self-check
+    needs: gate
+    if: needs.gate.outputs.run == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: regression/requirements.txt
+
+      - name: Lint and self-test the suite
+        working-directory: regression
+        run: |
+          pip install -r requirements.txt ruff
+          ruff check .
+          ruff format --check .
+          python -m pytest selftest -q
+          python -m pytest --collect-only -q
+
+  unit-tests:
+    name: Unit tests
+    needs: gate
+    if: needs.gate.outputs.run == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Cache Gradle
+        uses: actions/cache@v6
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ runner.os }}-${{ hashFiles('**/*.gradle*', '**/*.toml') }}
+
+      - run: chmod +x ./gradlew
+
+      - name: Run unit tests
+        run: ./gradlew --continue :shared:testAndroidHostTest testDebugUnitTest
+
+      - name: Upload unit test results
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: regression-unit-results
+          path: |
+            shared/build/test-results/testAndroidHostTest
+            androidApp/build/test-results/testDebugUnitTest
+          if-no-files-found: ignore
+
+  device-tests:
+    name: Maestro + Appium on emulator
+    needs: gate
+    if: needs.gate.outputs.run == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    env:
+      API_LEVEL: 34
+      REPORT_DIR: ${{ github.workspace }}/build/regression
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: regression/requirements.txt
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Cache Gradle
+        uses: actions/cache@v6
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ runner.os }}-${{ hashFiles('**/*.gradle*', '**/*.toml') }}
+
+      - run: chmod +x ./gradlew
+
+      - name: Build debug APK
+        run: ./gradlew :androidApp:assembleDebug
+
+      - name: Install Maestro, Appium and the Python suite
+        run: |
+          curl -fsSL "https://get.maestro.mobile.dev" | bash
+          echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
+          npm install -g appium@3
+          appium driver install uiautomator2
+          pip install -r regression/requirements.txt
+
+      - name: Run Maestro journeys and the Appium suite
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
+        with:
+          api-level: ${{ env.API_LEVEL }}
+          target: google_apis
+          arch: x86_64
+          # A phone-sized screen, like maestro.yml: the default AVD is too small for the New Photo-Task form.
+          profile: pixel_6
+          cores: 4
+          ram-size: 4096M
+          # The emulated back camera shows a virtual scene, so CameraX can capture a real photo.
+          emulator-options: -no-snapshot -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back emulated
+          disable-animations: true
+          script: bash regression/scripts/run_on_emulator.sh
+
+      - name: Upload device test results
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: regression-device-results
+          path: build/regression
+          if-no-files-found: ignore
+
+  report:
+    name: Regression report
+    needs: [gate, suite-check, unit-tests, device-tests]
+    if: always() && needs.gate.outputs.run == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Download results
+        uses: actions/download-artifact@v8
+        with:
+          pattern: regression-*-results
+          path: results
+
+      - name: Find the pull request
+        id: pr
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          BRANCH: ${{ github.ref_name }}
+          REPO: ${{ github.repository }}
+        run: |
+          number="$PR_NUMBER"
+          if [ -z "$number" ]; then
+            # A manual run on a branch reports on that branch's open PR, if it has one.
+            number=$(gh api "repos/$REPO/pulls?state=open&head=${REPO%%/*}:$BRANCH" --jq '.[0].number // empty' || true)
+          fi
+          echo "number=$number" >> "$GITHUB_OUTPUT"
+
+      - name: Build the report
+        env:
+          PR_NUMBER: ${{ steps.pr.outputs.number }}
+          REF: ${{ github.head_ref || github.ref_name }}
+          SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          SUITE_CHECK: ${{ needs.suite-check.result }}
+        run: |
+          python regression/tools/build_report.py \
+            --suite "Unit tests=results/regression-unit-results" \
+            --suite "Maestro journeys=results/regression-device-results/maestro" \
+            --suite "Appium regression=results/regression-device-results/appium" \
+            --screenshots results/regression-device-results/appium/screenshots \
+            --meta "Branch=$REF" \
+            --meta "Commit=${SHA:0:7}" \
+            --meta "Pull request=${PR_NUMBER:+#$PR_NUMBER}" \
+            --meta "Suite self-check=$SUITE_CHECK" \
+            --meta "Workflow run=$RUN_URL" \
+            --out publish/site
+          cat publish/site/summary.md >> "$GITHUB_STEP_SUMMARY"
+          # Read by pages.yml to link the report on the PR; kept out of the public site.
+          echo "$PR_NUMBER" > publish/pr-number.txt
+
+      - name: Keep the report for publishing
+        uses: actions/upload-artifact@v7
+        with:
+          name: regression-report
+          path: publish
+          include-hidden-files: true
+
+      - name: Fail when regression failed
+        env:
+          SUITE_CHECK: ${{ needs.suite-check.result }}
+        run: |
+          python -c "import json,sys; sys.exit(0 if json.load(open('publish/site/summary.json'))['passed'] else 1)" \
+            || { echo "::error::Regression failed. See the report."; exit 1; }
+          if [ "$SUITE_CHECK" != "success" ]; then
+            echo "::error::The regression suite self-check failed."
+            exit 1
+          fi
