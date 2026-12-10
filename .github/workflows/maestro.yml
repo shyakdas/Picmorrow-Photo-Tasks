@@ -85,7 +85,7 @@ jobs:
             # "isn't responding" dialog over the app; hide system error dialogs for the run.
             adb shell settings put global hide_error_dialogs 1
             adb install -r androidApp/build/outputs/apk/debug/androidApp-debug.apk
-            maestro test .maestro --format junit --output maestro-report/report.xml --test-output-dir maestro-report || (cat maestro-report/report.xml; echo '--- flow 02 debug ---'; find maestro-report -name '*.json' | head -n 20; f=$(find maestro-report -name 'commands*02_take_photo*.json' | head -n 1); [ -n "$f" ] && grep -oE '"(text|accessibilityText|hintText)" *: *"[^"]+"' "$f" | sort | uniq -c | sort -rn | head -n 80; echo '--- screen at failure ---'; maestro hierarchy 2>/dev/null | grep -oE '"(text|accessibilityText|hintText)" *: *"[^"]+"' | head -n 80; echo '--- app log ---'; adb logcat -d -v brief | grep -v 'I/Maestro' | grep -v AppsFilter | grep -iE 'camera|picmorrow|AndroidRuntime|FATAL' | tail -n 120; exit 1)
+            maestro test .maestro --format junit --output maestro-report/report.xml --test-output-dir maestro-report || (cat maestro-report/report.xml; for f in $(find maestro-report -path '*screen-hierarchy*' -name '*.json' | sort); do echo "--- $f"; grep -oE '"(text|accessibilityText|hintText)" *: *"[^"]+"' "$f" | head -n 60; done; echo '--- screen at failure ---'; maestro hierarchy 2>/dev/null | grep -oE '"(text|accessibilityText|hintText)" *: *"[^"]+"' | head -n 80; echo '--- app log ---'; adb logcat -d -v brief | grep -v 'I/Maestro' | grep -v AppsFilter | grep -iE 'camera|picmorrow|AndroidRuntime|FATAL' | tail -n 120; exit 1)
 
       - name: Upload Maestro report
         if: always()
