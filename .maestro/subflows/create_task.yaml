@@ -45,9 +45,9 @@ appId: ${APP_ID}
     commands:
       - tapOn:
           below: "Title"
-- assertVisible: "New Photo-Task"
+# With the keyboard open the header scrolls away, so check for the photo card instead.
+- assertVisible: "Captured photo"
 - eraseText: 80
-- assertVisible: "New Photo-Task"
 - inputText: ${TASK_TITLE}
 - assertVisible: ${TASK_TITLE}
 # No hideKeyboard here: on Android it can send Back, which closes the form. The Save button sits
