@@ -4,8 +4,8 @@ import app.cash.paparazzi.DeviceConfig
 import app.cash.paparazzi.Paparazzi
 import com.picmorrow.feature.settings.presentation.screen.AboutScreen
 import com.picmorrow.feature.settings.presentation.screen.PrivacyPolicyScreen
-import com.picmorrow.ui.theme.PicmorrowTheme
 import com.picmorrow.testing.stillSnapshot
+import com.picmorrow.ui.theme.PicmorrowTheme
 import org.junit.Rule
 import org.junit.Test
 

@@ -11,13 +11,13 @@ import com.picmorrow.feature.onboarding.presentation.screen.WelcomeScreen
 import com.picmorrow.resources.Res
 import com.picmorrow.resources.onboarding_hero_dark
 import com.picmorrow.resources.onboarding_hero_light
+import com.picmorrow.testing.stillSnapshot
 import com.picmorrow.ui.adaptive.AdaptiveLayoutInfo
 import com.picmorrow.ui.adaptive.AdaptiveWidthClass
 import com.picmorrow.ui.adaptive.ProvideAdaptiveLayoutInfo
 import com.picmorrow.ui.theme.DarkSecondaryText
 import com.picmorrow.ui.theme.LightSecondaryText
 import com.picmorrow.ui.theme.PicmorrowTheme
-import com.picmorrow.testing.stillSnapshot
 import org.junit.Rule
 import org.junit.Test
 

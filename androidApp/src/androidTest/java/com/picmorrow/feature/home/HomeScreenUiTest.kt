@@ -41,7 +41,6 @@ import com.picmorrow.resources.filter_parking
 import com.picmorrow.resources.home_ai_badge_content_description
 import com.picmorrow.ui.theme.Coral
 import com.picmorrow.ui.theme.PicmorrowTheme
-import java.time.Instant
 import kotlinx.coroutines.runBlocking
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.getString
@@ -49,6 +48,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import java.time.Instant
 
 @RunWith(AndroidJUnit4::class)
 class HomeScreenUiTest {
@@ -103,7 +103,12 @@ class HomeScreenUiTest {
         var completedId: Long? = null
         var openedId: Long? = null
         showHome(
-            HomeContentState(activeTasks = listOf(task(7, TaskCategory.Parking, "Car - B2, pillar C14"), task(8, TaskCategory.Buy, "Check this bulb size"))),
+            HomeContentState(
+                activeTasks = listOf(
+                    task(7, TaskCategory.Parking, "Car - B2, pillar C14"),
+                    task(8, TaskCategory.Buy, "Check this bulb size"),
+                ),
+            ),
             onCompleteClick = { completedId = it },
             onTaskClick = { openedId = it },
         )
@@ -122,7 +127,9 @@ class HomeScreenUiTest {
         showHome(
             HomeContentState(
                 activeTasks = listOf(task(7, TaskCategory.Parking, "Find car"), task(8, TaskCategory.Buy, "Buy milk")),
-                completedTasks = listOf(task(9, TaskCategory.Collect, "Pick up parcel").copy(completedAtMillis = completedAt)),
+                completedTasks = listOf(
+                    task(9, TaskCategory.Collect, "Pick up parcel").copy(completedAtMillis = completedAt),
+                ),
             ),
         )
 
@@ -142,7 +149,9 @@ class HomeScreenUiTest {
             .onNodeWithText("Completed ${formatDate(completedAt, AppDateFormat.DayMonth)}")
             .assertIsDisplayed()
         composeRule.onNodeWithText(string(Res.string.filter_all)).assertDoesNotExist()
-        composeRule.onNodeWithContentDescription(string(Res.string.active_camera_content_description)).assertDoesNotExist()
+        composeRule.onNodeWithContentDescription(
+            string(Res.string.active_camera_content_description),
+        ).assertDoesNotExist()
     }
 
     @Test
