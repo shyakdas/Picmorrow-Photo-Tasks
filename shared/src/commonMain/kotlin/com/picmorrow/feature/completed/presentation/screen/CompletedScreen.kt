@@ -59,6 +59,7 @@ import com.picmorrow.resources.Res
 import com.picmorrow.resources.completed_empty_body
 import com.picmorrow.resources.completed_empty_storage_note
 import com.picmorrow.resources.completed_empty_title
+import com.picmorrow.ui.accessibility.a11yHeading
 import com.picmorrow.ui.motion.motionEnabled
 import com.picmorrow.ui.theme.Coral
 import com.picmorrow.ui.theme.CoralGradient
@@ -119,6 +120,7 @@ private fun CompletedEmptyState(
             Spacer(Modifier.height(24.dp))
             Text(
                 text = stringResource(Res.string.completed_empty_title),
+                modifier = Modifier.a11yHeading(),
                 color = colors.primaryText,
                 fontSize = 24.sp,
                 lineHeight = 29.sp,

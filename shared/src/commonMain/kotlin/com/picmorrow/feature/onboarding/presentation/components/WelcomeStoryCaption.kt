@@ -29,6 +29,7 @@ import com.picmorrow.resources.welcome_story_reminder_title
 import com.picmorrow.resources.welcome_story_snap_body
 import com.picmorrow.resources.welcome_story_snap_title
 import com.picmorrow.resources.welcome_title
+import com.picmorrow.ui.accessibility.a11yHeading
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.roundToInt
@@ -66,6 +67,7 @@ fun WelcomeStoryCaption(
             Column(modifier = hidden.fillMaxWidth()) {
                 Text(
                     text = stringResource(title),
+                    modifier = Modifier.a11yHeading(),
                     color = MaterialTheme.colorScheme.onBackground,
                     fontWeight = FontWeight.Black,
                     style = MaterialTheme.typography.headlineMedium.copy(lineBreak = LineBreak.Heading),

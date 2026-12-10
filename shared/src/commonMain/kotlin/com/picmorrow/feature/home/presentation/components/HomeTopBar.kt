@@ -36,6 +36,7 @@ import com.picmorrow.resources.Res
 import com.picmorrow.resources.active_settings_content_description
 import com.picmorrow.resources.home_layout_show_cards
 import com.picmorrow.resources.home_layout_show_wall
+import com.picmorrow.ui.accessibility.a11yHeading
 import com.picmorrow.ui.motion.motionEnabled
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
@@ -61,6 +62,7 @@ internal fun HomeTopBar(
     ) {
         Text(
             text = stringResource(titleRes),
+            modifier = Modifier.a11yHeading(),
             color = iconTint,
             fontSize = lerp(SCREEN_TITLE_TEXT_SIZE, COLLAPSED_TITLE_TEXT_SIZE, collapse),
             lineHeight = lerp(SCREEN_TITLE_LINE_HEIGHT, COLLAPSED_TITLE_LINE_HEIGHT, collapse),

@@ -17,6 +17,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.picmorrow.feature.phototasks.presentation.common.model.CategoryChipColors
@@ -51,7 +53,7 @@ fun PhotoTaskCategoryChip(
             if (!selected) haptics.tick()
             onClick()
         },
-        modifier = modifier.pressBounce(interactionSource),
+        modifier = modifier.semantics { this.selected = selected }.pressBounce(interactionSource),
         interactionSource = interactionSource,
         shape = RoundedCornerShape(CornerRadius),
         color = Color.Transparent,

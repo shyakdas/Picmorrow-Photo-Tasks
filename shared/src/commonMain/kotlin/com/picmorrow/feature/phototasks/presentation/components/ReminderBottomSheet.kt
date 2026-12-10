@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -56,6 +57,7 @@ import com.picmorrow.resources.reminder_sheet_title
 import com.picmorrow.resources.reminder_this_evening
 import com.picmorrow.resources.reminder_tomorrow_evening
 import com.picmorrow.resources.reminder_tomorrow_morning
+import com.picmorrow.ui.accessibility.a11yHeading
 import com.picmorrow.ui.motion.cascadeIn
 import com.picmorrow.ui.motion.pressBounce
 import com.picmorrow.ui.theme.Coral
@@ -194,6 +196,7 @@ private fun SheetTitle(textColor: Color) {
         Spacer(modifier = Modifier.width(12.dp))
         Text(
             text = stringResource(Res.string.reminder_sheet_title),
+            modifier = Modifier.a11yHeading(),
             color = textColor,
             fontSize = 22.sp,
             lineHeight = 28.sp,
@@ -219,7 +222,7 @@ private fun ChooseDateTimeRow(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(60.dp)
+                .heightIn(min = 60.dp)
                 .padding(horizontal = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -260,7 +263,7 @@ private fun RemoveReminderButton(darkTheme: Boolean, onClick: () -> Unit) {
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(48.dp),
+                .heightIn(min = 48.dp),
             contentAlignment = Alignment.Center,
         ) {
             val color = if (darkTheme) DarkRemoveText else LightRemoveText
@@ -308,7 +311,7 @@ private fun ReminderPresetTile(
             modifier = Modifier
                 .background(Brush.linearGradient(preset.skyColors()))
                 .fillMaxWidth()
-                .height(124.dp)
+                .heightIn(min = 124.dp)
                 .padding(12.dp),
         ) {
             Icon(

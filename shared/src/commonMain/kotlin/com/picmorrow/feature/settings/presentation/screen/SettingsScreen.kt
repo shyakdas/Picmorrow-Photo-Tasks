@@ -98,6 +98,7 @@ import com.picmorrow.resources.settings_title
 import com.picmorrow.resources.settings_usage_data
 import com.picmorrow.resources.settings_usage_data_body
 import com.picmorrow.resources.welcome_title
+import com.picmorrow.ui.accessibility.a11yHeading
 import com.picmorrow.ui.motion.glassBackdrop
 import com.picmorrow.ui.preview.PreviewUiMode
 import com.picmorrow.ui.scroll.collapseFraction
@@ -308,7 +309,7 @@ private fun SettingsHero(modifier: Modifier = Modifier) {
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .height(124.dp)
+            .heightIn(min = 124.dp)
             .shadow(16.dp, RoundedCornerShape(24.dp), ambientColor = Coral, spotColor = Coral)
             .background(CoralGradient, RoundedCornerShape(24.dp))
             .drawBehind {
@@ -370,6 +371,7 @@ private fun SettingsHero(modifier: Modifier = Modifier) {
 private fun SettingsSectionLabel(labelRes: StringResource, color: Color) {
     Text(
         text = stringResource(labelRes),
+        modifier = Modifier.a11yHeading(),
         color = color,
         fontSize = 12.sp,
         lineHeight = 16.sp,

@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -66,6 +67,7 @@ import com.picmorrow.resources.task_details_completing
 import com.picmorrow.resources.task_details_done_stamp
 import com.picmorrow.resources.task_details_mark_done
 import com.picmorrow.resources.task_details_notes
+import com.picmorrow.ui.accessibility.a11yHeading
 import com.picmorrow.ui.mascot.KaiClip
 import com.picmorrow.ui.mascot.LocalMascot
 import com.picmorrow.ui.motion.ConfettiBurst
@@ -313,7 +315,13 @@ private fun TaskDetailsContent(
                 Spacer(Modifier.height(20.dp))
                 CategoryBadge(category = PhotoTaskCategory.of(task.category))
                 Spacer(Modifier.height(18.dp))
-                Text(task.title, fontSize = 28.sp, lineHeight = 34.sp, fontWeight = FontWeight.Bold)
+                Text(
+                    task.title,
+                    modifier = Modifier.a11yHeading(),
+                    fontSize = 28.sp,
+                    lineHeight = 34.sp,
+                    fontWeight = FontWeight.Bold,
+                )
                 if (task.capturedAtMillis > 0) {
                     Spacer(Modifier.height(8.dp))
                     Text(
@@ -370,7 +378,7 @@ private fun TaskDetailsContent(
                         .padding(horizontal = 24.dp)
                         .widthIn(max = DETAILS_IMAGE_MAX_WIDTH)
                         .fillMaxWidth()
-                        .height(48.dp),
+                        .heightIn(min = 48.dp),
                     shape = RoundedCornerShape(28.dp),
                     colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
                 ) {

@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
@@ -41,6 +42,10 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -122,7 +127,7 @@ internal fun HomeBottomBar(
             .fillMaxWidth()
             .navigationBarsPadding()
             .padding(start = DOCK_SIDE_MARGIN, end = DOCK_SIDE_MARGIN, bottom = DOCK_BOTTOM_MARGIN)
-            .height(DOCK_HEIGHT)
+            .heightIn(min = DOCK_HEIGHT)
             .shadow(DOCK_ELEVATION, shape, ambientColor = Coral, spotColor = Coral)
             .clip(shape)
             .background(colors.bottomBarBackground)
@@ -183,7 +188,12 @@ private fun DockItem(
             if (!selected) haptics.tick()
             onClick()
         },
-        modifier = modifier.fillMaxHeight(),
+        modifier = modifier
+            .fillMaxHeight()
+            .semantics {
+                this.selected = selected
+                role = Role.Tab
+            },
         shape = CircleShape,
         color = Color.Transparent,
         interactionSource = interactionSource,
@@ -229,7 +239,12 @@ private fun BottomBarItem(
     val interactionSource = remember { MutableInteractionSource() }
 
     Surface(
-        modifier = modifier.height(BOTTOM_BAR_HEIGHT),
+        modifier = modifier
+            .heightIn(min = BOTTOM_BAR_HEIGHT)
+            .semantics {
+                this.selected = selected
+                role = Role.Tab
+            },
         color = Color.Transparent,
         onClick = {
             if (!selected) haptics.tick()
