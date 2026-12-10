@@ -32,8 +32,22 @@ appId: ${APP_ID}
     notVisible: "Reading your photo…"
     timeout: 20000
 - assertVisible: "New Photo-Task"
-- tapOn: "Title"
+# Tap the title field itself, not its "TITLE" label, so the keyboard opens on it. It shows the
+# placeholder when the photo had no text, or the text the reader filled in.
+- runFlow:
+    when:
+      visible: "What needs to be done\\?"
+    commands:
+      - tapOn: "What needs to be done\\?"
+- runFlow:
+    when:
+      notVisible: "What needs to be done\\?"
+    commands:
+      - tapOn:
+          below: "Title"
+- assertVisible: "New Photo-Task"
 - eraseText: 80
+- assertVisible: "New Photo-Task"
 - inputText: ${TASK_TITLE}
 - assertVisible: ${TASK_TITLE}
 # No hideKeyboard here: on Android it can send Back, which closes the form. The Save button sits
