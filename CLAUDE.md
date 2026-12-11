@@ -107,6 +107,7 @@ New Task form, shared list UI), taskdetails, settings. Inside a feature: `data/`
 | iOS reminders / gallery / camera | `shared/src/iosMain/.../IosTaskReminderScheduler.kt`, `IosTaskPhotoStorage.kt`, `CameraCaptureController.ios.kt` |
 | iOS app shell, plist, icon | `iosApp/iosApp/` (`Info.plist`, `Assets.xcassets`), `iosApp/Configuration/Config.xcconfig` (TEAM_ID, version) |
 | Tablet/foldable layout | read `LocalAdaptiveLayoutInfo.current.useWideLayout` |
+| A/B test | `Experiment` in `core/experiments/Experiments.kt`, read with `ExperimentAssignments.variant()`; console steps in `docs/ab-testing.md` |
 
 ## Conventions
 
