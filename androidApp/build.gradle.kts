@@ -191,6 +191,8 @@ tasks.register<JacocoReport>("jacocoTestReport") {
             "**/Manifest*.*",
             "**/*Test*.*",
             "**/MainActivity*.*",
+            // App start-up wiring (Koin and background setup), like MainActivity.
+            "**/PicmorrowApplication*.*",
             "**/ComposableSingletons*.*",
             "**/core/common/PermissionExtensions*.*",
             "**/navigation/PicmorrowNavHost*.*",
@@ -201,6 +203,8 @@ tasks.register<JacocoReport>("jacocoTestReport") {
             "**/feature/camera/platform/**",
             // Notification permission prompt glue (Activity result launcher / UNUserNotificationCenter).
             "**/feature/home/platform/NotificationPermission*.*",
+            // Firebase Cloud Messaging glue (service, topic, notification); routing is tested in pushmessages/domain.
+            "**/feature/pushmessages/data/**",
             // On-device text recognition glue (ML Kit / Apple Vision); its text rules live in domain/reading.
             "**/feature/phototasks/data/reading/**",
             "**/ui/theme/**",
