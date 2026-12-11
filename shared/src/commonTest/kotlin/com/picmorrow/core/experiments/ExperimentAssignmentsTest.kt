@@ -49,7 +49,7 @@ class ExperimentAssignmentsTest {
         assignments.variant(other)
 
         assertEquals(
-            listOf(
+            listOf<AnalyticsEvent>(
                 AnalyticsEvent.ExperimentExposure("home_empty_state", "video"),
                 AnalyticsEvent.ExperimentExposure("camera_hint", "off"),
             ),
