@@ -392,6 +392,18 @@ class TaskDetailsViewModelTest {
         )
     }
 
+    @Test
+    fun logsShareWithCategoryOnly() = runTest(dispatcher) {
+        val analytics = RecordingAnalyticsTracker()
+        val viewModel = viewModel(FakeDetailsRepository(task()), analytics = analytics)
+
+        viewModel.onCardShared()
+        advanceUntilIdle()
+        viewModel.onCardShared()
+
+        assertEquals(listOf<AnalyticsEvent>(AnalyticsEvent.TaskShared(category = "Parking")), analytics.events)
+    }
+
     private fun viewModel(
         repository: FakeDetailsRepository,
         storage: FakePhotoStorage = FakePhotoStorage(),

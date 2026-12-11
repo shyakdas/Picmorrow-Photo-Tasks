@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -27,6 +28,7 @@ import com.picmorrow.resources.Res
 import com.picmorrow.resources.ic_arrow_back
 import com.picmorrow.resources.task_details_back
 import com.picmorrow.resources.task_details_delete
+import com.picmorrow.resources.task_details_share
 import com.picmorrow.resources.task_details_title
 import com.picmorrow.ui.accessibility.a11yHeading
 import com.picmorrow.ui.preview.PreviewUiMode
@@ -35,12 +37,14 @@ import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
+@Suppress("LongParameterList")
 fun TaskDetailsTopBar(
     onBackClick: () -> Unit,
     modifier: Modifier = Modifier,
     showDeleteAction: Boolean = false,
     deleteActionEnabled: Boolean = true,
     onDeleteClick: () -> Unit = {},
+    onShareClick: (() -> Unit)? = null,
 ) {
     Row(
         modifier = modifier
@@ -59,16 +63,26 @@ fun TaskDetailsTopBar(
             fontSize = 24.sp,
             fontWeight = FontWeight.Bold,
         )
-        if (showDeleteAction) {
-            IconButton(onClick = onDeleteClick, enabled = deleteActionEnabled) {
-                Icon(
-                    imageVector = Icons.Outlined.Delete,
-                    contentDescription = stringResource(Res.string.task_details_delete),
-                    tint = MaterialTheme.colorScheme.error,
-                )
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            if (onShareClick != null) {
+                IconButton(onClick = onShareClick) {
+                    Icon(
+                        imageVector = Icons.Outlined.Share,
+                        contentDescription = stringResource(Res.string.task_details_share),
+                    )
+                }
             }
-        } else {
-            Spacer(Modifier.size(48.dp))
+            if (showDeleteAction) {
+                IconButton(onClick = onDeleteClick, enabled = deleteActionEnabled) {
+                    Icon(
+                        imageVector = Icons.Outlined.Delete,
+                        contentDescription = stringResource(Res.string.task_details_delete),
+                        tint = MaterialTheme.colorScheme.error,
+                    )
+                }
+            } else if (onShareClick == null) {
+                Spacer(Modifier.size(48.dp))
+            }
         }
     }
 }

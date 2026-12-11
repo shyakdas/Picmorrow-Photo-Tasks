@@ -42,6 +42,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
@@ -59,6 +60,7 @@ import com.picmorrow.feature.phototasks.presentation.common.model.PhotoTaskCateg
 import com.picmorrow.feature.taskdetails.presentation.components.TaskCompletionBottomSheet
 import com.picmorrow.feature.taskdetails.presentation.components.TaskDetailsTopBar
 import com.picmorrow.feature.taskdetails.presentation.components.TaskNotFound
+import com.picmorrow.feature.taskdetails.presentation.components.TaskShareSheet
 import com.picmorrow.feature.taskdetails.presentation.model.TaskDetailsUiState
 import com.picmorrow.resources.Res
 import com.picmorrow.resources.task_details_captured
@@ -103,8 +105,10 @@ fun TaskDetailsScreen(
     modifier: Modifier = Modifier,
     onErrorShown: () -> Unit = {},
     darkTheme: Boolean = isPicmorrowDarkTheme(),
+    onShareImage: (suspend (ImageBitmap) -> Unit)? = null,
 ) {
     var showCompletionSheet by rememberSaveable { mutableStateOf(false) }
+    var showShareSheet by rememberSaveable { mutableStateOf(false) }
     val snackbarHostState = remember { SnackbarHostState() }
     val errorMessageRes = (uiState as? TaskDetailsUiState.Content)?.errorMessageRes
     val errorMessage = errorMessageRes?.let { stringResource(it) }
@@ -125,6 +129,7 @@ fun TaskDetailsScreen(
             onDeleteClick = onDeletePhotoAndTaskClick,
             onMarkDoneClick = { showCompletionSheet = true },
             darkTheme = darkTheme,
+            onShareClick = onShareImage?.let { { showShareSheet = true } },
         )
         Box(modifier = Modifier.fillMaxSize().navigationBarsPadding(), contentAlignment = Alignment.BottomCenter) {
             SnackbarHost(hostState = snackbarHostState)
@@ -142,15 +147,28 @@ fun TaskDetailsScreen(
             onReviewLater = onReviewLaterClick,
         )
     }
+    if (showShareSheet && content != null && onShareImage != null) {
+        TaskShareSheet(
+            task = content.task,
+            darkTheme = darkTheme,
+            onDismiss = { showShareSheet = false },
+            onShare = { image ->
+                onShareImage(image)
+                showShareSheet = false
+            },
+        )
+    }
 }
 
 @Composable
+@Suppress("LongParameterList")
 private fun TaskDetailsBody(
     uiState: TaskDetailsUiState,
     onBackClick: () -> Unit,
     onDeleteClick: () -> Unit,
     onMarkDoneClick: () -> Unit,
     darkTheme: Boolean,
+    onShareClick: (() -> Unit)?,
 ) {
     when (uiState) {
         TaskDetailsUiState.Loading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -165,6 +183,7 @@ private fun TaskDetailsBody(
             onDeleteClick = onDeleteClick,
             onMarkDoneClick = onMarkDoneClick,
             darkTheme = darkTheme,
+            onShareClick = onShareClick,
         )
     }
 }
@@ -242,6 +261,7 @@ private fun TaskDetailsContent(
     onDeleteClick: () -> Unit,
     onMarkDoneClick: () -> Unit,
     darkTheme: Boolean,
+    onShareClick: (() -> Unit)?,
 ) {
     val active = task.completedAtMillis == null
     val secondary = if (darkTheme) DarkSecondaryText else LightSecondaryText
@@ -284,6 +304,7 @@ private fun TaskDetailsContent(
                 showDeleteAction = !active,
                 deleteActionEnabled = !isCompleting,
                 onDeleteClick = onDeleteClick,
+                onShareClick = onShareClick,
             )
             Column(
                 modifier = Modifier

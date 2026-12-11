@@ -49,6 +49,12 @@ class TaskDetailsViewModel(
 
     fun completeForReview() = complete(saveToGallery = false)
 
+    /** Call after the task card was handed to the share sheet. */
+    fun onCardShared() {
+        val task = (_uiState.value as? TaskDetailsUiState.Content)?.task ?: return
+        analytics.logEvent(AnalyticsEvent.TaskShared(category = task.category.name))
+    }
+
     /** Call once the error message has been shown to the user. */
     fun clearError() {
         _uiState.update { state ->
