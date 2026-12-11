@@ -49,6 +49,7 @@ class AnalyticsEventTest {
             AnalyticsEvent.AnnouncementShown("outage-2027-01"),
             AnalyticsEvent.AnnouncementLinkOpened("outage-2027-01"),
             AnalyticsEvent.AnnouncementDismissed("x".repeat(200)),
+            AnalyticsEvent.ExperimentExposure("home_empty_state", "control"),
         )
 
     @Test

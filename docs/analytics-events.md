@@ -59,6 +59,7 @@ Analytics > Custom definitions (event-scoped).
 | Updates | `force_update_shown`, `force_update_tapped` | |
 | | `soft_update_shown`, `soft_update_accepted`, `soft_update_later`, `soft_update_restarted` | |
 | Announcements | `announcement_shown`, `announcement_link_opened`, `announcement_dismissed` | `announcement_id`: the Remote Config `announcement_id` |
+| Experiments | `experiment_exposure` | `experiment`: Remote Config parameter of the A/B test; `variant`: the value this install got (see `docs/ab-testing.md`) |
 | Ratings | `review_prompt_requested` | `completed_tasks`: tasks done so far (the store decides whether the sheet shows) |
 
 ## Adding an event

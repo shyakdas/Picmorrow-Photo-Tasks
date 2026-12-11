@@ -1,6 +1,7 @@
 package com.picmorrow.di
 
 import com.picmorrow.core.data.local.AppDatabase
+import com.picmorrow.core.experiments.ExperimentAssignments
 import com.picmorrow.core.privacy.TelemetryConsent
 import com.picmorrow.feature.announcement.data.AnnouncementPreferencesDataSource
 import com.picmorrow.feature.announcement.domain.DismissedAnnouncementRepository
@@ -54,6 +55,8 @@ val sharedDataModule = module {
     single<DataSharingRepository> { DataSharingPreferencesDataSource(get()) }
     single<ReviewHistoryRepository> { ReviewHistoryPreferencesDataSource(get()) }
     single<DismissedAnnouncementRepository> { AnnouncementPreferencesDataSource(get()) }
+    // One per process, so each experiment's exposure is logged once per launch.
+    singleOf(::ExperimentAssignments)
 
     factoryOf(::HasPhotoTasksUseCase)
     factoryOf(::CheckForceUpdateUseCase)

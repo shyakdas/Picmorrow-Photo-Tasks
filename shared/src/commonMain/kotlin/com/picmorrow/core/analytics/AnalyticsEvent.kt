@@ -176,6 +176,12 @@ sealed class AnalyticsEvent(val name: String, val params: Map<String, String> = 
     data class AnnouncementDismissed(val id: String) :
         AnalyticsEvent("announcement_dismissed", mapOf("announcement_id" to id.take(MaxParamLength)))
 
+    // Experiments
+
+    /** An A/B test's variant was read where the UI branches (once per experiment and launch). */
+    data class ExperimentExposure(val experiment: String, val variant: String) :
+        AnalyticsEvent("experiment_exposure", mapOf("experiment" to experiment, "variant" to variant))
+
     // Ratings
 
     /** The store's rating sheet was requested (the store may still not show it). */

@@ -107,6 +107,7 @@ New Task form, shared list UI), taskdetails, settings. Inside a feature: `data/`
 | iOS app shell, plist, icon | `iosApp/iosApp/` (`Info.plist`, `Assets.xcassets`), `iosApp/Configuration/Config.xcconfig` (TEAM_ID, version) |
 | Tablet/foldable layout | read `LocalAdaptiveLayoutInfo.current.useWideLayout` |
 | Announcement banner | Remote Config `announcement_*` keys in `RemoteText`, `feature/announcement/*`, shown from `PicmorrowApp`; how to post one: `docs/announcement-banner.md` |
+| A/B test | `Experiment` in `core/experiments/Experiments.kt`, read with `ExperimentAssignments.variant()`; console steps in `docs/ab-testing.md` |
 
 ## Conventions
 
