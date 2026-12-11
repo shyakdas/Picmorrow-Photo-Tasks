@@ -101,6 +101,7 @@ New Task form, shared list UI), taskdetails, settings. Inside a feature: `data/`
 | New DB column/table | Entity + DAO, bump `version`, add `AutoMigration`, build so `shared/schemas/.../<n>.json` is generated and commit it, update tests (`room-schema-change` skill) |
 | New repository method / use case | domain interface in `phototasks/domain/...`, impl in `PhotoTaskRepositoryImpl`; register in `SharedDataModule` |
 | Strings / images | `shared/src/commonMain/composeResources/` (`Res.string.x`, `Res.drawable.x`). No `\'` escapes and no `@android:color/...` in vectors. Only launcher, splash, notification icon and channel strings stay in `androidApp/src/main/res` |
+| Home screen widget | Shared `ObserveNextReminderUseCase`; Android Glance in `androidApp/.../feature/widget`; iOS `NextReminderWidgetBridge` + `iosApp/NextReminderWidget/` (see `docs/home-screen-widget.md`) |
 | Colors / typography | `ui/theme/Color.kt`, `Type.kt`; per-screen palettes in `*Colors.kt` |
 | Android reminders / gallery | `androidApp/.../phototasks/data/reminder/*`, `taskdetails/data/AndroidTaskPhotoStorage.kt` |
 | iOS reminders / gallery / camera | `shared/src/iosMain/.../IosTaskReminderScheduler.kt`, `IosTaskPhotoStorage.kt`, `CameraCaptureController.ios.kt` |
