@@ -12,6 +12,7 @@
 		7A1C00432F00000000000001 /* FirebaseCrashlytics in Frameworks */ = {isa = PBXBuildFile; productRef = 7A1C00532F00000000000001 /* FirebaseCrashlytics */; };
 		7A1C00442F00000000000001 /* FirebaseRemoteConfig in Frameworks */ = {isa = PBXBuildFile; productRef = 7A1C00542F00000000000001 /* FirebaseRemoteConfig */; };
 		7A1C00452F00000000000001 /* FirebasePerformance in Frameworks */ = {isa = PBXBuildFile; productRef = 7A1C00552F00000000000001 /* FirebasePerformance */; };
+		7A1C00462F00000000000001 /* FirebaseMessaging in Frameworks */ = {isa = PBXBuildFile; productRef = 7A1C00562F00000000000001 /* FirebaseMessaging */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -50,6 +51,7 @@
 				7A1C00432F00000000000001 /* FirebaseCrashlytics in Frameworks */,
 				7A1C00442F00000000000001 /* FirebaseRemoteConfig in Frameworks */,
 				7A1C00452F00000000000001 /* FirebasePerformance in Frameworks */,
+				7A1C00462F00000000000001 /* FirebaseMessaging in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -109,6 +111,7 @@
 				7A1C00532F00000000000001 /* FirebaseCrashlytics */,
 				7A1C00542F00000000000001 /* FirebaseRemoteConfig */,
 				7A1C00552F00000000000001 /* FirebasePerformance */,
+				7A1C00562F00000000000001 /* FirebaseMessaging */,
 			);
 			productName = iosApp;
 			productReference = 7A1C00012F00000000000001 /* Picmorrow.app */;
@@ -426,6 +429,11 @@
 			isa = XCSwiftPackageProductDependency;
 			package = 7A1C00402F00000000000001 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
 			productName = FirebasePerformance;
+		};
+		7A1C00562F00000000000001 /* FirebaseMessaging */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 7A1C00402F00000000000001 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseMessaging;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

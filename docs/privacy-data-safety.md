@@ -12,6 +12,7 @@ Privacy** questions. Keep this in step with `docs/privacy-policy.html`, the in-a
 | Firebase Performance Monitoring | App start and screen render times, our `photo_text_read` trace, device metadata, country from IP | Settings > Privacy > Share usage statistics |
 | Firebase Crashlytics | Stack traces, app state, device metadata, Crashlytics installation UUID | Settings > Privacy > Send crash reports |
 | Firebase Remote Config + Installations | Firebase installation ID, country, language, time zone, OS and app version | Not switchable (needed for required updates) |
+| Firebase Cloud Messaging | FCM registration token and the "updates" topic subscription, so update news can reach the device | The "Updates and news" notification channel (Android) or Picmorrow's notification setting (iOS) |
 | Play In-App Updates (Android) | Asks Google Play whether a newer version exists | Not switchable |
 
 Never sent: photos, text read from photos, task titles, notes, file paths, reminder times, the

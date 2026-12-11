@@ -71,6 +71,7 @@ fun firebasePlaceholderManifestValues(variant: String): Map<String, Any> {
         "firebaseAnalyticsDeactivated" to placeholder,
         "firebasePerformanceDeactivated" to placeholder,
         "firebaseCrashlyticsEnabled" to !placeholder,
+        "firebaseMessagingAutoInitEnabled" to !placeholder,
     )
 }
 
@@ -287,6 +288,7 @@ dependencies {
     implementation(libs.firebase.crashlytics)
     implementation(libs.firebase.config)
     implementation(libs.firebase.perf)
+    implementation(libs.firebase.messaging)
     implementation(libs.play.app.update)
     implementation(libs.play.review)
     testImplementation(libs.junit)

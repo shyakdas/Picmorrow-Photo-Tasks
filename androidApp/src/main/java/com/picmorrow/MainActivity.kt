@@ -10,6 +10,7 @@ import androidx.core.view.WindowCompat
 import com.picmorrow.core.common.AppVersion
 import com.picmorrow.core.common.StartDestinationExtra
 import com.picmorrow.feature.appupdate.data.PlayInAppUpdateController
+import com.picmorrow.feature.pushmessages.domain.PushMessages
 import com.picmorrow.feature.review.data.PlayReviewPrompter
 import com.picmorrow.feature.settings.presentation.ThemeSettingsViewModel
 import org.koin.android.ext.android.get
@@ -31,8 +32,11 @@ class MainActivity : ComponentActivity() {
         )
         // Play's rating sheet is shown over an Activity.
         get<PlayReviewPrompter>().attach(this)
-        // Only on a fresh launch: after recreation the restored back stack already contains it.
-        val startDestination = intent.getStringExtra(EXTRA_START_DESTINATION).takeIf { savedInstanceState == null }
+        // Only on a fresh launch: after recreation the restored back stack already contains it. A push
+        // message that Firebase showed in the background passes its data as extras, so "open" counts too.
+        val requestedDestination = intent.getStringExtra(EXTRA_START_DESTINATION)
+            ?: PushMessages.routeFor(intent.getStringExtra(PushMessages.OpenKey))
+        val startDestination = requestedDestination.takeIf { savedInstanceState == null }
         setContent {
             PicmorrowApp(
                 appVersion = AppVersion(name = BuildConfig.VERSION_NAME, code = BuildConfig.VERSION_CODE),

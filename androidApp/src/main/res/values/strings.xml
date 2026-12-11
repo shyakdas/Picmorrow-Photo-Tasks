@@ -2,6 +2,8 @@
     <string name="app_name">Picmorrow</string>
     <string name="reminder_channel_name">Task reminders</string>
     <string name="reminder_channel_description">Notifications for scheduled photo tasks</string>
+    <string name="updates_channel_name">Updates and news</string>
+    <string name="updates_channel_description">New features, tips and news about Picmorrow</string>
     <string name="reminder_notification_title">Task reminder</string>
     <string name="reminder_action_done">Mark as done</string>
 </resources>

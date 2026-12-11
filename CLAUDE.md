@@ -103,6 +103,7 @@ New Task form, shared list UI), taskdetails, settings. Inside a feature: `data/`
 | Strings / images | `shared/src/commonMain/composeResources/` (`Res.string.x`, `Res.drawable.x`). No `\'` escapes and no `@android:color/...` in vectors. Only launcher, splash, notification icon and channel strings stay in `androidApp/src/main/res` |
 | Colors / typography | `ui/theme/Color.kt`, `Type.kt`; per-screen palettes in `*Colors.kt` |
 | Android reminders / gallery | `androidApp/.../phototasks/data/reminder/*`, `taskdetails/data/AndroidTaskPhotoStorage.kt` |
+| Push messages (FCM) | `shared/.../feature/pushmessages/domain/PushMessages.kt` (topic, screens a tap may open), `androidApp/.../pushmessages/data/*`, `iosApp/iosApp/PushMessaging.swift`; how to send: `docs/push-notifications.md` |
 | iOS reminders / gallery / camera | `shared/src/iosMain/.../IosTaskReminderScheduler.kt`, `IosTaskPhotoStorage.kt`, `CameraCaptureController.ios.kt` |
 | iOS app shell, plist, icon | `iosApp/iosApp/` (`Info.plist`, `Assets.xcassets`), `iosApp/Configuration/Config.xcconfig` (TEAM_ID, version) |
 | Tablet/foldable layout | read `LocalAdaptiveLayoutInfo.current.useWideLayout` |
