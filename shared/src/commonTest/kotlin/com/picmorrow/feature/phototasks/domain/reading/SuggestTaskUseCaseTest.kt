@@ -186,6 +186,44 @@ class SuggestTaskUseCaseTest {
     }
 
     @Test
+    fun shortHindiWordWithVowelSignsBecomesTheTitle() {
+        val reading = reading(line("दूध", top = 0.3f, height = 0.1f))
+
+        assertEquals("Buy दूध", suggest(reading, TaskCategory.Buy)?.title)
+    }
+
+    @Test
+    fun hindiPriceWordsPointToBuy() {
+        val reading = reading(
+            line("चाय पत्ती", top = 0.2f, height = 0.1f),
+            line("कीमत रु. 120", top = 0.5f, height = 0.04f),
+        )
+
+        val suggestion = suggest(reading, chosenCategory = null)
+
+        assertEquals(TaskCategory.Buy, suggestion?.category)
+        assertEquals("Buy चाय पत्ती", suggestion?.title)
+    }
+
+    @Test
+    fun hindiParcelWordsPointToCollect() {
+        val reading = reading(line("आपका पार्सल डाकघर में है", top = 0.3f, height = 0.06f))
+
+        assertEquals(TaskCategory.Collect, suggest(reading, chosenCategory = null)?.category)
+    }
+
+    @Test
+    fun hindiParkingSignPointsToParking() {
+        val reading = reading(line("पार्किंग", top = 0.1f, height = 0.1f), line("B12", top = 0.4f, height = 0.2f))
+
+        val suggestion = suggest(reading, chosenCategory = null)
+
+        assertEquals(TaskCategory.Parking, suggestion?.category)
+        assertEquals("Parked at bay B12", suggestion?.title)
+        assertEquals("Bay B12", suggestion?.parkingSpot)
+    }
+
+    @Test
     fun noUsableTextGivesNoSuggestion() {
         val reading = reading(line("-", top = 0.5f, height = 0.05f))
 

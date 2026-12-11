@@ -11,6 +11,7 @@ import com.picmorrow.feature.home.data.local.AiIntroPreferencesDataSource
 import com.picmorrow.feature.home.domain.repository.AiIntroRepository
 import com.picmorrow.feature.phototasks.data.repository.PhotoTaskRepositoryImpl
 import com.picmorrow.feature.phototasks.domain.reading.FindDeadlineUseCase
+import com.picmorrow.feature.phototasks.domain.reading.SuggestTaskFromLabelsUseCase
 import com.picmorrow.feature.phototasks.domain.reading.SuggestTaskUseCase
 import com.picmorrow.feature.phototasks.domain.repository.PhotoTaskDetailsRepository
 import com.picmorrow.feature.phototasks.domain.repository.PhotoTaskListingRepository
@@ -64,6 +65,7 @@ val sharedDataModule = module {
     factoryOf(::ReadAnnouncementUseCase)
     factoryOf(::SavePhotoTaskUseCase)
     factoryOf(::SuggestTaskUseCase)
+    factoryOf(::SuggestTaskFromLabelsUseCase)
     factoryOf(::FindDeadlineUseCase)
     factoryOf(::ObserveThemeModeUseCase)
     factoryOf(::SetThemeModeUseCase)

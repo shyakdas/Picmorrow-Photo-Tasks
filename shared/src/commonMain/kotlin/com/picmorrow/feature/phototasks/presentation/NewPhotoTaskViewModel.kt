@@ -16,8 +16,13 @@ import com.picmorrow.core.performance.measure
 import com.picmorrow.feature.phototasks.domain.model.PhotoTaskDraft
 import com.picmorrow.feature.phototasks.domain.model.TaskCategory
 import com.picmorrow.feature.phototasks.domain.reading.FindDeadlineUseCase
+import com.picmorrow.feature.phototasks.domain.reading.PhotoLabeler
+import com.picmorrow.feature.phototasks.domain.reading.PhotoReading
 import com.picmorrow.feature.phototasks.domain.reading.PhotoTextReader
+import com.picmorrow.feature.phototasks.domain.reading.SuggestTaskFromLabelsUseCase
 import com.picmorrow.feature.phototasks.domain.reading.SuggestTaskUseCase
+import com.picmorrow.feature.phototasks.domain.reading.SuggestionSource
+import com.picmorrow.feature.phototasks.domain.reading.TaskSuggestion
 import com.picmorrow.feature.phototasks.domain.usecase.SavePhotoTaskUseCase
 import com.picmorrow.feature.phototasks.presentation.model.PhotoReadingUiState
 import com.picmorrow.feature.phototasks.presentation.model.PhotoTaskSaveUiState
@@ -47,6 +52,8 @@ class NewPhotoTaskViewModel(
     private val crashReporter: CrashReporter = NoOpCrashReporter,
     private val performance: PerformanceMonitor = NoOpPerformanceMonitor,
     private val analytics: AnalyticsTracker = NoOpAnalyticsTracker,
+    private val photoLabeler: PhotoLabeler = PhotoLabeler { null },
+    private val suggestFromLabels: SuggestTaskFromLabelsUseCase = SuggestTaskFromLabelsUseCase(),
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(PhotoTaskSaveUiState())
     val uiState = _uiState.asStateFlow()
@@ -63,12 +70,11 @@ class NewPhotoTaskViewModel(
 
     /**
      * Reads the photo's text on the device once per photo, and suggests a title, notes and category
-     * from it, along with any deadline it names (an expiry, a "collect by" date). [chosenCategory] is
-     * the category picked before the shot, or null to let the text decide.
+     * from it, along with any deadline it names (an expiry, a "collect by" date). When the text gives
+     * no suggestion (a dripping tap, a plant, a jacket), what the photo shows suggests the title instead.
+     * [chosenCategory] is the category picked before the shot, or null to let the photo decide.
      * A different photo (a retake landing on the same screen) cancels the old read and starts again.
      */
-    @OptIn(ExperimentalTime::class)
-    @Suppress("TooGenericExceptionCaught")
     fun readPhoto(photoPath: String, chosenCategory: TaskCategory?) {
         if (photoPath == readPhotoPath) return
         readPhotoPath = photoPath
@@ -76,45 +82,85 @@ class NewPhotoTaskViewModel(
 
         _readingState.value = PhotoReadingUiState.Reading
         readJob = viewModelScope.launch {
-            var failed = false
-            _readingState.value = try {
-                val reading = performance.createTrace(TraceName.PhotoTextRead).measure { trace ->
-                    photoTextReader.read(photoPath).also { result ->
-                        trace.putMetric(TraceMetric.TextLines, result?.lines?.size?.toLong() ?: 0L)
-                    }
-                }
-                if (reading == null || reading.lines.isEmpty()) {
-                    PhotoReadingUiState.NothingFound
-                } else {
-                    PhotoReadingUiState.Found(
-                        reading = reading,
-                        suggestion = suggestTask(reading, chosenCategory),
-                        deadline = findDeadline(reading, Clock.System.now(), TimeZone.currentSystemDefault()),
-                    )
-                }
-            } catch (exception: CancellationException) {
-                throw exception
-            } catch (exception: Exception) {
-                Logger.withTag(TAG).w(exception) { "Could not read the photo's text" }
-                crashReporter.recordNonFatal(exception)
-                failed = true
-                PhotoReadingUiState.NothingFound
-            }
-            analytics.logEvent(readingEvent(_readingState.value, failed))
+            val textRead = readText(photoPath)
+            val state = readingStateFor(textRead.reading, photoPath, chosenCategory)
+            _readingState.value = state
+            analytics.logEvent(readingEvent(state, textRead.failed))
         }
     }
 
-    private fun readingEvent(state: PhotoReadingUiState, failed: Boolean): AnalyticsEvent =
-        if (state is PhotoReadingUiState.Found) {
-            AnalyticsEvent.PhotoTextRead(
-                result = ReadFound,
-                lines = state.reading.lines.size,
-                suggestedCategory = state.suggestion?.category?.name,
-                deadlineFound = state.deadline != null,
-            )
-        } else {
-            AnalyticsEvent.PhotoTextRead(result = if (failed) ReadError else ReadNothing)
+    @Suppress("TooGenericExceptionCaught")
+    private suspend fun readText(photoPath: String): TextRead = try {
+        val reading = performance.createTrace(TraceName.PhotoTextRead).measure { trace ->
+            photoTextReader.read(photoPath).also { result ->
+                trace.putMetric(TraceMetric.TextLines, result?.lines?.size?.toLong() ?: 0L)
+            }
         }
+        TextRead(reading, failed = false)
+    } catch (exception: CancellationException) {
+        throw exception
+    } catch (exception: Exception) {
+        Logger.withTag(TAG).w(exception) { "Could not read the photo's text" }
+        crashReporter.recordNonFatal(exception)
+        TextRead(reading = null, failed = true)
+    }
+
+    @OptIn(ExperimentalTime::class)
+    private suspend fun readingStateFor(
+        reading: PhotoReading?,
+        photoPath: String,
+        chosenCategory: TaskCategory?,
+    ): PhotoReadingUiState {
+        val textReading = reading?.takeIf { it.lines.isNotEmpty() }
+        val textSuggestion = textReading?.let { suggestTask(it, chosenCategory) }
+        val photoSuggestion = if (textSuggestion == null) suggestFromPhotoContent(photoPath, chosenCategory) else null
+        return when {
+            textReading != null -> PhotoReadingUiState.Found(
+                reading = textReading,
+                suggestion = textSuggestion ?: photoSuggestion,
+                deadline = findDeadline(textReading, Clock.System.now(), TimeZone.currentSystemDefault()),
+            )
+            photoSuggestion != null -> PhotoReadingUiState.Found(
+                reading = reading ?: PhotoReading(imageAspectRatio = 1f, lines = emptyList()),
+                suggestion = photoSuggestion,
+            )
+            else -> PhotoReadingUiState.NothingFound
+        }
+    }
+
+    /** Labels what the photo shows; a labeling failure only means there is no suggestion from it. */
+    @Suppress("TooGenericExceptionCaught")
+    private suspend fun suggestFromPhotoContent(photoPath: String, chosenCategory: TaskCategory?): TaskSuggestion? =
+        try {
+            photoLabeler.label(photoPath)?.let { labels -> suggestFromLabels(labels, chosenCategory) }
+        } catch (exception: CancellationException) {
+            throw exception
+        } catch (exception: Exception) {
+            Logger.withTag(TAG).w(exception) { "Could not label the photo" }
+            crashReporter.recordNonFatal(exception)
+            null
+        }
+
+    private fun readingEvent(state: PhotoReadingUiState, failed: Boolean): AnalyticsEvent {
+        val found = state as? PhotoReadingUiState.Found
+        val lines = found?.reading?.lines?.size ?: 0
+        val result = when {
+            lines > 0 -> ReadFound
+            failed -> ReadError
+            else -> ReadNothing
+        }
+        return AnalyticsEvent.PhotoTextRead(
+            result = result,
+            lines = lines,
+            suggestedCategory = found?.suggestion?.category?.name,
+            deadlineFound = found?.deadline != null,
+            suggestionSource = when (found?.suggestion?.source) {
+                SuggestionSource.Text -> AnalyticsEvent.SuggestionSource.Text
+                SuggestionSource.PhotoContent -> AnalyticsEvent.SuggestionSource.Image
+                null -> AnalyticsEvent.SuggestionSource.None
+            },
+        )
+    }
 
     @Suppress("TooGenericExceptionCaught")
     fun save(draft: PhotoTaskDraft) {
@@ -186,6 +232,12 @@ class NewPhotoTaskViewModel(
         const val ReadError = "error"
     }
 }
+
+/** The text read from a photo, or null with [failed] true when the reader threw. */
+private data class TextRead(
+    val reading: PhotoReading?,
+    val failed: Boolean,
+)
 
 enum class NewPhotoTaskExitAction {
     Cancel,

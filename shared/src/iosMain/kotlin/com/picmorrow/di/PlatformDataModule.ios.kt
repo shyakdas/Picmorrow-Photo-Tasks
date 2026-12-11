@@ -6,8 +6,10 @@ import com.picmorrow.core.common.resolvePhotoPath
 import com.picmorrow.core.data.local.createAppDatabase
 import com.picmorrow.core.data.preferences.SettingsDataStoreFileName
 import com.picmorrow.core.data.preferences.createSettingsDataStore
+import com.picmorrow.feature.phototasks.data.reading.VisionPhotoLabeler
 import com.picmorrow.feature.phototasks.data.reading.VisionPhotoTextReader
 import com.picmorrow.feature.phototasks.domain.photo.PhotoFileChecker
+import com.picmorrow.feature.phototasks.domain.reading.PhotoLabeler
 import com.picmorrow.feature.phototasks.domain.reading.PhotoTextReader
 import kotlinx.cinterop.BooleanVar
 import kotlinx.cinterop.ExperimentalForeignApi
@@ -27,6 +29,7 @@ actual val platformDataModule: Module = module {
     }
     single<PhotoFileChecker> { PhotoFileChecker(::isRegularFile) }
     single<PhotoTextReader> { VisionPhotoTextReader() }
+    single<PhotoLabeler> { VisionPhotoLabeler() }
 }
 
 @OptIn(ExperimentalForeignApi::class)

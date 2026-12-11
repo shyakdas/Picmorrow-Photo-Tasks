@@ -98,6 +98,17 @@ class AnalyticsEventTest {
     }
 
     @Test
+    fun suggestionSourceUsesFixedWords() {
+        assertEquals("none", AnalyticsEvent.PhotoTextRead("nothing").params["suggestion_source"])
+        assertEquals(
+            listOf("text", "image", "none"),
+            AnalyticsEvent.SuggestionSource.entries.map {
+                AnalyticsEvent.PhotoTextRead("found", suggestionSource = it).params["suggestion_source"]
+            },
+        )
+    }
+
+    @Test
     fun textLineCountsAreBucketed() {
         val buckets = listOf(0, 1, 5, 6, 20, 21, 400).map { AnalyticsEvent.PhotoTextRead("found", it).params["lines"] }
 
