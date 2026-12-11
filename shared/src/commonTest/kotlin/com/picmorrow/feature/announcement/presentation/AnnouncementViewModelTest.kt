@@ -6,10 +6,13 @@ import com.picmorrow.core.config.RemoteText
 import com.picmorrow.feature.announcement.FakeAnnouncementFlags
 import com.picmorrow.feature.announcement.data.AnnouncementPreferencesDataSource
 import com.picmorrow.feature.announcement.domain.Announcement
+import com.picmorrow.feature.announcement.domain.DismissedAnnouncementRepository
 import com.picmorrow.feature.announcement.domain.ReadAnnouncementUseCase
 import com.picmorrow.feature.settings.data.InMemoryPreferencesDataStore
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
@@ -79,6 +82,26 @@ class AnnouncementViewModelTest {
     }
 
     @Test
+    fun aDismissThatCannotBeSavedDoesNotCrash() = runTest(dispatcher) {
+        val analytics = RecordingAnalyticsTracker()
+        val flags = FakeAnnouncementFlags(outage)
+        val viewModel =
+            AnnouncementViewModel(
+                readAnnouncement = ReadAnnouncementUseCase(flags),
+                featureFlags = flags,
+                repository = FailingDismissRepository,
+                analytics = analytics,
+            )
+        advanceUntilIdle()
+
+        viewModel.onDismiss(viewModel.announcement.value!!)
+        advanceUntilIdle()
+
+        assertEquals(listOf<AnalyticsEvent>(AnalyticsEvent.AnnouncementDismissed("outage-1")), analytics.events)
+        assertEquals("outage-1", viewModel.announcement.value?.id)
+    }
+
+    @Test
     fun logsShownOncePerAnnouncementAndEachChoice() = runTest(dispatcher) {
         val analytics = RecordingAnalyticsTracker()
         val viewModel = viewModel(FakeAnnouncementFlags(outage), analytics = analytics)
@@ -110,6 +133,14 @@ class AnnouncementViewModelTest {
         repository = AnnouncementPreferencesDataSource(dataStore),
         analytics = analytics,
     )
+
+    private object FailingDismissRepository : DismissedAnnouncementRepository {
+        override val dismissedId: Flow<String?> = flowOf(null)
+
+        override suspend fun dismiss(id: String) {
+            error("disk full")
+        }
+    }
 
     private companion object {
         val outage =
