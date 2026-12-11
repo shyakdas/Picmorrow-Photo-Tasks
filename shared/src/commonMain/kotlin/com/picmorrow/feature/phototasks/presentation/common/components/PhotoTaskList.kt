@@ -91,7 +91,7 @@ fun PhotoTaskList(
         ) {
             var index = 0
             sections.forEach { group ->
-                sectionHeader(group, colors)
+                sectionHeaderItem(group, colors)
                 group.tasks.forEach { task ->
                     val position = index++
                     item(key = task.id) {
@@ -143,7 +143,7 @@ private fun TaskItem(
     }
 }
 
-private fun LazyGridScope.sectionHeader(group: TaskSectionGroup, colors: PhotoTaskListColors) {
+private fun LazyGridScope.sectionHeaderItem(group: TaskSectionGroup, colors: PhotoTaskListColors) {
     item(key = "section-${group.section.name}", span = { GridItemSpan(maxLineSpan) }, contentType = "section") {
         SectionHeader(group, colors)
     }
