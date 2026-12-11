@@ -192,6 +192,8 @@ tasks.register<JacocoReport>("jacocoTestReport") {
             "**/MainActivity*.*",
             "**/ComposableSingletons*.*",
             "**/core/common/PermissionExtensions*.*",
+            // Share sheet glue (bitmap, FileProvider, chooser); the card content is tested in taskdetails.
+            "**/feature/taskdetails/platform/*TaskCardSharer*.*",
             "**/navigation/PicmorrowNavHost*.*",
             "**/presentation/components/**",
             "**/presentation/common/components/**",
