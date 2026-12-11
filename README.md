@@ -10,6 +10,7 @@
 [![Nightly Build](https://github.com/shyakdas/Picmorrow-Photo-Tasks/actions/workflows/nightly.yml/badge.svg)](https://github.com/shyakdas/Picmorrow-Photo-Tasks/actions)
 [![Dependabot](https://img.shields.io/badge/dependabot-enabled-brightgreen)](https://github.com/shyakdas/Picmorrow-Photo-Tasks/security/dependabot)
 [![Coverage](https://codecov.io/gh/shyakdas/Picmorrow-Photo-Tasks/branch/main/graph/badge.svg)](https://codecov.io/gh/shyakdas/Picmorrow-Photo-Tasks)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
 [![On-device AI](https://img.shields.io/badge/%E2%9C%A6%20AI-on--device-E8654A)](#on-device-ai)
 [![ML Kit](https://img.shields.io/badge/Android-ML%20Kit%20text%20recognition-4285F4?logo=google&logoColor=white)](https://developers.google.com/ml-kit/vision/text-recognition/v2/android)
@@ -23,11 +24,21 @@ list or a parcel to collect, and Picmorrow reads the text in the photo and fills
 you. Add a reminder and get on with your day.
 
 It is an open-source Android and iOS app built with Kotlin Multiplatform and Compose
-Multiplatform. Version 1.0.0 is in closed testing on Google Play.
+Multiplatform. Version 1.1.0 is in closed testing on Google Play.
 
 - Brand name: `Picmorrow`
 - Play Store title: `Picmorrow: Photo Task Reminder`
 - Launcher label: `Picmorrow`
+
+## Demo
+
+<p align="center">
+  <a href="https://www.youtube.com/watch?v=D0iQwIuJKoU">
+    <img src="https://img.youtube.com/vi/D0iQwIuJKoU/hqdefault.jpg" alt="Watch the 30-second Picmorrow demo on YouTube" width="480">
+  </a>
+</p>
+
+<p align="center"><a href="https://www.youtube.com/watch?v=D0iQwIuJKoU">Watch the 30-second demo on YouTube</a></p>
 
 ## Screenshots
 
@@ -66,6 +77,10 @@ These are the Play Store screenshots. They are built from the app's own Paparazz
 - Complete a task and optionally save its photo to the device gallery
 - Light, dark or system theme, and text that grows with your font size
 - Layouts that adapt to tablets and foldables
+- A home screen widget that shows your next reminder ([details](docs/home-screen-widget.md))
+- Share a task as a picture card
+- Links to Picmorrow open straight in the app ([web links](docs/web-links/README.md))
+- Optional notifications for update news, and an in-app banner for outages or news ([push](docs/push-notifications.md), [banner](docs/announcement-banner.md))
 - Android only: a home-screen shortcut that opens the camera directly
 
 **Private by design.** No account and no ads. Photos and tasks stay on your phone. Anonymous usage
@@ -97,7 +112,7 @@ opens a short "AI is on" sheet that explains the same thing.
 
 ## Tech Stack
 
-- Kotlin Multiplatform (Android + iOS), Kotlin 2.4
+- Kotlin Multiplatform (Android + iOS), Kotlin 2.5
 - Compose Multiplatform 1.13 + Material 3, Compose resources
 - JetBrains Navigation Compose and lifecycle ViewModel
 - Room (KMP) and DataStore for local storage
@@ -159,6 +174,10 @@ the app moved from Android-only to Kotlin Multiplatform.
 git clone https://github.com/shyakdas/Picmorrow-Photo-Tasks.git
 cd Picmorrow-Photo-Tasks
 ```
+
+You don't need any Firebase or signing files to build and test. The `google-services.json` files
+are kept out of the repo, and without them the build writes a placeholder that sends nothing
+anywhere, so a fresh clone or a fork builds, lints and runs its tests as is.
 
 ### Open in Android Studio
 
@@ -258,7 +277,7 @@ GitHub Actions in this repository run:
 | `cut-release.yml` | manual | release branch, version, Play notes, release PR and regression; tags and ships after approval |
 | `play-release.yml` | `v*` tag, manual | signed bundle uploaded to a Play track |
 | `codeql.yml`, `gitleaks.yml`, `mobsf.yml` | PRs, plus push or schedule | code scanning, secret scanning and a MobSF security scan |
-| `delete-merged-branch.yml` | PR merged | deletes the merged branch |
+| `delete-merged-branch.yml` | PR merged | deletes the merged branch, but keeps `release/*` branches for patch releases |
 
 Signed release builds require these repository secrets:
 - `RELEASE_KEYSTORE_BASE64`
@@ -280,17 +299,15 @@ The store listing text lives in `fastlane/metadata/android/en-US/`, and the Play
 
 ## Repository Rules
 
-Recommended GitHub branch protection for `main`:
-- require pull requests before merging
-- require at least one approving review
-- require CODEOWNERS review
-- require status checks to pass before merging
-- require branches to be up to date before merging
-- require conversation resolution before merging
-- block force pushes
-- block deletions
+How releases and branches are protected:
+- Only the owner has write access. Contributions come in as pull requests from forks.
+- Workflows on pull requests from outside contributors wait for the owner's approval before they run.
+- A ruleset blocks deleting or force-pushing `main` and `release/*`.
+- The `release` environment needs the owner's approval before anything is tagged or sent to Play,
+  and it only deploys from `main`.
+- The Play service account can upload to testing tracks only, not production.
 
-Recommended required checks:
+Checks every pull request should pass before merging:
 - `Validate PR title & description`
 - `Lint & Static Analysis`
 - `Unit Tests & Coverage`
@@ -299,7 +316,10 @@ Recommended required checks:
 
 ## Contributing
 
-Contributions are welcome, but consistency matters.
+Contributions are welcome, but consistency matters. Found a bug or have an idea? Open an
+[issue](https://github.com/shyakdas/Picmorrow-Photo-Tasks/issues/new/choose) with the bug report or
+feature request template. Please report security problems privately, as [SECURITY.md](SECURITY.md)
+describes, not in a public issue.
 
 Before opening a PR:
 - keep architecture boundaries intact
