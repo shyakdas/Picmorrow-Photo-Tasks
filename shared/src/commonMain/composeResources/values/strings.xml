@@ -190,4 +190,6 @@
     <string name="soft_update_update">Update</string>
     <string name="soft_update_restart">Restart</string>
     <string name="soft_update_later">Later</string>
+    <string name="announcement_learn_more">Learn more</string>
+    <string name="announcement_dismiss">Dismiss announcement</string>
 </resources>

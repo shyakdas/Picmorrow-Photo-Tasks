@@ -3,6 +3,9 @@ package com.picmorrow.di
 import com.picmorrow.core.data.local.AppDatabase
 import com.picmorrow.core.experiments.ExperimentAssignments
 import com.picmorrow.core.privacy.TelemetryConsent
+import com.picmorrow.feature.announcement.data.AnnouncementPreferencesDataSource
+import com.picmorrow.feature.announcement.domain.DismissedAnnouncementRepository
+import com.picmorrow.feature.announcement.domain.ReadAnnouncementUseCase
 import com.picmorrow.feature.appupdate.domain.CheckForceUpdateUseCase
 import com.picmorrow.feature.home.data.local.AiIntroPreferencesDataSource
 import com.picmorrow.feature.home.domain.repository.AiIntroRepository
@@ -26,6 +29,7 @@ import com.picmorrow.feature.settings.domain.repository.DataSharingRepository
 import com.picmorrow.feature.settings.domain.repository.ThemePreferenceRepository
 import com.picmorrow.feature.settings.domain.usecase.ObserveThemeModeUseCase
 import com.picmorrow.feature.settings.domain.usecase.SetThemeModeUseCase
+import com.picmorrow.feature.widget.domain.ObserveNextReminderUseCase
 import org.koin.core.module.Module
 import org.koin.core.module.dsl.factoryOf
 import org.koin.core.module.dsl.singleOf
@@ -51,16 +55,19 @@ val sharedDataModule = module {
     single<AiIntroRepository> { AiIntroPreferencesDataSource(get()) }
     single<DataSharingRepository> { DataSharingPreferencesDataSource(get()) }
     single<ReviewHistoryRepository> { ReviewHistoryPreferencesDataSource(get()) }
+    single<DismissedAnnouncementRepository> { AnnouncementPreferencesDataSource(get()) }
     // One per process, so each experiment's exposure is logged once per launch.
     singleOf(::ExperimentAssignments)
 
     factoryOf(::HasPhotoTasksUseCase)
     factoryOf(::CheckForceUpdateUseCase)
+    factoryOf(::ReadAnnouncementUseCase)
     factoryOf(::SavePhotoTaskUseCase)
     factoryOf(::SuggestTaskUseCase)
     factoryOf(::FindDeadlineUseCase)
     factoryOf(::ObserveThemeModeUseCase)
     factoryOf(::SetThemeModeUseCase)
+    factory { ObserveNextReminderUseCase(get()) }
     factoryOf(::TelemetryConsent)
     // The platform module provides ReviewPrompter (Play in-app review / StoreKit).
     factory<ReviewMoments> { AskForReviewUseCase(get(), get(), get(), get()) }

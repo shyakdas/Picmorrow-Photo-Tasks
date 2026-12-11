@@ -213,6 +213,8 @@ tasks.register<JacocoReport>("jacocoTestReport") {
             // Google Play in-app updates glue; the offer logic is tested in shared appupdate.
             "**/feature/appupdate/data/PlayInAppUpdateController*.*",
             "**/feature/review/data/PlayReviewPrompter*.*",
+            // Glance home screen widget glue; the next reminder is picked and tested in shared widget/domain.
+            "**/feature/widget/NextReminderWidget*.*",
             // Debug-only Crashlytics test crash, sent with adb.
             "**/com/picmorrow/debug/**",
             // Compose animation modifiers and nav transitions: visual only, checked by snapshots and by hand.
@@ -280,12 +282,13 @@ detekt {
 
 dependencies {
     // UI, camera, navigation and Compose come from :shared (Compose Multiplatform). The Android shell
-    // only needs what MainActivity, the Application, alarm reminders and MediaStore use.
+    // only needs what MainActivity, the Application, alarm reminders, the home screen widget and MediaStore use.
     implementation(project(":shared"))
     implementation(platform(libs.koin.bom))
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.core.splashscreen)
+    implementation(libs.androidx.glance.appwidget)
     implementation(libs.koin.android)
     implementation(platform(libs.firebase.bom))
     implementation(libs.firebase.analytics)

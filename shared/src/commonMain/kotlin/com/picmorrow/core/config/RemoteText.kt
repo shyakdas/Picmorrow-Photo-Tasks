@@ -13,6 +13,20 @@ enum class RemoteText(val key: String, val defaultValue: String) {
 
     /** Where the "Update now" button sends iOS users; empty until the app is on the App Store. */
     StoreUrlIos(key = "store_url_ios", defaultValue = ""),
+
+    /**
+     * The announcement banner (outages, news). Nothing shows while [AnnouncementId] or
+     * [AnnouncementMessage] is empty. Give each announcement a new id: a dismissed id stays hidden.
+     */
+    AnnouncementId(key = "announcement_id", defaultValue = ""),
+    AnnouncementMessage(key = "announcement_message", defaultValue = ""),
+
+    /** "info" (the default) or "warning", which shows the banner in the error colors for outages. */
+    AnnouncementLevel(key = "announcement_level", defaultValue = "info"),
+
+    /** Optional https link the banner's button opens, with optional button text. */
+    AnnouncementLinkUrl(key = "announcement_link_url", defaultValue = ""),
+    AnnouncementLinkLabel(key = "announcement_link_label", defaultValue = ""),
     ;
 
     companion object {

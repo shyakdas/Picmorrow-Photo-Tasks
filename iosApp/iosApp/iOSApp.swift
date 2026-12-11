@@ -1,6 +1,7 @@
 import Shared
 import SwiftUI
 import UserNotifications
+import WidgetKit
 
 @main
 struct iOSApp: App {
@@ -9,6 +10,8 @@ struct iOSApp: App {
     init() {
         // Firebase first (when its plist is in the build), then the shared app's dependency graph.
         FirebaseTelemetry.start()
+        // Keep the home screen widget's next reminder current (does nothing until the widget is added).
+        NextReminderWidgetBridge.shared.start { WidgetCenter.shared.reloadAllTimelines() }
     }
 
     var body: some Scene {

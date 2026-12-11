@@ -101,12 +101,14 @@ New Task form, shared list UI), taskdetails, settings. Inside a feature: `data/`
 | New DB column/table | Entity + DAO, bump `version`, add `AutoMigration`, build so `shared/schemas/.../<n>.json` is generated and commit it, update tests (`room-schema-change` skill) |
 | New repository method / use case | domain interface in `phototasks/domain/...`, impl in `PhotoTaskRepositoryImpl`; register in `SharedDataModule` |
 | Strings / images | `shared/src/commonMain/composeResources/` (`Res.string.x`, `Res.drawable.x`). No `\'` escapes and no `@android:color/...` in vectors. Only launcher, splash, notification icon and channel strings stay in `androidApp/src/main/res` |
+| Home screen widget | Shared `ObserveNextReminderUseCase`; Android Glance in `androidApp/.../feature/widget`; iOS `NextReminderWidgetBridge` + `iosApp/NextReminderWidget/` (see `docs/home-screen-widget.md`) |
 | Colors / typography | `ui/theme/Color.kt`, `Type.kt`; per-screen palettes in `*Colors.kt` |
 | Android reminders / gallery | `androidApp/.../phototasks/data/reminder/*`, `taskdetails/data/AndroidTaskPhotoStorage.kt` |
 | Push messages (FCM) | `shared/.../feature/pushmessages/domain/PushMessages.kt` (topic, screens a tap may open), `androidApp/.../pushmessages/data/*`, `iosApp/iosApp/PushMessaging.swift`; how to send: `docs/push-notifications.md` |
 | iOS reminders / gallery / camera | `shared/src/iosMain/.../IosTaskReminderScheduler.kt`, `IosTaskPhotoStorage.kt`, `CameraCaptureController.ios.kt` |
 | iOS app shell, plist, icon | `iosApp/iosApp/` (`Info.plist`, `Assets.xcassets`), `iosApp/Configuration/Config.xcconfig` (TEAM_ID, version) |
 | Tablet/foldable layout | read `LocalAdaptiveLayoutInfo.current.useWideLayout` |
+| Announcement banner | Remote Config `announcement_*` keys in `RemoteText`, `feature/announcement/*`, shown from `PicmorrowApp`; how to post one: `docs/announcement-banner.md` |
 | Web links (App Links, Universal Links) | `navigation/WebLinks.kt` (routes), `MainActivity` intent filter, `iosApp/Configuration/iosApp.entitlements`, `ContentView.onOpenURL`; host files in `docs/web-links/` |
 | A/B test | `Experiment` in `core/experiments/Experiments.kt`, read with `ExperimentAssignments.variant()`; console steps in `docs/ab-testing.md` |
 

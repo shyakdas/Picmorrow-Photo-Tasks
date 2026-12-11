@@ -164,6 +164,18 @@ sealed class AnalyticsEvent(val name: String, val params: Map<String, String> = 
 
     data object SoftUpdateRestarted : AnalyticsEvent("soft_update_restarted")
 
+    // Announcements
+
+    /** The Remote Config announcement banner appeared ([id] is the announcement's own id). */
+    data class AnnouncementShown(val id: String) :
+        AnalyticsEvent("announcement_shown", mapOf("announcement_id" to id.take(MaxParamLength)))
+
+    data class AnnouncementLinkOpened(val id: String) :
+        AnalyticsEvent("announcement_link_opened", mapOf("announcement_id" to id.take(MaxParamLength)))
+
+    data class AnnouncementDismissed(val id: String) :
+        AnalyticsEvent("announcement_dismissed", mapOf("announcement_id" to id.take(MaxParamLength)))
+
     // Experiments
 
     /** An A/B test's variant was read where the UI branches (once per experiment and launch). */
@@ -193,6 +205,9 @@ sealed class AnalyticsEvent(val name: String, val params: Map<String, String> = 
         const val NoCategory = "none"
         const val FewLines = 5
         const val SomeLines = 20
+
+        /** Firebase drops parameter values longer than this. */
+        const val MaxParamLength = 100
 
         /** Buckets keep the parameter's values few, so reports group cleanly. */
         fun lineBucket(lines: Int): String =
