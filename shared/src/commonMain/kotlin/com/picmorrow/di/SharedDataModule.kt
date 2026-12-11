@@ -25,6 +25,7 @@ import com.picmorrow.feature.settings.domain.repository.DataSharingRepository
 import com.picmorrow.feature.settings.domain.repository.ThemePreferenceRepository
 import com.picmorrow.feature.settings.domain.usecase.ObserveThemeModeUseCase
 import com.picmorrow.feature.settings.domain.usecase.SetThemeModeUseCase
+import com.picmorrow.feature.widget.domain.ObserveNextReminderUseCase
 import org.koin.core.module.Module
 import org.koin.core.module.dsl.factoryOf
 import org.koin.core.module.dsl.singleOf
@@ -58,6 +59,7 @@ val sharedDataModule = module {
     factoryOf(::FindDeadlineUseCase)
     factoryOf(::ObserveThemeModeUseCase)
     factoryOf(::SetThemeModeUseCase)
+    factory { ObserveNextReminderUseCase(get()) }
     factoryOf(::TelemetryConsent)
     // The platform module provides ReviewPrompter (Play in-app review / StoreKit).
     factory<ReviewMoments> { AskForReviewUseCase(get(), get(), get(), get()) }
