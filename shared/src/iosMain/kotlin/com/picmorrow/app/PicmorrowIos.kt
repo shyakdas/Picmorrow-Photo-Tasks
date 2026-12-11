@@ -28,6 +28,7 @@ import com.picmorrow.feature.review.data.IosReviewPrompter
 import com.picmorrow.feature.review.domain.ReviewPrompter
 import com.picmorrow.feature.taskdetails.data.IosTaskPhotoStorage
 import com.picmorrow.feature.taskdetails.domain.TaskPhotoStorage
+import com.picmorrow.navigation.WebLinks
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -48,6 +49,7 @@ import kotlin.time.Clock
 import kotlin.time.ExperimentalTime
 
 /** Entry points the Swift app calls: `PicmorrowIos.shared.start()` and friends. */
+@Suppress("TooManyFunctions") // The one facade Swift sees; each function is a separate entry point.
 object PicmorrowIos {
     private const val LogTag = "PicmorrowIos"
     private val pendingRoutes = Channel<String>(Channel.BUFFERED)
@@ -137,6 +139,14 @@ object PicmorrowIos {
     /** Opens a route such as `task-detail/42`, e.g. when a reminder notification is tapped. */
     fun openRoute(route: String) {
         pendingRoutes.trySend(route)
+    }
+
+    /**
+     * Opens a Universal Link such as https://shyakdas.github.io/Picmorrow-Photo-Tasks/open/camera (see
+     * [WebLinks]). Links that name no screen just bring the app forward.
+     */
+    fun openWebLink(url: String) {
+        WebLinks.routeFor(url)?.let(::openRoute)
     }
 
     /** userInfo key that reminder notifications store their route under. */
