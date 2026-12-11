@@ -16,5 +16,9 @@ struct ContentView: View {
         // Compose handles the status bar, home indicator and keyboard insets itself.
         ComposeView()
             .ignoresSafeArea()
+            // Universal Links (https://shyakdas.github.io/Picmorrow-Photo-Tasks/open/...) arrive here.
+            .onOpenURL { url in
+                PicmorrowIos.shared.openWebLink(url: url.absoluteString)
+            }
     }
 }
