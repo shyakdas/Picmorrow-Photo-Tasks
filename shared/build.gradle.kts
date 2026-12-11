@@ -80,6 +80,8 @@ kotlin {
             implementation(libs.androidx.camera.lifecycle)
             implementation(libs.androidx.camera.view)
             implementation(libs.mlkit.text.recognition)
+            implementation(libs.mlkit.text.recognition.devanagari)
+            implementation(libs.mlkit.image.labeling)
         }
         iosMain.dependencies {
             implementation(libs.androidx.sqlite.bundled)

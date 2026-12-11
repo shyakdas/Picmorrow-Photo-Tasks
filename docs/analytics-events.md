@@ -39,7 +39,7 @@ Analytics > Custom definitions (event-scoped).
 | | `photo_captured` | `category` (or none) |
 | | `photo_capture_failed` | |
 | | `camera_closed` | |
-| New task | `photo_text_read` | `result`: found / nothing / error, `lines`: 0 / 1-5 / 6-20 / 21+, `suggested_category`, `deadline_found` |
+| New task | `photo_text_read` | `result`: found / nothing / error, `lines`: 0 / 1-5 / 6-20 / 21+, `suggested_category`, `deadline_found`, `suggestion_source`: text / image / none (where the suggested title came from: the photo's text, what the photo shows, or no suggestion) |
 | | `task_created` | `category`, `ai_suggested`, `ai_title_kept`, `has_reminder`, `has_notes`, `deadline_suggested` |
 | | `task_title_missing` | |
 | | `task_save_failed` | |

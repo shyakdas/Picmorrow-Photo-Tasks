@@ -156,5 +156,7 @@ New Task form, shared list UI), taskdetails, settings. Inside a feature: `data/`
 - The app's only network traffic is Firebase (Analytics, Crashlytics, Performance, Remote Config) and Play
   in-app updates; usage data and crash reports can be turned off in Settings > Privacy (`DataSharingRepository`,
   `TelemetryConsent`). Events: `docs/analytics-events.md`. Never send photo text, titles or notes.
-- Photo text reading (`PhotoTextReader`) runs on the device: ML Kit bundled text recognition on Android,
-  Apple Vision on iOS.
+- Photo text reading (`PhotoTextReader`) runs on the device: ML Kit bundled Latin + Devanagari text recognition
+  on Android (merged by `mergeDevanagariLines`), Apple Vision on iOS. A photo whose text gives no suggestion is
+  labeled on the device (`PhotoLabeler`: ML Kit image labeling / Vision `VNClassifyImageRequest`) and
+  `SuggestTaskFromLabelsUseCase` turns the labels into a title.

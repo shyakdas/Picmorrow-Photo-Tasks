@@ -55,13 +55,15 @@ sealed class AnalyticsEvent(val name: String, val params: Map<String, String> = 
     /**
      * The on-device text reading finished. [result] is `found`, `nothing` or `error`; [lines] is
      * a rough bucket of how many lines were read; [suggestedCategory] is the category the text
-     * pointed to; [deadlineFound] says whether it named a date or time.
+     * pointed to; [deadlineFound] says whether it named a date or time; [suggestionSource] says
+     * whether the suggested title came from the text, from what the photo shows, or was not offered.
      */
     data class PhotoTextRead(
         val result: String,
         val lines: Int = 0,
         val suggestedCategory: String? = null,
         val deadlineFound: Boolean = false,
+        val suggestionSource: SuggestionSource = SuggestionSource.None,
     ) : AnalyticsEvent(
         name = "photo_text_read",
         params = mapOf(
@@ -69,6 +71,7 @@ sealed class AnalyticsEvent(val name: String, val params: Map<String, String> = 
             "lines" to lineBucket(lines),
             "suggested_category" to (suggestedCategory ?: NoCategory),
             "deadline_found" to deadlineFound.toString(),
+            "suggestion_source" to suggestionSource.value,
         ),
     )
 
@@ -197,6 +200,12 @@ sealed class AnalyticsEvent(val name: String, val params: Map<String, String> = 
         Home("home"),
         Details("details"),
         Notification("notification"),
+    }
+
+    enum class SuggestionSource(val value: String) {
+        Text("text"),
+        Image("image"),
+        None("none"),
     }
 
     enum class Choice(val value: String) {

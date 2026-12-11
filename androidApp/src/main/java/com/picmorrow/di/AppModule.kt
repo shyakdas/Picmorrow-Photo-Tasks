@@ -19,6 +19,7 @@ import com.picmorrow.feature.appupdate.data.PlayInAppUpdateController
 import com.picmorrow.feature.appupdate.domain.InstalledAppInfo
 import com.picmorrow.feature.appupdate.domain.SoftUpdateController
 import com.picmorrow.feature.camera.data.CameraPermissionRequestTracker
+import com.picmorrow.feature.phototasks.data.reading.MlKitPhotoLabeler
 import com.picmorrow.feature.phototasks.data.reading.MlKitPhotoTextReader
 import com.picmorrow.feature.phototasks.data.reminder.AndroidTaskReminderNotifier
 import com.picmorrow.feature.phototasks.data.reminder.AndroidTaskReminderScheduler
@@ -28,6 +29,7 @@ import com.picmorrow.feature.phototasks.data.reminder.TaskReminderDelivery
 import com.picmorrow.feature.phototasks.data.reminder.TaskReminderNotificationCanceller
 import com.picmorrow.feature.phototasks.data.reminder.TaskReminderNotificationPublisher
 import com.picmorrow.feature.phototasks.data.reminder.TaskReminderRescheduler
+import com.picmorrow.feature.phototasks.domain.reading.PhotoLabeler
 import com.picmorrow.feature.phototasks.domain.reading.PhotoTextReader
 import com.picmorrow.feature.phototasks.domain.reminder.TaskReminderScheduler
 import com.picmorrow.feature.review.data.PlayReviewPrompter
@@ -102,4 +104,5 @@ val appModule = module {
 
     single<TaskPhotoStorage> { AndroidTaskPhotoStorage(androidContext()) }
     single<PhotoTextReader> { MlKitPhotoTextReader(androidContext()) }
+    single<PhotoLabeler> { MlKitPhotoLabeler(androidContext()) }
 }

@@ -15,7 +15,7 @@ Privacy** questions. Keep this in step with `docs/privacy-policy.html`, the in-a
 | Firebase Cloud Messaging | FCM registration token and the "updates" topic subscription, so update news can reach the device | The "Updates and news" notification channel (Android) or Picmorrow's notification setting (iOS) |
 | Play In-App Updates (Android) | Asks Google Play whether a newer version exists | Not switchable |
 
-Never sent: photos, text read from photos, task titles, notes, file paths, reminder times, the
+Never sent: photos, text read from photos, what the app recognised in photos, task titles, notes, file paths, reminder times, the
 advertising ID (Android: `google_analytics_adid_collection_enabled=false` and the `AD_ID`
 permission removed; iOS: `FirebaseAnalyticsCore`, which has no IDFA support), or anything tied to a
 name or email. Picmorrow has no accounts.

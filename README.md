@@ -58,7 +58,7 @@ These are the Play Store screenshots. They are built from the app's own Paparazz
 ## Features
 
 - Capture a photo and turn it into a task with a category (Parking, Buy, Collect), title and notes
-- **On-device AI** fills in the task from the photo: its text is read on the device, shown with a scan animation, and typed into the title, notes and category ([how it works](#on-device-ai))
+- **On-device AI** fills in the task from the photo: its text (English, Hindi, Marathi or Nepali) is read on the device, shown with a scan animation, and typed into the title, notes and category; a photo with no text gets a title from what it shows ([how it works](#on-device-ai))
 - Deadlines in the photo ("Expires 14:30", "Collect by 8 Dec") become a one-tap reminder suggestion
 - A parking level and bay read from the photo ("B2", "C14") stays on the task as a badge
 - Optional reminders: quick presets or a custom date and time, delivered as a notification that opens the task
@@ -80,15 +80,17 @@ photo is uploaded, no API key is needed, and it works offline and costs nothing 
 | What you see | What runs |
 | --- | --- |
 | Title, notes and category typed in from the photo | Text recognition on the device, then `SuggestTaskUseCase` ranks the lines |
+| A title for a photo with no text (a plant, a tap, a jacket) | Image labeling on the device, then `SuggestTaskFromLabelsUseCase` picks the most specific confident label |
+| Hindi, Marathi and Nepali labels and signs read too | ML Kit's Devanagari recognizer alongside the Latin one, merged by `mergeDevanagariLines`; Hindi clue words in `SuggestTaskUseCase` |
 | "Remind me ..." suggestion from a deadline or expiry | `FindDeadlineUseCase` parses dates and times in the text read |
 | Parking level and bay kept as a badge | `SuggestTaskUseCase` picks the level and bay out of the text read into a `ParkingSpot` |
 
 | Platform | Engine |
 | --- | --- |
-| Android | [ML Kit text recognition](https://developers.google.com/ml-kit/vision/text-recognition/v2/android), bundled model (`MlKitPhotoTextReader`) |
-| iOS | [Apple Vision](https://developer.apple.com/documentation/vision/recognizing-text-in-images) `VNRecognizeTextRequest`, accurate level (`VisionPhotoTextReader`) |
+| Android | [ML Kit text recognition](https://developers.google.com/ml-kit/vision/text-recognition/v2/android), bundled Latin and Devanagari models (`MlKitPhotoTextReader`); [ML Kit image labeling](https://developers.google.com/ml-kit/vision/image-labeling/android), bundled model (`MlKitPhotoLabeler`) |
+| iOS | [Apple Vision](https://developer.apple.com/documentation/vision/recognizing-text-in-images) `VNRecognizeTextRequest`, accurate level, adding Hindi, Marathi or Nepali when the iOS version supports them (`VisionPhotoTextReader`); Vision `VNClassifyImageRequest` (`VisionPhotoLabeler`) |
 
-Both sit behind one shared `PhotoTextReader` interface, so the task logic is plain Kotlin in
+Both sit behind shared `PhotoTextReader` and `PhotoLabeler` interfaces, so the task logic is plain Kotlin in
 `commonMain` and is tested once for both platforms. This is on-device machine learning, not a
 chat model: there is no LLM in the app today. In the app, the **✦ AI** badge on the home screen
 opens a short "AI is on" sheet that explains the same thing.
@@ -101,7 +103,7 @@ opens a short "AI is on" sheet that explains the same thing.
 - Room (KMP) and DataStore for local storage
 - Koin for dependency injection
 - kotlinx-coroutines, kotlinx-datetime, Kermit logging
-- Android: CameraX, AlarmManager, MediaStore, ML Kit text recognition (on-device)
+- Android: CameraX, AlarmManager, MediaStore, ML Kit text recognition and image labeling (on-device)
 - iOS: AVFoundation, UserNotifications, Photos, Vision (on-device), SwiftUI host app
 - ktlint
 - detekt

@@ -10,6 +10,9 @@ import com.picmorrow.feature.phototasks.domain.model.TaskCategory
  *
  * Nothing is made up: a category is only suggested when the text names it (a car park word, a price,
  * a parcel word), and when no line has real words in it there is no suggestion at all.
+ *
+ * Hindi, Marathi and Nepali text works too: Devanagari vowel signs count as part of a word, and the
+ * category clue words include their Hindi forms ("पार्किंग", "कीमत", "पार्सल").
  */
 class SuggestTaskUseCase {
     /**
@@ -19,7 +22,7 @@ class SuggestTaskUseCase {
     operator fun invoke(reading: PhotoReading, chosenCategory: TaskCategory?): TaskSuggestion? {
         val lines = reading.lines
             .map { it.copy(text = cleanLine(it.text)) }
-            .filter { it.text.count(Char::isLetterOrDigit) >= MIN_LINE_CHARACTERS }
+            .filter { it.text.count(::isWordCharacter) >= MIN_LINE_CHARACTERS }
         return if (lines.isEmpty()) null else suggestFrom(lines, chosenCategory)
     }
 
@@ -29,7 +32,7 @@ class SuggestTaskUseCase {
         val parkingSpot = if (category == TaskCategory.Parking) findParkingSpot(lines) else null
         val spotTitle = parkingSpot?.title
         val headline = lines
-            .filter { it.text.count(Char::isLetter) >= MIN_HEADLINE_LETTERS }
+            .filter { it.text.count(::isLetterOrSign) >= MIN_HEADLINE_LETTERS }
             .maxByOrNull { it.height }
         if (headline == null && parkingSpot == null) return null
 
@@ -111,10 +114,14 @@ class SuggestTaskUseCase {
         val CategoryClues: List<Pair<TaskCategory, List<Regex>>> = listOf(
             TaskCategory.Parking to listOf(
                 Regex("(?i)\\b(?:parking|car\\s?park|valet|pay\\s?(?:and|&)\\s?display)\\b"),
+                // Hindi clue words have no \b: word boundaries split Devanagari words at their vowel signs.
+                Regex("पार्किंग|वाहन\\s?स्थल"),
                 Regex("(?i)\\b(?:level|lvl|deck|bay|basement|pillar)\\s*-?\\s*[A-Z]?\\d{1,3}\\b"),
             ),
             TaskCategory.Buy to listOf(
-                Regex("[₹$€£¥]\\s?\\d"),
+                Regex("[₹$€£¥]\\s?[\\d०-९]"),
+                Regex("(?:रु|रू)\\.?\\s?[\\d०-९]"),
+                Regex("मूल्य|कीमत|एमआरपी|छूट|ऑफर"),
                 Regex("(?i)\\b(?:rs\\.?|inr|usd|eur|gbp)\\s?\\d"),
                 Regex("(?i)\\b(?:mrp|price|sale|offer|discount|net\\s?wt|best\\s?before)\\b"),
                 Regex("(?i)\\d+\\s?%\\s?off\\b"),
@@ -124,7 +131,16 @@ class SuggestTaskUseCase {
                 Regex("(?i)\\b(?:parcel|package|pick\\s?-?up|pickup|tracking|awb|shipment|courier|locker)\\b"),
                 Regex("(?i)\\b(?:order|collect|collection|delivery)\\s?(?:no\\.?|number|id|#|point|by)\\b"),
                 Regex("(?i)\\bready\\s(?:for|to)\\s(?:collect|collection|pick)"),
+                Regex("पार्सल|पैकेट|कूरियर|डिलीवरी|ऑर्डर|पिकअप|शिपमेंट"),
             ),
         )
     }
 }
+
+private fun isWordCharacter(char: Char): Boolean = char.isLetterOrDigit() || isVowelSign(char)
+
+private fun isLetterOrSign(char: Char): Boolean = char.isLetter() || isVowelSign(char)
+
+/** Vowel signs like the "ू" in "दूध" are marks, not letters, but they are part of the word. */
+private fun isVowelSign(char: Char): Boolean =
+    char.category == CharCategory.NON_SPACING_MARK || char.category == CharCategory.COMBINING_SPACING_MARK

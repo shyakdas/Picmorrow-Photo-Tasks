@@ -21,6 +21,9 @@ import platform.Vision.VNRequestTextRecognitionLevelAccurate
  * Reads photo text with Apple Vision: on the device, offline, free, on every supported iOS version.
  * Saved photos are already redrawn upright, so Vision's boxes match the picture. Vision puts the
  * origin at the bottom left; boxes are flipped here to the top-left origin the UI uses.
+ *
+ * Hindi, Marathi and Nepali are added to the languages read whenever this iOS version's recognizer
+ * supports them (see [visionRecognitionLanguages]); otherwise Vision reads with its defaults.
  */
 @OptIn(ExperimentalForeignApi::class)
 class VisionPhotoTextReader : PhotoTextReader {
@@ -35,6 +38,10 @@ class VisionPhotoTextReader : PhotoTextReader {
         val request = VNRecognizeTextRequest()
         request.recognitionLevel = VNRequestTextRecognitionLevelAccurate
         request.usesLanguageCorrection = true
+        val supportedLanguages = request.supportedRecognitionLanguagesAndReturnError(null)
+            .orEmpty()
+            .filterIsInstance<String>()
+        visionRecognitionLanguages(supportedLanguages)?.let { request.recognitionLanguages = it }
         val handler = VNImageRequestHandler(uRL = NSURL.fileURLWithPath(path), options = emptyMap<Any?, Any?>())
         if (!handler.performRequests(listOf(request), null)) return@withContext null
 

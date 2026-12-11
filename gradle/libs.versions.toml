@@ -8,6 +8,7 @@ espressoCore = "3.7.0"
 activityCompose = "1.13.0"
 camerax = "1.7.0"
 mlkitTextRecognition = "16.0.1"
+mlkitImageLabeling = "17.0.9"
 kotlin = "2.4.21"
 composeBom = "2026.12.00"
 coreSplashscreen = "1.2.0"
@@ -48,6 +49,8 @@ firebase-messaging = { module = "com.google.firebase:firebase-messaging" }
 play-app-update = { module = "com.google.android.play:app-update", version.ref = "playAppUpdate" }
 play-review = { module = "com.google.android.play:review", version.ref = "playReview" }
 mlkit-text-recognition = { module = "com.google.mlkit:text-recognition", version.ref = "mlkitTextRecognition" }
+mlkit-text-recognition-devanagari = { module = "com.google.mlkit:text-recognition-devanagari", version.ref = "mlkitTextRecognition" }
+mlkit-image-labeling = { module = "com.google.mlkit:image-labeling", version.ref = "mlkitImageLabeling" }
 compottie = { module = "io.github.alexzhirkevich:compottie", version.ref = "compottie" }
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
 androidx-glance-appwidget = { group = "androidx.glance", name = "glance-appwidget", version.ref = "glance" }

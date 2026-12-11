@@ -11,10 +11,13 @@ import com.picmorrow.core.performance.TraceName
 import com.picmorrow.feature.phototasks.domain.model.PhotoTaskDraft
 import com.picmorrow.feature.phototasks.domain.model.TaskCategory
 import com.picmorrow.feature.phototasks.domain.photo.PhotoFileChecker
+import com.picmorrow.feature.phototasks.domain.reading.PhotoLabel
+import com.picmorrow.feature.phototasks.domain.reading.PhotoLabeler
 import com.picmorrow.feature.phototasks.domain.reading.PhotoReading
 import com.picmorrow.feature.phototasks.domain.reading.PhotoTextReader
 import com.picmorrow.feature.phototasks.domain.reading.ReadTextLine
 import com.picmorrow.feature.phototasks.domain.reading.SuggestTaskUseCase
+import com.picmorrow.feature.phototasks.domain.reading.SuggestionSource
 import com.picmorrow.feature.phototasks.domain.repository.PhotoTaskRepository
 import com.picmorrow.feature.phototasks.domain.usecase.SavePhotoTaskUseCase
 import com.picmorrow.feature.phototasks.presentation.model.PhotoReadingUiState
@@ -410,6 +413,98 @@ class NewPhotoTaskViewModelTest {
     }
 
     @Test
+    fun photoWithoutTextIsTitledFromWhatItShows() = runTest(dispatcher) {
+        val viewModel = readingViewModel(labeler = { listOf(PhotoLabel("Jacket", 0.9f)) }) {
+            PhotoReading(imageAspectRatio = 0.75f, lines = emptyList())
+        }
+
+        viewModel.readPhoto("/private/capture.jpg", TaskCategory.Collect)
+        advanceUntilIdle()
+
+        val state = viewModel.readingState.value as PhotoReadingUiState.Found
+        assertEquals("Collect jacket", state.suggestion?.title)
+        assertEquals(SuggestionSource.PhotoContent, state.suggestion?.source)
+        assertTrue(state.reading.lines.isEmpty())
+    }
+
+    @Test
+    fun unreadableTextStillLetsThePhotoSuggestATitle() = runTest(dispatcher) {
+        val viewModel = readingViewModel(labeler = { listOf(PhotoLabel("Flowerpot", 0.8f)) }) { null }
+
+        viewModel.readPhoto("/private/capture.jpg", chosenCategory = null)
+        advanceUntilIdle()
+
+        val state = viewModel.readingState.value as PhotoReadingUiState.Found
+        assertEquals("Flowerpot", state.suggestion?.title)
+    }
+
+    @Test
+    fun textWithoutRealWordsFallsBackToWhatThePhotoShows() = runTest(dispatcher) {
+        val viewModel = readingViewModel(labeler = { listOf(PhotoLabel("Tap", 0.8f)) }) {
+            PhotoReading(1f, listOf(ReadTextLine("-", left = 0.1f, top = 0.3f, right = 0.2f, bottom = 0.4f)))
+        }
+
+        viewModel.readPhoto("/private/capture.jpg", TaskCategory.Remember)
+        advanceUntilIdle()
+
+        val state = viewModel.readingState.value as PhotoReadingUiState.Found
+        assertEquals("Tap", state.suggestion?.title)
+        assertEquals(1, state.reading.lines.size)
+    }
+
+    @Test
+    fun photoWithUsefulTextIsNotLabelled() = runTest(dispatcher) {
+        var labelled = 0
+        val viewModel = readingViewModel(
+            labeler = {
+                labelled++
+                listOf(PhotoLabel("Bottle", 0.9f))
+            },
+        ) { milkReading() }
+
+        viewModel.readPhoto("/private/capture.jpg", TaskCategory.Buy)
+        advanceUntilIdle()
+
+        val state = viewModel.readingState.value as PhotoReadingUiState.Found
+        assertEquals("Buy oat milk 1L", state.suggestion?.title)
+        assertEquals(SuggestionSource.Text, state.suggestion?.source)
+        assertEquals(0, labelled)
+    }
+
+    @Test
+    fun labelingFailureIsReportedAndLeavesNothingFound() = runTest(dispatcher) {
+        Mockito.mockStatic(Log::class.java).use {
+            val crashReporter = RecordingCrashReporter()
+            val failure = IllegalStateException("No model")
+            val viewModel = readingViewModel(crashReporter = crashReporter, labeler = { throw failure }) {
+                PhotoReading(1f, emptyList())
+            }
+
+            viewModel.readPhoto("/private/capture.jpg", TaskCategory.Remember)
+            advanceUntilIdle()
+
+            assertEquals(PhotoReadingUiState.NothingFound, viewModel.readingState.value)
+            assertEquals(listOf<Throwable>(failure), crashReporter.nonFatals)
+        }
+    }
+
+    @Test
+    fun titleFromWhatThePhotoShowsIsLoggedWithItsSource() = runTest(dispatcher) {
+        val analytics = RecordingAnalytics()
+        val labelled = readingViewModel(analytics = analytics, labeler = { listOf(PhotoLabel("Plant", 0.9f)) }) {
+            PhotoReading(1f, emptyList())
+        }
+        val read = readingViewModel(analytics = analytics) { milkReading() }
+
+        labelled.readPhoto("/private/a.jpg", null)
+        read.readPhoto("/private/b.jpg", TaskCategory.Buy)
+        advanceUntilIdle()
+
+        assertEquals(listOf("nothing", "found"), analytics.events.map { it.params["result"] })
+        assertEquals(listOf("image", "text"), analytics.events.map { it.params["suggestion_source"] })
+    }
+
+    @Test
     fun readingWithADeadlineButNoWordsIsLogged() = runTest(dispatcher) {
         val analytics = RecordingAnalytics()
         val date = java.time.LocalDate.now().plusDays(30)
@@ -492,11 +587,13 @@ class NewPhotoTaskViewModelTest {
         override fun setCollectionEnabled(enabled: Boolean) = Unit
     }
 
+    @Suppress("LongParameterList") // Every collaborator has a default, so each test names only what it checks.
     private fun readingViewModel(
         crashReporter: CrashReporter = RecordingCrashReporter(),
         performance: PerformanceMonitor = RecordingPerformanceMonitor(),
         analytics: AnalyticsTracker = RecordingAnalytics(),
         repository: PhotoTaskRepository = RecordingRepository(),
+        labeler: PhotoLabeler = PhotoLabeler { null },
         reader: PhotoTextReader,
     ) = NewPhotoTaskViewModel(
         SavePhotoTaskUseCase(repository, FilePhotoChecker),
@@ -506,6 +603,7 @@ class NewPhotoTaskViewModelTest {
         crashReporter = crashReporter,
         performance = performance,
         analytics = analytics,
+        photoLabeler = labeler,
     )
 
     private fun newViewModel(
