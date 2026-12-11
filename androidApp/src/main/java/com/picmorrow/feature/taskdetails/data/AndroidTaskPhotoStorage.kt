@@ -62,13 +62,19 @@ internal class AndroidTaskPhotoStorage(context: Context) : TaskPhotoStorage {
             GALLERY_RELATIVE_PATH,
             "$GALLERY_RELATIVE_PATH/",
         )
-        return contentResolver.query(
+        val cursor = contentResolver.query(
             collection,
             arrayOf(MediaStore.Images.Media._ID),
             selection,
             selectionArgs,
             null,
-        )?.use { cursor -> cursor.moveToFirst() } == true
+        )
+        // Closed by hand: lint's Recycle check doesn't follow `use` here with Kotlin 2.5.
+        return try {
+            cursor?.moveToFirst() == true
+        } finally {
+            cursor?.close()
+        }
     }
 
     override suspend fun deleteLocalPhoto(photoPath: String) = withContext(Dispatchers.IO) {
