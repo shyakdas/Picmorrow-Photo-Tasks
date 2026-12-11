@@ -68,6 +68,13 @@ class NextReminderTest {
         assertNull(ObserveNextReminderUseCase(FakeListing(MutableStateFlow(emptyList()))) { 0L }().first())
     }
 
+    @Test
+    fun usesTheClockByDefault() = runTest {
+        val farAhead = MutableStateFlow(listOf(task(id = 5, reminderAt = Long.MAX_VALUE)))
+
+        assertEquals(5L, ObserveNextReminderUseCase(FakeListing(farAhead))().first()?.taskId)
+    }
+
     private fun task(id: Long, reminderAt: Long?, completedAt: Long? = null) = PhotoTask(
         id = id,
         photoPath = "photo-$id.jpg",

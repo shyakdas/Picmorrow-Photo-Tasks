@@ -190,6 +190,8 @@ tasks.register<JacocoReport>("jacocoTestReport") {
             "**/Manifest*.*",
             "**/*Test*.*",
             "**/MainActivity*.*",
+            // App start-up wiring (Koin and background setup), like MainActivity.
+            "**/PicmorrowApplication*.*",
             "**/ComposableSingletons*.*",
             "**/core/common/PermissionExtensions*.*",
             "**/navigation/PicmorrowNavHost*.*",
@@ -208,6 +210,8 @@ tasks.register<JacocoReport>("jacocoTestReport") {
             // Google Play in-app updates glue; the offer logic is tested in shared appupdate.
             "**/feature/appupdate/data/PlayInAppUpdateController*.*",
             "**/feature/review/data/PlayReviewPrompter*.*",
+            // Glance home screen widget glue; the next reminder is picked and tested in shared widget/domain.
+            "**/feature/widget/NextReminderWidget*.*",
             // Debug-only Crashlytics test crash, sent with adb.
             "**/com/picmorrow/debug/**",
             // Compose animation modifiers and nav transitions: visual only, checked by snapshots and by hand.
