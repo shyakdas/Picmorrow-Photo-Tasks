@@ -87,8 +87,9 @@ android {
         applicationId = "com.picmorrow"
         minSdk = 30
         targetSdk = 36
-        versionCode = 1
-        versionName = "1.0"
+        // CI passes -PversionCode / -PversionName for Play uploads; local builds stay 1 / 1.0.
+        versionCode = providers.gradleProperty("versionCode").orNull?.toInt() ?: 1
+        versionName = providers.gradleProperty("versionName").orNull ?: "1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -121,6 +122,11 @@ android {
             manifestPlaceholders += firebasePlaceholderManifestValues("release")
             isMinifyEnabled = true
             isShrinkResources = true
+            // Bundle the native libraries' symbol tables (ML Kit, SQLite) so Play can read
+            // native crashes and ANRs, and the "no debug symbols" upload warning goes away.
+            ndk {
+                debugSymbolLevel = "SYMBOL_TABLE"
+            }
             // Sign only when CI provides a keystore; otherwise build an unsigned bundle.
             if (System.getenv("KEYSTORE_PATH") != null) {
                 signingConfig = signingConfigs.getByName("release")

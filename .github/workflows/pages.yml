@@ -1,0 +1,151 @@
+# Copyright (c) 2026 shyakdas
+
+name: Pages
+
+# Publishes the GitHub Pages site: everything in docs/ (the privacy policy the app and Play listing
+# link to) at the root, and the latest regression report under /regression/.
+# Runs after each Regression run that made a report (then also comments the link on the PR), when
+# docs/ changes on main, and on demand. Needs Settings > Pages > Source: "GitHub Actions"; switch it
+# only after this workflow is on main, then run it once by hand so docs/ is published right away.
+# Only reports from this repo's own branches are published, never a fork's.
+on:
+  workflow_run:
+    workflows: [Regression]
+    types: [completed]
+  push:
+    branches:
+      - main
+    paths:
+      - docs/**
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  find:
+    name: Find the report
+    if: >-
+      github.event_name != 'workflow_run'
+      || (github.event.workflow_run.conclusion != 'cancelled'
+      && github.event.workflow_run.head_repository.full_name == github.repository)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: read
+    outputs:
+      deploy: ${{ steps.find.outputs.deploy }}
+      artifact: ${{ steps.find.outputs.artifact }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+      EVENT: ${{ github.event_name }}
+      RUN_ID: ${{ github.event.workflow_run.id }}
+    steps:
+      - name: Find the report to publish
+        id: find
+        run: |
+          if [ "$EVENT" = "workflow_run" ]; then
+            # This run's report; a run without the "regression" label made none, so nothing changes.
+            artifact=$(gh api "repos/$REPO/actions/runs/$RUN_ID/artifacts" \
+              --jq '[.artifacts[] | select(.name == "regression-report" and (.expired | not)) | .id][0] // ""')
+            deploy=$([ -n "$artifact" ] && echo true || echo false)
+          else
+            # Republishing docs/: keep the latest report from this repo's own branches, if one is left.
+            artifact=$(gh api "repos/$REPO/actions/artifacts?name=regression-report&per_page=50" \
+              --jq '[.artifacts[] | select((.expired | not)
+                and .workflow_run.head_repository_id == .workflow_run.repository_id) | .id][0] // ""')
+            deploy=true
+          fi
+          echo "artifact=$artifact" >> "$GITHUB_OUTPUT"
+          echo "deploy=$deploy" >> "$GITHUB_OUTPUT"
+
+  publish:
+    name: Publish site
+    needs: find
+    if: needs.find.outputs.deploy == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read
+      pages: write
+      id-token: write
+      pull-requests: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+      ARTIFACT: ${{ needs.find.outputs.artifact }}
+    steps:
+      - name: Check out docs from main
+        uses: actions/checkout@v7
+        with:
+          ref: main
+          sparse-checkout: docs
+
+      - name: Assemble the site
+        id: site
+        run: |
+          mkdir -p _site
+          cp -R docs/. _site/
+          pr=""
+          if [ -n "$ARTIFACT" ]; then
+            gh api "repos/$REPO/actions/artifacts/$ARTIFACT/zip" > "$RUNNER_TEMP/report.zip"
+            mkdir -p "$RUNNER_TEMP/report"
+            unzip -q "$RUNNER_TEMP/report.zip" -d "$RUNNER_TEMP/report"
+            cp -R "$RUNNER_TEMP/report/site" _site/regression
+            pr=$(tr -cd '0-9' < "$RUNNER_TEMP/report/pr-number.txt" 2> /dev/null || true)
+          fi
+          echo "pr=$pr" >> "$GITHUB_OUTPUT"
+          touch _site/.nojekyll
+
+      - name: Upload the site
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+
+      - name: Deploy to GitHub Pages
+        id: deploy
+        uses: actions/deploy-pages@v5
+
+      - name: Link the report on the pull request
+        if: github.event_name == 'workflow_run' && steps.site.outputs.pr != ''
+        uses: actions/github-script@v9
+        env:
+          PR_NUMBER: ${{ steps.site.outputs.pr }}
+          PAGE_URL: ${{ steps.deploy.outputs.page_url }}
+          RUN_URL: ${{ github.event.workflow_run.html_url }}
+        with:
+          script: |
+            const fs = require("fs");
+            const marker = "<!-- regression-report -->";
+            const summary = JSON.parse(fs.readFileSync("_site/regression/summary.json", "utf8"));
+            const rows = summary.suites.map((s) =>
+              `| ${s.name} | ${!s.ran ? "did not run" : s.passed ? "passed" : "failed"} | ${s.tests} | ${s.failed} |`);
+            const reportUrl = new URL("regression/", process.env.PAGE_URL).href;
+            const body = [
+              marker,
+              `### Regression ${summary.passed ? "passed ✅" : "failed ❌"}`,
+              "",
+              "| Suite | Result | Tests | Failed |",
+              "| --- | --- | --- | --- |",
+              ...rows,
+              "",
+              `Report: ${reportUrl}`,
+              `Run: ${process.env.RUN_URL}`,
+            ].join("\n");
+            const issue_number = Number(process.env.PR_NUMBER);
+            const { owner, repo } = context.repo;
+            const comments = await github.paginate(github.rest.issues.listComments, { owner, repo, issue_number });
+            const existing = comments.find((c) => c.user.type === "Bot" && c.body.includes(marker));
+            if (existing) {
+              await github.rest.issues.updateComment({ owner, repo, comment_id: existing.id, body });
+            } else {
+              await github.rest.issues.createComment({ owner, repo, issue_number, body });
+            }

@@ -4,8 +4,8 @@ import app.cash.paparazzi.DeviceConfig
 import app.cash.paparazzi.Paparazzi
 import com.picmorrow.feature.phototasks.presentation.common.model.PhotoTaskCategory
 import com.picmorrow.feature.phototasks.presentation.screen.NewPhotoTaskScreen
-import com.picmorrow.ui.theme.PicmorrowTheme
 import com.picmorrow.testing.stillSnapshot
+import com.picmorrow.ui.theme.PicmorrowTheme
 import org.junit.Rule
 import org.junit.Test
 

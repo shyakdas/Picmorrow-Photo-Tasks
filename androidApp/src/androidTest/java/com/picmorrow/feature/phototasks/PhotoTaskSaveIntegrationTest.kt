@@ -15,7 +15,6 @@ import com.picmorrow.feature.taskdetails.domain.TaskPhotoStorage
 import com.picmorrow.resources.Res
 import com.picmorrow.resources.new_photo_task_save_failed
 import com.picmorrow.resources.new_photo_task_title_required
-import java.io.File
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
@@ -23,6 +22,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
 import org.junit.runner.RunWith
+import java.io.File
 
 @RunWith(AndroidJUnit4::class)
 class PhotoTaskSaveIntegrationTest {

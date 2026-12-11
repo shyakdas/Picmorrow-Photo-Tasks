@@ -1,0 +1,36 @@
+# Journey: mark a task done from its details, keep the photo for later, and find it in Completed.
+appId: ${APP_ID}
+env:
+  APP_ID: com.picmorrow.debug
+  TASK_TITLE: Return library book
+  SET_REMINDER: "false"
+tags:
+  - core
+  - android
+---
+- runFlow: subflows/launch_fresh.yaml
+- runFlow: subflows/skip_onboarding.yaml
+- runFlow: subflows/create_task.yaml
+- tapOn: ${TASK_TITLE}
+- extendedWaitUntil:
+    visible: "Mark done"
+    timeout: 5000
+- tapOn: "Mark done"
+- extendedWaitUntil:
+    visible: "Task done!"
+    timeout: 5000
+- tapOn: "Review later"
+# The details screen stays open and shows the task as done; go back to the list from there.
+- extendedWaitUntil:
+    visible: "DONE"
+    timeout: 5000
+- tapOn: "Back"
+- extendedWaitUntil:
+    visible: "Active"
+    timeout: 5000
+- assertNotVisible: ${TASK_TITLE}
+- tapOn: "Completed"
+- extendedWaitUntil:
+    visible: ${TASK_TITLE}
+    timeout: 5000
+- assertVisible: "Completed .*"

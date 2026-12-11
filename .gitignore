@@ -24,3 +24,10 @@ DerivedData/
 # Firebase config: not committed (public repo). See androidApp/build.gradle.kts.
 google-services.json
 GoogleService-Info.plist
+
+# Python regression suite (regression/)
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+.venv/
+regression/reports/

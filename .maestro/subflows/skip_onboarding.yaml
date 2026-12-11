@@ -1,0 +1,22 @@
+# Swipes through the welcome story until the start buttons appear, then picks "Explore first"
+# and dismisses the one-time "AI is on" sheet on Home.
+appId: ${APP_ID}
+---
+- extendedWaitUntil:
+    visible: "Point. Snap. Done."
+    # First launch after clearState can be slow on a software-rendered CI emulator.
+    timeout: 45000
+- repeat:
+    times: 8
+    while:
+      notVisible: "Explore first"
+    commands:
+      - swipe:
+          direction: UP
+          duration: 400
+      - waitForAnimationToEnd:
+          timeout: 1500
+- tapOn: "Explore first"
+- tapOn:
+    text: "Got it"
+    optional: true

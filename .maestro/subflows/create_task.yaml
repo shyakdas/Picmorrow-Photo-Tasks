@@ -1,0 +1,79 @@
+# From Home: open the camera, pick a category, capture a photo and save it as a task titled
+# ${TASK_TITLE}. Set SET_REMINDER=true to also pick "In 1 hour" before saving.
+appId: ${APP_ID}
+---
+# An empty Home shows a "Take photo" button and hides the camera FAB ("Camera"); once there are
+# tasks the FAB is back. Match whichever one is on screen.
+- tapOn: "Take photo|Camera"
+- extendedWaitUntil:
+    visible: "Capture photo"
+    timeout: 15000
+- tapOn: "Buy"
+# On a slow software-rendered emulator CameraX rebinds the preview a few times right after the
+# screen opens, and a capture started during a rebind is dropped. Let it settle first.
+- waitForAnimationToEnd:
+    timeout: 10000
+# Maestro has no plain sleep: wait for text that never appears, as an optional step.
+- extendedWaitUntil:
+    visible: "camera-settle-wait"
+    timeout: 8000
+    optional: true
+# The emulator camera can take a few seconds to start streaming, and a tap before that is ignored.
+# Tap again until the New Photo-Task form opens.
+- retry:
+    maxRetries: 3
+    commands:
+      - tapOn: "Capture photo"
+      - extendedWaitUntil:
+          visible: "New Photo-Task"
+          timeout: 30000
+# On-device text reading runs first and may prefill the title.
+- extendedWaitUntil:
+    notVisible: "Reading your photo…"
+    timeout: 20000
+- assertVisible: "New Photo-Task"
+# Tap the title field itself, not its "TITLE" label, so the keyboard opens on it. It shows the
+# placeholder when the photo had no text, or the text the reader filled in.
+- runFlow:
+    when:
+      visible: "What needs to be done\\?"
+    commands:
+      - tapOn: "What needs to be done\\?"
+- runFlow:
+    when:
+      notVisible: "What needs to be done\\?"
+    commands:
+      - tapOn:
+          below: "Title"
+# With the keyboard open the header scrolls away, so check for the photo card instead.
+- assertVisible: "Captured photo"
+- eraseText: 80
+- inputText: ${TASK_TITLE}
+- assertVisible: ${TASK_TITLE}
+# No hideKeyboard here: on Android it can send Back, which closes the form. The Save button sits
+# below the scrolling fields and stays on screen; the reminder row is reached by scrolling.
+- runFlow:
+    when:
+      true: ${SET_REMINDER == 'true'}
+    commands:
+      - scrollUntilVisible:
+          element: "Set a reminder"
+          direction: DOWN
+      - tapOn: "Set a reminder"
+      - extendedWaitUntil:
+          visible: "Set reminder"
+          timeout: 5000
+      - tapOn: "In 1 hour"
+      # The reminder ticket now shows the chosen day and time, e.g. "Dec 8, 6:24 PM".
+      # The keyboard may still cover the lower half, so scroll the ticket into view first.
+      - scrollUntilVisible:
+          element: ".*, \\d{1,2}:\\d{2}.*"
+          direction: DOWN
+      - assertNotVisible: "Set a reminder"
+# The form pads itself above the keyboard, so Save stays on screen while typing. Never press Back
+# (hideKeyboard can) here: Back leaves the form and discards the photo.
+- assertVisible: "Save task"
+- tapOn: "Save task"
+- extendedWaitUntil:
+    visible: ${TASK_TITLE}
+    timeout: 10000

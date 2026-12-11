@@ -2,8 +2,6 @@
 
 package com.picmorrow.feature.phototasks
 
-import app.cash.paparazzi.DeviceConfig
-import app.cash.paparazzi.Paparazzi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -20,12 +18,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import app.cash.paparazzi.DeviceConfig
+import app.cash.paparazzi.Paparazzi
 import com.picmorrow.feature.phototasks.presentation.components.ReminderSheetContent
+import com.picmorrow.testing.stillSnapshot
 import com.picmorrow.ui.theme.PicmorrowTheme
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toInstant
-import com.picmorrow.testing.stillSnapshot
 import org.junit.Rule
 import org.junit.Test
 
