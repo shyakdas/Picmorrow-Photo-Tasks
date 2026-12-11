@@ -587,6 +587,7 @@ class NewPhotoTaskViewModelTest {
         override fun setCollectionEnabled(enabled: Boolean) = Unit
     }
 
+    @Suppress("LongParameterList") // Every collaborator has a default, so each test names only what it checks.
     private fun readingViewModel(
         crashReporter: CrashReporter = RecordingCrashReporter(),
         performance: PerformanceMonitor = RecordingPerformanceMonitor(),
