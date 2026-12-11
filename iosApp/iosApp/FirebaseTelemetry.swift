@@ -29,6 +29,7 @@ enum FirebaseTelemetry {
         settings.minimumFetchInterval = minimumFetchInterval
         remoteConfig.configSettings = settings
         remoteConfig.fetchAndActivate { _, _ in }
+        PushMessaging.start()
 
         PicmorrowIos.shared.startWithFirebase(
             analytics: FirebaseAnalyticsTracker(),

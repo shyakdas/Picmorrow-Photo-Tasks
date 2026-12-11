@@ -11,6 +11,7 @@ import androidx.core.view.WindowCompat
 import com.picmorrow.core.common.AppVersion
 import com.picmorrow.core.common.StartDestinationExtra
 import com.picmorrow.feature.appupdate.data.PlayInAppUpdateController
+import com.picmorrow.feature.pushmessages.domain.PushMessages
 import com.picmorrow.feature.review.data.PlayReviewPrompter
 import com.picmorrow.feature.settings.presentation.ThemeSettingsViewModel
 import com.picmorrow.navigation.WebLinks
@@ -65,12 +66,14 @@ class MainActivity : ComponentActivity() {
     }
 
     /**
-     * The screen an intent asks for: the start destination extra (shortcut, reminder tap) or an App
-     * Link such as https://shyakdas.github.io/Picmorrow-Photo-Tasks/open/camera (see [WebLinks]).
+     * The screen an intent asks for: the start destination extra (shortcut, reminder tap), an App
+     * Link such as https://shyakdas.github.io/Picmorrow-Photo-Tasks/open/camera (see [WebLinks]), or
+     * the "open" data of a push message that Firebase showed in the background (see [PushMessages]).
      */
     private fun Intent.routeToOpen(): String? =
         getStringExtra(EXTRA_START_DESTINATION)
             ?: dataString.takeIf { action == Intent.ACTION_VIEW }?.let(WebLinks::routeFor)
+            ?: PushMessages.routeFor(getStringExtra(PushMessages.OpenKey))
 
     override fun onDestroy() {
         get<PlayReviewPrompter>().detach(this)

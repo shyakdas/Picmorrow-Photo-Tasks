@@ -39,7 +39,8 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
         completionHandler([.banner, .list, .sound])
     }
 
-    // "Mark as done" completes the task in the background; a tap on a reminder opens that task.
+    // "Mark as done" completes the task in the background; a tap on a reminder opens that task, and a
+    // tap on a push message opens the screen it names.
     func userNotificationCenter(
         _ center: UNUserNotificationCenter,
         didReceive response: UNNotificationResponse,
@@ -52,7 +53,9 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
             PicmorrowIos.shared.completeTask(taskId: taskId, onDone: { completionHandler() })
             return
         }
-        if let route = userInfo[PicmorrowIos.shared.notificationRouteKey] as? String {
+        // A reminder carries its own route; a push message may name a screen in its "open" data.
+        if let route = userInfo[PicmorrowIos.shared.notificationRouteKey] as? String
+            ?? PushMessaging.route(for: userInfo) {
             PicmorrowIos.shared.openRoute(route: route)
         }
         completionHandler()

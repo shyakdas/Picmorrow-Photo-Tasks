@@ -104,6 +104,7 @@ New Task form, shared list UI), taskdetails, settings. Inside a feature: `data/`
 | Home screen widget | Shared `ObserveNextReminderUseCase`; Android Glance in `androidApp/.../feature/widget`; iOS `NextReminderWidgetBridge` + `iosApp/NextReminderWidget/` (see `docs/home-screen-widget.md`) |
 | Colors / typography | `ui/theme/Color.kt`, `Type.kt`; per-screen palettes in `*Colors.kt` |
 | Android reminders / gallery | `androidApp/.../phototasks/data/reminder/*`, `taskdetails/data/AndroidTaskPhotoStorage.kt` |
+| Push messages (FCM) | `shared/.../feature/pushmessages/domain/PushMessages.kt` (topic, screens a tap may open), `androidApp/.../pushmessages/data/*`, `iosApp/iosApp/PushMessaging.swift`; how to send: `docs/push-notifications.md` |
 | iOS reminders / gallery / camera | `shared/src/iosMain/.../IosTaskReminderScheduler.kt`, `IosTaskPhotoStorage.kt`, `CameraCaptureController.ios.kt` |
 | iOS app shell, plist, icon | `iosApp/iosApp/` (`Info.plist`, `Assets.xcassets`), `iosApp/Configuration/Config.xcconfig` (TEAM_ID, version) |
 | Tablet/foldable layout | read `LocalAdaptiveLayoutInfo.current.useWideLayout` |
