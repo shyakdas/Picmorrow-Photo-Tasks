@@ -48,6 +48,7 @@ Analytics > Custom definitions (event-scoped).
 | | `task_completed` | `source`: home / details / notification, `saved_to_gallery` |
 | | `task_complete_failed` | `reason`: gallery_denied / gallery_failed / failed |
 | | `task_deleted`, `task_delete_failed` | |
+| | `task_shared` | `category` (the card was handed to the share sheet) |
 | Home | `ai_intro_shown` | `trigger`: auto / badge |
 | | `ai_intro_dismissed`, `settings_opened` | |
 | Reminders | `notification_permission_result` | `granted` (only when the system prompt was shown) |

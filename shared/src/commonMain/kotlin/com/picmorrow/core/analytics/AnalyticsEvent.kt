@@ -118,6 +118,9 @@ sealed class AnalyticsEvent(val name: String, val params: Map<String, String> = 
 
     data object TaskDeleted : AnalyticsEvent("task_deleted")
 
+    /** The task card image was handed to the share sheet (the user may still cancel there). */
+    data class TaskShared(val category: String) : AnalyticsEvent("task_shared", mapOf("category" to category))
+
     data object TaskDeleteFailed : AnalyticsEvent("task_delete_failed")
 
     // Home

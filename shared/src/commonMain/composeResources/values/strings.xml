@@ -103,6 +103,14 @@
     <string name="task_details_gallery_access_denied">Picmorrow is not allowed to add photos. Turn on photo access for Picmorrow in Settings, then try again.</string>
     <string name="task_details_complete_failed">Could not complete the task. Try again.</string>
     <string name="task_details_delete_failed">Could not delete the task. Try again.</string>
+    <string name="task_details_share">Share task</string>
+    <string name="task_share_sheet_title">Share this task</string>
+    <string name="task_share_button">Share</string>
+    <string name="task_share_preparing">Preparing&#8230;</string>
+    <string name="task_share_chooser_title">Share task</string>
+    <string name="task_share_text">Made with Picmorrow</string>
+    <string name="task_share_card_tagline">Point. Snap. Done.</string>
+    <string name="task_share_card_reminder">Reminder %1$s, %2$s</string>
     <string name="task_completion_title">Task done!</string>
     <string name="task_completion_subtitle">What about the photo?</string>
     <string name="task_completion_save_to_gallery">Save to gallery</string>
