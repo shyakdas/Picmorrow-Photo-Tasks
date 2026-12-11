@@ -1,7 +1,7 @@
 <!-- Copyright (c) 2026 shyakdas -->
 
 <p align="center">
-  <img src="docs/images/readme-banner.svg" alt="Picmorrow: Point. Snap. Done. On-device AI reads your photo and fills in the task." width="100%">
+  <img src="docs/images/store/feature-graphic.png" alt="Picmorrow: Point. Snap. Done. On-device AI, photos stay on your phone." width="100%">
 </p>
 
 # Picmorrow
@@ -18,21 +18,44 @@
 
 **Point. Snap. Done.**
 
-Picmorrow is an open-source Android and iOS app for turning photos into clear, lightweight tasks.
+Picmorrow turns a photo into a task in seconds. Snap where you parked, a bill to pay, a shopping
+list or a parcel to collect, and Picmorrow reads the text in the photo and fills in the task for
+you. Add a reminder and get on with your day.
+
+It is an open-source Android and iOS app built with Kotlin Multiplatform and Compose
+Multiplatform. Version 1.0.0 is in closed testing on Google Play.
 
 - Brand name: `Picmorrow`
-- Play Store title: `Picmorrow: Photo Tasks`
+- Play Store title: `Picmorrow: Photo Task Reminder`
 - Launcher label: `Picmorrow`
 
-## Project Overview
+## Screenshots
 
-Picmorrow is for users who want:
-- a quick way to capture photo-based tasks
-- a clean Android and iOS experience built with Compose Multiplatform
-- local-first foundations that can grow into reminders, organization, and task workflows
-- an open-source codebase with clear contribution standards
+<table>
+  <tr>
+    <td><img src="docs/images/store/01-point-snap-done.png" alt="Point. Snap. Done. Turn any photo into a task in seconds" width="220"></td>
+    <td><img src="docs/images/store/02-snap-anything.png" alt="Snap anything you need to remember" width="220"></td>
+    <td><img src="docs/images/store/03-ai-fills-it-in.png" alt="AI fills in the task for you" width="220"></td>
+    <td><img src="docs/images/store/04-reminders.png" alt="A nudge at the right time" width="220"></td>
+  </tr>
+  <tr>
+    <td><img src="docs/images/store/05-photo-kept.png" alt="Your photo, right where you need it" width="220"></td>
+    <td><img src="docs/images/store/06-clear-it.png" alt="Clear it when you're done" width="220"></td>
+    <td><img src="docs/images/store/07-private.png" alt="No account. No ads. Your photos stay on your phone" width="220"></td>
+    <td></td>
+  </tr>
+</table>
 
-### Features
+These are the Play Store screenshots. They are built from the app's own Paparazzi snapshots
+(`androidApp/src/test/snapshots/images/`), with sample photos drawn into the photo slots.
+
+## How it works
+
+1. **Point** your camera at anything you need to remember.
+2. **Snap.** Picmorrow reads the photo on your phone and types the title, notes and category for you.
+3. **Done.** Pick a reminder time, or just keep it in your list. Tick it off when it's done.
+
+## Features
 
 - Capture a photo and turn it into a task with a category (Parking, Buy, Collect), title and notes
 - **On-device AI** fills in the task from the photo: its text is read on the device, shown with a scan animation, and typed into the title, notes and category ([how it works](#on-device-ai))
@@ -41,11 +64,13 @@ Picmorrow is for users who want:
 - Optional reminders: quick presets or a custom date and time, delivered as a notification that opens the task
 - Active and Completed lists with category filters
 - Complete a task and optionally save its photo to the device gallery
-- Light, dark or system theme
+- Light, dark or system theme, and text that grows with your font size
 - Layouts that adapt to tablets and foldables
 - Android only: a home-screen shortcut that opens the camera directly
 
-No account needed. Your photos and tasks stay on your phone.
+**Private by design.** No account and no ads. Photos and tasks stay on your phone. Anonymous usage
+statistics and crash reports help improve the app, and both can be turned off in Settings. See
+the [privacy policy](docs/privacy-policy.html).
 
 ## On-device AI
 
@@ -204,27 +229,52 @@ Verify snapshots:
 | `make ci` | lint + tests + coverage (what the Ubuntu CI jobs run, except snapshots) |
 | `make ios` | macOS only: shared tests on the iOS simulator + simulator build of `iosApp` |
 
+### Regression suite
+
+Before a release, the `regression/` suite (pytest + Appium, one page object per screen) runs
+together with the unit tests and the Maestro journeys, and publishes one report. It checks the
+main journeys and the values read from fixed test photos (`regression/fixtures/cases.yaml`).
+
+```bash
+make regression   # needs a running emulator; see regression/README.md
+```
+
 ## CI
 
 GitHub Actions in this repository run:
-- PR quality checks: lint and static analysis, unit tests with coverage, Paparazzi snapshots
-  (Ubuntu), and iOS simulator tests plus an `iosApp` build (macOS)
-- PR title and description validation
-- nightly validation
-- signed Android App Bundle build on `main`
-- Dependabot dependency update checks
 
-Workflows:
-- `.github/workflows/pr-quality-checks.yml`
-- `.github/workflows/pr-rules.yml`
-- `.github/workflows/nightly.yml`
-- `.github/workflows/build-apk-main.yml`
+| Workflow | When | What |
+| --- | --- | --- |
+| `pr-quality-checks.yml` | every PR | lint and static analysis, unit tests with coverage, Paparazzi snapshots and emulator UI tests (Ubuntu); iOS simulator tests and an `iosApp` build (macOS). Only the platform a PR touches runs |
+| `pr-rules.yml` | every PR | Conventional Commit title with a lowercase subject, description of at least 20 characters |
+| `regression.yml` | PRs with the `regression` label, or manual | unit tests, Maestro journeys and the Appium suite, with a report |
+| `pages.yml` | push to `main`, after Regression | GitHub Pages: `docs/` (privacy policy) and the latest regression report under `/regression/` |
+| `maestro.yml` | PRs, push, schedule | Maestro end-to-end flows in `.maestro/` |
+| `nightly.yml` | nightly | full CI check |
+| `build-apk-main.yml` | push to `main` | signed Android App Bundle |
+| `firebase-qa.yml` | push, manual | Firebase App Distribution and Test Lab |
+| `cut-release.yml` | manual | release branch, version, Play notes, release PR and regression; tags and ships after approval |
+| `play-release.yml` | `v*` tag, manual | signed bundle uploaded to a Play track |
+| `codeql.yml`, `gitleaks.yml`, `mobsf.yml` | PRs, plus push or schedule | code scanning, secret scanning and a MobSF security scan |
+| `delete-merged-branch.yml` | PR merged | deletes the merged branch |
 
 Signed release builds require these repository secrets:
 - `RELEASE_KEYSTORE_BASE64`
 - `RELEASE_KEYSTORE_PASSWORD`
 - `RELEASE_KEY_ALIAS`
 - `RELEASE_KEY_PASSWORD`
+
+Play Release also needs `FIREBASE_CONFIG_RELEASE` and `PLAY_SERVICE_ACCOUNT_JSON`.
+
+## Releasing
+
+Releases are cut from `main` with **Actions > Cut Release**: it makes the `release/x.y` branch,
+sets the version, drafts the Play "What's new" text from the merged PRs, opens the release PR and
+runs the regression suite. Nothing is tagged or sent to Play until you approve the ship job. See
+[docs/releasing.md](docs/releasing.md).
+
+The store listing text lives in `fastlane/metadata/android/en-US/`, and the Play checklist in
+[docs/play-store-release-checklist.md](docs/play-store-release-checklist.md).
 
 ## Repository Rules
 
