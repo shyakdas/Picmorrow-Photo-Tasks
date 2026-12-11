@@ -85,6 +85,23 @@
 
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+            <!--
+                App Links: https://shyakdas.github.io/Picmorrow-Photo-Tasks/open/... opens the app (see
+                WebLinks in :shared). Android verifies them against
+                https://shyakdas.github.io/.well-known/assetlinks.json (template: docs/web-links/).
+                Until that file is published they still work, but Android asks which app to use.
+            -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+
+                <data
+                    android:host="shyakdas.github.io"
+                    android:pathPrefix="/Picmorrow-Photo-Tasks/open"
+                    android:scheme="https" />
+            </intent-filter>
         </activity>
     </application>
 
