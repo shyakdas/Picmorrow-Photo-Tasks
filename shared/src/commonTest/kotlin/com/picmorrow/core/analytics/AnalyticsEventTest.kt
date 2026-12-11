@@ -46,6 +46,7 @@ class AnalyticsEventTest {
             AnalyticsEvent.SoftUpdateAccepted,
             AnalyticsEvent.SoftUpdateLater,
             AnalyticsEvent.SoftUpdateRestarted,
+            AnalyticsEvent.ExperimentExposure("home_empty_state", "control"),
         )
 
     @Test
