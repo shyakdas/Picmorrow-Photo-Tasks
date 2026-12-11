@@ -116,6 +116,41 @@ class BasePage:
             self.swipe_up()
         return self.find(locator)
 
+    def _scroller(self) -> WebElement | None:
+        """The screen's main vertical scrolling container: the tallest scrollable element."""
+        scrollables = self.find_all(xpath('//*[@scrollable="true"]'))
+        return max(scrollables, key=lambda e: e.rect["height"], default=None)
+
+    def _scroll(self, direction: str) -> bool:
+        """One scroll of the main container; False when it could not scroll further that way."""
+        scroller = self._scroller()
+        if scroller is None:
+            return False
+        return bool(
+            self.driver.execute_script(
+                "mobile: scrollGesture", {"elementId": scroller.id, "direction": direction, "percent": 0.6}
+            )
+        )
+
+    def reveal(self, locator: tuple[str, str], max_scrolls: int = 8) -> bool:
+        """Scrolls down until [locator] is in the screen's tree; False if it never shows.
+
+        Compose leaves rows that are scrolled out of view out of the accessibility tree entirely, so
+        allowInvisibleElements cannot see them; they have to be scrolled into view first. The scroll
+        stays inside the scrolling container, above the keyboard when it is open.
+        """
+        for _ in range(max_scrolls):
+            if self.is_visible(locator):
+                return True
+            if not self._scroll("down"):
+                break
+        return self.is_visible(locator)
+
+    def scroll_to_top(self, max_scrolls: int = 8) -> None:
+        for _ in range(max_scrolls):
+            if not self._scroll("up"):
+                return
+
     def swipe_up(self) -> None:
         size = self.driver.get_window_size()
         self.driver.execute_script(

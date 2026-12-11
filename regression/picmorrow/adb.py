@@ -62,7 +62,9 @@ class Device:
             self.shell(f"pm grant {app_id} {permission}", check=False)
 
     def launch(self, route: str | None = None) -> None:
-        command = f"am start -W -n {self.settings.component}"
+        # No -W: on a software-rendered emulator the first start after a reset can keep "am start -W"
+        # waiting past the adb timeout even though the app opens. The page objects wait for the screen.
+        command = f"am start -n {self.settings.component}"
         if route:
             command += f" --es {START_DESTINATION_EXTRA} {shlex.quote(route)}"
         self.shell(command)

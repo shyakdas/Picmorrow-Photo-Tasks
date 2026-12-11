@@ -120,13 +120,20 @@ class NewTaskPage(BasePage):
         f"//*[contains(@text, {literal(READING_WORDS)}) or contains(@text, {literal(FOUND_WORDS)})"
         f" or contains(@text, {literal(NONE_WORDS)})]"
     )
-    TEXT_FIELDS = xpath("//android.widget.EditText")
+    TITLE_FIELD = xpath('//*[@text="TITLE"]/following::android.widget.EditText[1]')
+    NOTES_FIELD = xpath('//*[starts-with(@text, "NOTES")]/following::android.widget.EditText[1]')
     SET_REMINDER = label("Set a reminder")
     REMOVE_SPOT = description_is("Remove parking spot")
     DEADLINE_REMIND = text_starts_with("Remind me ")
     DEADLINE_SOURCE = text_starts_with("From the photo: ")
     SAVE = label("Save task")
+    # The chip itself has no text; its label is a child text view.
+    PICKED = xpath(
+        '//*[@selected="true" or (@checkable="true" and @checked="true")]'
+        "/descendant-or-self::*[string-length(@text) > 0]"
+    )
     REMINDER_TIME = r".*, \d{1,2}:\d{2}.*"
+    REMINDER_ROW_SET = xpath('//*[contains(@text, ", ") and contains(@text, ":")]')
     TITLE_TYPING_SECONDS = 5
 
     def wait_until_shown(self, seconds: float | None = None) -> NewTaskPage:
@@ -164,17 +171,22 @@ class NewTaskPage(BasePage):
             time.sleep(0.5)
         return False
 
-    def _fields(self):
-        fields = self.find_all(self.TEXT_FIELDS)
-        if len(fields) < 2:
-            raise AssertionError(f"Expected Title and Notes fields, found {len(fields)} text fields")
-        return fields
+    def _field(self, locator: tuple[str, str], name: str):
+        """A text field found by the label above it. With the keyboard open the form shows only part of
+        itself, and Compose leaves the rest out of the tree, so scroll the field into view first."""
+        if not self.is_visible(locator):
+            self.scroll_to_top()
+            self.reveal(locator)
+        found = self.find_all(locator)
+        if not found:
+            raise AssertionError(f"The {name} field is not on the New Photo-Task form")
+        return found[0]
 
     def title(self) -> str:
-        return self._fields()[0].get_attribute("text") or ""
+        return self._field(self.TITLE_FIELD, "Title").get_attribute("text") or ""
 
     def notes(self) -> str:
-        return self._fields()[1].get_attribute("text") or ""
+        return self._field(self.NOTES_FIELD, "Notes").get_attribute("text") or ""
 
     def wait_for_title(self, expected: str, seconds: float) -> str:
         """The title once it matches [expected] or has stopped changing; the suggestion types itself in."""
@@ -191,13 +203,23 @@ class NewTaskPage(BasePage):
     def type_title(self, title: str) -> None:
         # The keyboard is left open on purpose: hiding it can send Back, which closes the form and
         # discards the photo. The form keeps Save above the keyboard.
-        field = self._fields()[0]
+        field = self._field(self.TITLE_FIELD, "Title")
         field.click()
         field.clear()
         field.send_keys(title)
 
     def selected_category(self) -> str | None:
-        for element in self.find_all(xpath('//*[@selected="true"]')):
+        # Compose reports a selected chip as checked (with "Selected" as its state); only tabs get the
+        # platform's selected flag. Accept either. The chips sit above the fields, so with the keyboard
+        # open they can be scrolled out of the tree.
+        found = self._picked_category()
+        if found is None:
+            self.scroll_to_top()
+            found = self._picked_category()
+        return found
+
+    def _picked_category(self) -> str | None:
+        for element in self.find_all(self.PICKED):
             words = self.label_of(element)
             for category in CATEGORIES:
                 if category in words.split():
@@ -206,15 +228,16 @@ class NewTaskPage(BasePage):
 
     def parking_spot(self) -> str | None:
         """The parking badge text, or None when the form shows no badge."""
-        if not self.is_visible(self.REMOVE_SPOT):
+        if not self.reveal(self.REMOVE_SPOT):
             return None
         badges = self.find_all(text_starts_with("Level ", "Bay "))
         return normalise_spaces(self.label_of(badges[0])) if badges else ""
 
     def deadline_suggestion(self) -> tuple[str, str] | None:
         """("Remind me Mar 15, 9:00 AM", "From the photo: Collect by 15 Mar"), or None with no suggestion."""
-        if not self.is_visible(self.DEADLINE_REMIND):
+        if not self.reveal(self.DEADLINE_REMIND):
             return None
+        self.reveal(self.DEADLINE_SOURCE)
         remind = normalise_spaces(self.label_of(self.find(self.DEADLINE_REMIND)))
         source = normalise_spaces(self.label_of(self.find(self.DEADLINE_SOURCE)))
         return remind, source
@@ -225,10 +248,14 @@ class NewTaskPage(BasePage):
 
     def set_reminder_in_one_hour(self) -> str:
         """Picks "In 1 hour" and returns the reminder text the form then shows."""
+        # With the keyboard open the reminder row sits below the fold.
+        self.reveal(self.SET_REMINDER)
         self.tap(self.SET_REMINDER)
         self.find(text_is("Set reminder"))
         self.tap(label("In 1 hour"))
         self.wait_until_gone(self.SET_REMINDER)
+        # Closing the sheet can bring the keyboard back and scroll the row away again.
+        self.reveal(self.REMINDER_ROW_SET)
         shown = self.texts_matching(self.REMINDER_TIME)
         assert shown, "The form should show the picked reminder time"
         return normalise_spaces(shown[0])
