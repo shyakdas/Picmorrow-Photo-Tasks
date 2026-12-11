@@ -1,0 +1,15 @@
+# Journey: take a photo and save it; the task appears on Home.
+appId: ${APP_ID}
+env:
+  APP_ID: com.picmorrow.debug
+  TASK_TITLE: Buy oat milk
+  SET_REMINDER: "false"
+tags:
+  - core
+  - android
+---
+- runFlow: subflows/launch_fresh.yaml
+- runFlow: subflows/skip_onboarding.yaml
+- runFlow: subflows/create_task.yaml
+- assertVisible: "Active"
+- assertNotVisible: "Your next reminder can be a photo"

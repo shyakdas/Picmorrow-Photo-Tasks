@@ -6,11 +6,11 @@ import com.picmorrow.feature.phototasks.domain.model.PhotoTask
 import com.picmorrow.feature.phototasks.domain.model.TaskCategory
 import com.picmorrow.feature.taskdetails.presentation.model.TaskDetailsUiState
 import com.picmorrow.feature.taskdetails.presentation.screen.TaskDetailsScreen
-import com.picmorrow.ui.theme.PicmorrowTheme
-import java.time.Instant
 import com.picmorrow.testing.stillSnapshot
+import com.picmorrow.ui.theme.PicmorrowTheme
 import org.junit.Rule
 import org.junit.Test
+import java.time.Instant
 
 class TaskDetailsScreenScreenshotTest {
     @get:Rule val paparazzi = Paparazzi(deviceConfig = DeviceConfig.PIXEL_5)

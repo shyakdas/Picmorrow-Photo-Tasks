@@ -89,7 +89,16 @@ class TaskDetailsScreenUiTest {
         }
     }
 
-    private fun task() = PhotoTask(1, "", TaskCategory.Parking, "Car - B2, pillar C14", "Near the lift", null, null, CAPTURED_AT)
+    private fun task() = PhotoTask(
+        1,
+        "",
+        TaskCategory.Parking,
+        "Car - B2, pillar C14",
+        "Near the lift",
+        null,
+        null,
+        CAPTURED_AT,
+    )
 
     private companion object {
         val CAPTURED_AT = java.time.Instant.parse("2025-09-08T10:00:00Z").toEpochMilli()

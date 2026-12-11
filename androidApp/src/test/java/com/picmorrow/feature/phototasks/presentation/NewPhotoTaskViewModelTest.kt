@@ -22,7 +22,6 @@ import com.picmorrow.feature.taskdetails.domain.TaskPhotoStorage
 import com.picmorrow.resources.Res
 import com.picmorrow.resources.new_photo_task_save_failed
 import com.picmorrow.resources.new_photo_task_title_required
-import java.io.File
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
@@ -44,6 +43,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import org.mockito.Mockito
+import java.io.File
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class NewPhotoTaskViewModelTest {

@@ -9,11 +9,11 @@ import com.picmorrow.feature.home.presentation.model.HomeContentState
 import com.picmorrow.feature.home.presentation.screen.HomeScreen
 import com.picmorrow.feature.phototasks.domain.model.PhotoTask
 import com.picmorrow.feature.phototasks.domain.model.TaskCategory
+import com.picmorrow.testing.stillSnapshot
 import com.picmorrow.ui.adaptive.AdaptiveLayoutInfo
 import com.picmorrow.ui.adaptive.AdaptiveWidthClass
 import com.picmorrow.ui.adaptive.ProvideAdaptiveLayoutInfo
 import com.picmorrow.ui.theme.PicmorrowTheme
-import com.picmorrow.testing.stillSnapshot
 import org.junit.Rule
 import org.junit.Test
 
@@ -78,7 +78,6 @@ class HomeScreenScreenshotTest {
             }
         }
     }
-
 }
 
 @Composable

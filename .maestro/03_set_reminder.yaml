@@ -1,0 +1,18 @@
+# Journey: create a task with a reminder; the reminder survives saving and shows on the details screen.
+appId: ${APP_ID}
+env:
+  APP_ID: com.picmorrow.debug
+  TASK_TITLE: Collect parcel
+  SET_REMINDER: "true"
+tags:
+  - core
+  - android
+---
+- runFlow: subflows/launch_fresh.yaml
+- runFlow: subflows/skip_onboarding.yaml
+- runFlow: subflows/create_task.yaml
+- tapOn: ${TASK_TITLE}
+- extendedWaitUntil:
+    visible: "Task details"
+    timeout: 5000
+- assertVisible: ".*\\d{1,2}:\\d{2}.*"

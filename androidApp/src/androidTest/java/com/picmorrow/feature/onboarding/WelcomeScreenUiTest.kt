@@ -1,5 +1,6 @@
 package com.picmorrow.feature.onboarding
 
+import android.Manifest
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
@@ -12,6 +13,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
 import com.picmorrow.MainActivity
 import com.picmorrow.feature.onboarding.presentation.model.WelcomeStoryTimeline
 import com.picmorrow.resources.Res
@@ -28,12 +30,30 @@ import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.getString
 import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.TestRule
 import org.junit.runner.RunWith
+import org.junit.runners.model.Statement
 
 @RunWith(AndroidJUnit4::class)
 class WelcomeScreenUiTest {
 
-    @get:Rule
+    // Home asks for the notification permission on first show. Granting it before launch keeps the
+    // system dialog from covering the app, which would hide its Compose tree from the test.
+    @get:Rule(order = 0)
+    val notificationPermission = TestRule { base, _ ->
+        object : Statement() {
+            override fun evaluate() {
+                val instrumentation = InstrumentationRegistry.getInstrumentation()
+                instrumentation.uiAutomation.grantRuntimePermission(
+                    instrumentation.targetContext.packageName,
+                    Manifest.permission.POST_NOTIFICATIONS,
+                )
+                base.evaluate()
+            }
+        }
+    }
+
+    @get:Rule(order = 1)
     val composeRule = createAndroidComposeRule<MainActivity>()
 
     @Test

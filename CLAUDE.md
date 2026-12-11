@@ -106,6 +106,7 @@ New Task form, shared list UI), taskdetails, settings. Inside a feature: `data/`
 | iOS reminders / gallery / camera | `shared/src/iosMain/.../IosTaskReminderScheduler.kt`, `IosTaskPhotoStorage.kt`, `CameraCaptureController.ios.kt` |
 | iOS app shell, plist, icon | `iosApp/iosApp/` (`Info.plist`, `Assets.xcassets`), `iosApp/Configuration/Config.xcconfig` (TEAM_ID, version) |
 | Tablet/foldable layout | read `LocalAdaptiveLayoutInfo.current.useWideLayout` |
+| A/B test | `Experiment` in `core/experiments/Experiments.kt`, read with `ExperimentAssignments.variant()`; console steps in `docs/ab-testing.md` |
 
 ## Conventions
 
@@ -135,11 +136,16 @@ New Task form, shared list UI), taskdetails, settings. Inside a feature: `data/`
   from the shared module's generated assets (wired in `androidApp/build.gradle.kts`).
 - `androidApp/src/androidTest`: Compose UI tests per screen, `PhotoTaskDatabaseTest`,
   `PhotoTaskSaveIntegrationTest` (strings via `org.jetbrains.compose.resources.getString`).
+- `regression/`: Python regression suite (pytest + Appium, page objects in `regression/picmorrow/pages/`).
+  Journeys plus value checks on fixed photos (`regression/fixtures/cases.yaml`): title, notes, category,
+  parking spot and deadline reminder. Locators use the visible strings, so renaming a string in
+  `strings.xml` that a page object uses needs the same change there. See `regression/README.md`.
 
 ## Other places
 
-- CI: `.github/workflows/pr-quality-checks.yml` (lint, unit tests + coverage, snapshots on Ubuntu;
-  iOS simulator tests + app build on macOS), `build-apk-main.yml` (signed AAB), `nightly.yml`, `pr-rules.yml`.
+- CI: `.github/workflows/pr-quality-checks.yml` (lint, unit tests + coverage, snapshots and emulator UI tests
+  on Ubuntu; iOS simulator tests + app build on macOS). A `changes` job runs only the platform a PR touches:
+  `androidApp/` or `androidMain` = Android jobs, `iosApp/` or `iosMain` = iOS job, shared code/build/CI = all, `build-apk-main.yml` (signed AAB), `play-release.yml` (tag `v*` or manual run: signed AAB with versionCode 100+run number to a Play track, needs `PLAY_SERVICE_ACCOUNT_JSON`), `nightly.yml`, `pr-rules.yml`, `regression.yml` ("regression" PR label or manual run: unit tests, Maestro and the Appium suite; fails on any failure) and `pages.yml` (GitHub Pages: `docs/` at the root, so the privacy policy stays up, and the latest regression report under `/regression/`; comments the link on the PR). `cut-release.yml` (manual: release branch, version, Play notes via `scripts/release_notes.py`, release PR and regression; tagging and Play Release wait for approval in the `release` environment, see `docs/releasing.md`).
   Release signing via env vars `KEYSTORE_PATH`, `RELEASE_KEYSTORE_PASSWORD`, `RELEASE_KEY_ALIAS`, `RELEASE_KEY_PASSWORD`.
 - Play listing: `fastlane/metadata/`, `docs/play-store-release-checklist.md`; privacy page `docs/privacy-policy.html`.
 - Agent skills: `.claude/skills/` (project workflows) and `.agents/skills/` (Google Android skills).

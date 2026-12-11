@@ -1,0 +1,73 @@
+# Fixed test photos and the values Picmorrow must read from each one.
+#
+# The photos in fixtures/photos/ are drawn from the `lines` below by tools/make_photos.py, so the text
+# on each photo is known exactly. The `expected` block is what SuggestTaskUseCase and
+# FindDeadlineUseCase should produce for that text (see shared/.../phototasks/domain/reading/).
+# A v2 change that breaks photo reading, category detection, parking spots or deadline reminders
+# makes one of these checks fail.
+#
+# expected:
+#   title         exact text typed into the Title field
+#   notes         exact text typed into the Notes field
+#   category      the category chip that ends up selected (Parking, Buy, Collect, Remember)
+#   parking_spot  the parking badge text, or null when there must be no badge
+#   deadline      the deadline the photo names, or null when there must be no reminder suggestion:
+#     source        the photo line shown under the chip ("From the photo: <source>")
+#     day / month   the date; the year is the next time that day comes round, as the app does
+#     time          "HH:MM" when the photo gives a time, or null for a date only
+#   save_with_deadline_reminder  tap the suggestion before saving, then check the reminder on Home
+
+- id: parking_sign
+  photo: parking_sign.jpg
+  lines:
+    - {text: "LEVEL 3", size: 170}
+    - {text: "BAY B42", size: 120}
+    - {text: "CAR PARK", size: 80}
+  expected:
+    title: "Parked at level 3, B42"
+    notes: "BAY B42 · CAR PARK"
+    category: Parking
+    parking_spot: "Level 3 · B42"
+    deadline: null
+
+- id: price_tag
+  photo: price_tag.jpg
+  lines:
+    - {text: "OAT MILK 1L", size: 150}
+    - {text: "MRP Rs. 65", size: 90}
+  expected:
+    title: "Buy oat milk 1L"
+    notes: "MRP Rs. 65"
+    category: Buy
+    parking_spot: null
+    deadline: null
+
+- id: parcel_slip
+  photo: parcel_slip.jpg
+  lines:
+    - {text: "PARCEL WAITING", size: 130}
+    - {text: "Locker pickup point", size: 80}
+    - {text: "Collect by 15 Mar", size: 80}
+  expected:
+    title: "Collect parcel waiting"
+    notes: "Locker pickup point · Collect by 15 Mar"
+    category: Collect
+    parking_spot: null
+    deadline:
+      source: "Collect by 15 Mar"
+      day: 15
+      month: 3
+      time: null
+    save_with_deadline_reminder: true
+
+- id: plain_note
+  photo: plain_note.jpg
+  lines:
+    - {text: "WIFI PASSWORD", size: 140}
+    - {text: "guest network", size: 80}
+  expected:
+    title: "Wifi password"
+    notes: "guest network"
+    category: Remember
+    parking_spot: null
+    deadline: null

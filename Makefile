@@ -1,4 +1,4 @@
-.PHONY: lint test coverage ci ios
+.PHONY: lint test coverage ci ios regression
 
 lint:
 	./gradlew ktlintCheck detekt :androidApp:lintDebug
@@ -18,3 +18,8 @@ ios:
 	cd iosApp && xcodebuild -project iosApp.xcodeproj -scheme iosApp -configuration Debug \
 		-sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
 		ARCHS=arm64 ONLY_ACTIVE_ARCH=YES CODE_SIGNING_ALLOWED=NO build
+
+# Maestro journeys + the Python Appium suite on a running emulator (see regression/README.md).
+regression:
+	./gradlew :androidApp:assembleDebug
+	regression/scripts/run_on_emulator.sh

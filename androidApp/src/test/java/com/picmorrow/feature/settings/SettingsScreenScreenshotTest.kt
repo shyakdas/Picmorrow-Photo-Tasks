@@ -23,8 +23,8 @@ import com.picmorrow.feature.settings.domain.model.AppThemeMode
 import com.picmorrow.feature.settings.presentation.components.ThemeSheetContent
 import com.picmorrow.feature.settings.presentation.model.ThemeSettingsUiState
 import com.picmorrow.feature.settings.presentation.screen.SettingsScreen
-import com.picmorrow.ui.theme.PicmorrowTheme
 import com.picmorrow.testing.stillSnapshot
+import com.picmorrow.ui.theme.PicmorrowTheme
 import org.junit.Rule
 import org.junit.Test
 

@@ -1,7 +1,5 @@
 package com.picmorrow.feature.camera
 
-import app.cash.paparazzi.DeviceConfig
-import app.cash.paparazzi.Paparazzi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -17,21 +15,23 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import app.cash.paparazzi.DeviceConfig
+import app.cash.paparazzi.Paparazzi
+import com.android.resources.Density
+import com.android.resources.ScreenOrientation
+import com.picmorrow.feature.camera.presentation.components.CameraAdaptiveContent
 import com.picmorrow.feature.camera.presentation.components.CameraBackground
 import com.picmorrow.feature.camera.presentation.components.CameraCaptureButton
 import com.picmorrow.feature.camera.presentation.components.CameraCategorySelector
 import com.picmorrow.feature.camera.presentation.components.CameraTopBar
-import com.picmorrow.feature.camera.presentation.components.CameraAdaptiveContent
 import com.picmorrow.feature.camera.presentation.model.CameraContentUiState
-import com.picmorrow.feature.phototasks.presentation.common.model.PhotoTaskCategory
 import com.picmorrow.feature.camera.presentation.screen.CameraPermissionScreen
+import com.picmorrow.feature.phototasks.presentation.common.model.PhotoTaskCategory
+import com.picmorrow.testing.stillSnapshot
 import com.picmorrow.ui.adaptive.AdaptiveLayoutInfo
 import com.picmorrow.ui.adaptive.AdaptiveWidthClass
 import com.picmorrow.ui.adaptive.ProvideAdaptiveLayoutInfo
 import com.picmorrow.ui.theme.PicmorrowTheme
-import com.android.resources.Density
-import com.android.resources.ScreenOrientation
-import com.picmorrow.testing.stillSnapshot
 import org.junit.Rule
 import org.junit.Test
 

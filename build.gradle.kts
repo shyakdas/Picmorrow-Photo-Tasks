@@ -17,18 +17,18 @@ plugins {
 buildscript {
     dependencies {
         constraints {
-            classpath("org.bouncycastle:bcpkix-jdk18on:1.86")
-            classpath("org.bouncycastle:bcprov-jdk18on:1.86")
-            classpath("org.bouncycastle:bcutil-jdk18on:1.86")
+            classpath("org.bouncycastle:bcpkix-jdk18on:1.87")
+            classpath("org.bouncycastle:bcprov-jdk18on:1.87")
+            classpath("org.bouncycastle:bcutil-jdk18on:1.87")
             classpath("org.bitbucket.b_c:jose4j:0.9.7")
             classpath("org.jdom:jdom2:2.0.6.1")
             classpath("org.apache.commons:commons-compress:1.28.0")
-            classpath("org.apache.commons:commons-lang3:3.20.0")
-            classpath("ch.qos.logback:logback-core:1.5.18")
-            classpath("io.netty:netty-codec:4.2.18.Final")
-            classpath("io.netty:netty-codec-http:4.2.18.Final")
-            classpath("io.netty:netty-codec-http2:4.2.18.Final")
-            classpath("io.netty:netty-handler:4.2.18.Final")
+            classpath("org.apache.commons:commons-lang3:3.22.0")
+            classpath("ch.qos.logback:logback-core:1.6.8")
+            classpath("io.netty:netty-codec:4.2.21.Final")
+            classpath("io.netty:netty-codec-http:4.2.21.Final")
+            classpath("io.netty:netty-codec-http2:4.2.21.Final")
+            classpath("io.netty:netty-handler:4.2.21.Final")
         }
     }
 }

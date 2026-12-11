@@ -1,3 +1,36 @@
-Picmorrow helps you turn photos into simple, visual tasks so important things are easier to remember and act on.
+Point. Snap. Done.
 
-The app is being built as an open-source Android project with a clean Jetpack Compose foundation, strong CI checks, and contributor-friendly project standards.
+Picmorrow turns a photo into a task in seconds. Snap where you parked, a bill to pay, a shopping list or a parcel to collect, and Picmorrow reads the text in the photo and fills in the task for you. Add a reminder and get on with your day.
+
+HOW IT WORKS
+1. Point your camera at anything you need to remember.
+2. Snap. Picmorrow scans the photo and types the title and notes for you.
+3. Done. Pick a reminder time, or just keep it in your list.
+
+WHY PEOPLE USE PICMORROW
+• Never forget where you parked: snap the pillar number or the street sign.
+• Shopping lists without typing: photograph the list on the fridge or a product you need to buy again.
+• Bills, forms and tickets: snap the due date and get reminded before it is late.
+• Parcels and pickups: keep the counter, token or order number in one place.
+
+ON-DEVICE AI THAT READS YOUR PHOTOS
+Picmorrow reads text with on-device machine learning, so it works offline and your photos never leave your phone.
+
+REMINDERS THAT OPEN THE TASK
+Choose a quick preset or set your own date and time. Reminders arrive on time, even overnight, and the notification opens the task with its photo. Mark it done straight from the notification.
+
+SIMPLE LISTS
+• Active and Completed lists with Parking, Buy and Collect categories
+• Swipe a task to mark it done, and save its photo to your gallery if you want to keep it
+• Light, dark or system theme, and text that grows with your font size
+• Works well on phones, tablets and foldables
+• Home-screen shortcut that opens the camera straight away
+• Your tasks come back on a new phone with Android backup
+
+PRIVATE BY DESIGN
+No account and no ads. Photos stay on your phone. Anonymous usage statistics and crash reports help improve the app, and you can turn both off in Settings.
+
+MADE IN INDIA, OPEN SOURCE
+Picmorrow is built by an independent developer and its code is open source on GitHub. Feedback shapes every update, so leave a review and tell us what to build next.
+
+Point. Snap. Done.
