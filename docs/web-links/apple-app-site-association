@@ -1,0 +1,13 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": ["REPLACE_WITH_TEAM_ID.com.picmorrow.app", "REPLACE_WITH_TEAM_ID.com.picmorrow.app.debug"],
+        "components": [
+          { "/": "/Picmorrow-Photo-Tasks/open", "comment": "Opens the app" },
+          { "/": "/Picmorrow-Photo-Tasks/open/*", "comment": "Camera, settings and task links" }
+        ]
+      }
+    ]
+  }
+}

@@ -9,3 +9,7 @@ PRODUCT_BUNDLE_IDENTIFIER=com.picmorrow.app$(BUNDLE_ID_SUFFIX)
 
 CURRENT_PROJECT_VERSION=1
 MARKETING_VERSION=1.0.0
+
+// Associated Domains for Universal Links. With automatic signing Xcode adds the capability to the
+// App ID; simulator and CI builds (CODE_SIGNING_ALLOWED=NO) ignore it.
+CODE_SIGN_ENTITLEMENTS=Configuration/iosApp.entitlements

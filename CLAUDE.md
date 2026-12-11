@@ -106,6 +106,7 @@ New Task form, shared list UI), taskdetails, settings. Inside a feature: `data/`
 | iOS reminders / gallery / camera | `shared/src/iosMain/.../IosTaskReminderScheduler.kt`, `IosTaskPhotoStorage.kt`, `CameraCaptureController.ios.kt` |
 | iOS app shell, plist, icon | `iosApp/iosApp/` (`Info.plist`, `Assets.xcassets`), `iosApp/Configuration/Config.xcconfig` (TEAM_ID, version) |
 | Tablet/foldable layout | read `LocalAdaptiveLayoutInfo.current.useWideLayout` |
+| Web links (App Links, Universal Links) | `navigation/WebLinks.kt` (routes), `MainActivity` intent filter, `iosApp/Configuration/iosApp.entitlements`, `ContentView.onOpenURL`; host files in `docs/web-links/` |
 
 ## Conventions
 

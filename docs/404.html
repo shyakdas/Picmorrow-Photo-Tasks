@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Picmorrow</title>
+  <script>
+    // App links such as /Picmorrow-Photo-Tasks/open/camera have no page of their own. When the app
+    // is not installed, show the "Open in Picmorrow" page instead of a 404.
+    (function () {
+      var marker = "/Picmorrow-Photo-Tasks/open/";
+      if (window.location.pathname.indexOf(marker) === 0) {
+        window.location.replace(marker);
+      }
+    })();
+  </script>
+</head>
+<body>
+  <main>
+    <h1>Page not found</h1>
+    <p><a href="/Picmorrow-Photo-Tasks/">Picmorrow</a></p>
+  </main>
+</body>
+</html>
