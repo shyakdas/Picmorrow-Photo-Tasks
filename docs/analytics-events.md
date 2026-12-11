@@ -58,6 +58,7 @@ Analytics > Custom definitions (event-scoped).
 | | `notification_settings_opened`, `camera_shortcut_requested` | |
 | Updates | `force_update_shown`, `force_update_tapped` | |
 | | `soft_update_shown`, `soft_update_accepted`, `soft_update_later`, `soft_update_restarted` | |
+| Announcements | `announcement_shown`, `announcement_link_opened`, `announcement_dismissed` | `announcement_id`: the Remote Config `announcement_id` |
 | Ratings | `review_prompt_requested` | `completed_tasks`: tasks done so far (the store decides whether the sheet shows) |
 
 ## Adding an event
