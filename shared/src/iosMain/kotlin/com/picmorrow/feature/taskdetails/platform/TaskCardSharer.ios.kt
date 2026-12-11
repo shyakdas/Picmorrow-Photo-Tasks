@@ -19,6 +19,7 @@ import platform.UIKit.UIImage
 import platform.UIKit.UISceneActivationStateForegroundActive
 import platform.UIKit.UIViewController
 import platform.UIKit.UIWindowScene
+import platform.UIKit.popoverPresentationController
 
 @Composable
 actual fun rememberTaskCardSharer(): TaskCardSharer = remember { IosTaskCardSharer() }
