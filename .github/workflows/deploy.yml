@@ -3,8 +3,10 @@
 name: Deploy to Google Play
 run-name: Deploy ${{ inputs.track }} by @${{ github.triggering_actor }}
 
-# The Deploy buttons on https://shyakdas.github.io/releases/ open this workflow. Pick the track and
-# press Run workflow on main:
+# The Cut release and Deploy buttons on https://shyakdas.github.io/releases/ open this workflow. Pick
+# the track and press Run workflow on main:
+#  - release-cut: cuts release/X.Y from main (version, release notes, release PR) and runs Regression
+#    on it. Nothing is built, uploaded or tagged. Run closed-testing later to ship that branch.
 #  - closed-testing: cuts release/X.Y from main, runs Regression on it, uploads the signed bundle
 #    to the closed testing track, tags vX.Y.Z and writes a GitHub Release. Leave the version blank for
 #    the next minor version, or type one (like 1.1.1 for a patch on an existing release branch).
@@ -17,14 +19,15 @@ on:
   workflow_dispatch:
     inputs:
       track:
-        description: Where to deploy
+        description: What to run
         type: choice
         options:
+          - release-cut
           - closed-testing
           - production
-        default: closed-testing
+        default: release-cut
       version:
-        description: Version for closed testing, like 1.2.0 (blank = next minor). Production ignores it.
+        description: Version for a release cut or closed testing, like 1.2.0 (blank = next minor). Production ignores it.
         type: string
         default: ""
 
