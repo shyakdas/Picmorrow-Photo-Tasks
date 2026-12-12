@@ -1,5 +1,34 @@
 # Releasing Picmorrow
 
+## Deploy to Google Play (new, shared with every app)
+
+Press **Deploy to closed testing** or **Deploy to production** on
+[shyakdas.github.io/releases](https://shyakdas.github.io/releases/), or go to Actions >
+**Deploy to Google Play** > Run workflow on `main` and pick the track.
+
+- **closed-testing** cuts `release/X.Y` from `main` (blank version = next minor after the latest
+  `v*` tag, so 1.2.0 next; type `1.1.1` to patch `release/1.1`), sets `MARKETING_VERSION`, drafts the
+  Play notes, opens the release PR, runs **Regression** on the branch and waits for the report. Only
+  if it passes does it build the signed bundle with the next free versionCode on Play, check it,
+  upload it to closed testing (`alpha`), tag `vX.Y.Z` and write a GitHub Release.
+- **production** waits for your approval in the `production` environment, then promotes the build
+  that is in closed testing now to production, without rebuilding.
+
+Failures fail the run with a titled error, GitHub emails whoever pressed Run and the dashboard shows
+the failed run. The steps live in the shared workflow in
+[shyakdas.github.io](https://github.com/shyakdas/shyakdas.github.io/blob/main/.github/workflows/android-release.yml),
+with the list of people allowed to deploy (`.github/deployers.txt`).
+
+Cut Release and Play Release below still work as before. Use one flow per version: Deploy picks the
+versionCode from what is on Play, while Play Release uses 100 + its run number, so after a Deploy
+the old flow's versionCode can be too low for Play.
+
+One-time setup for Deploy: the `production` environment with yourself as required reviewer (`main`
+only), the existing secrets (`RELEASE_KEYSTORE_*`, `FIREBASE_CONFIG_RELEASE`,
+`PLAY_SERVICE_ACCOUNT_JSON`) and the `play-app` topic on the repo.
+
+## Cut Release (the original flow)
+
 A release is one click to prepare and one approval to ship. Nothing is tagged or sent to Play
 until you approve it.
 
