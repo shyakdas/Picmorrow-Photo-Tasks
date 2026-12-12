@@ -1,0 +1,55 @@
+# Copyright (c) 2026 shyakdas
+
+name: Deploy to Google Play
+run-name: Deploy ${{ inputs.track }} by @${{ github.triggering_actor }}
+
+# The Deploy buttons on https://shyakdas.github.io/releases/ open this workflow. Pick the track and
+# press Run workflow on main:
+#  - closed-testing: cuts release/X.Y from main, runs Regression on it, uploads the signed bundle
+#    to the closed testing track, tags vX.Y.Z and writes a GitHub Release. Leave the version blank for
+#    the next minor version, or type one (like 1.1.1 for a patch on an existing release branch).
+#  - production: after shyakdas approves it in the "production" environment, promotes the build that
+#    is in closed testing now to production.
+# The steps live in the shared workflow in shyakdas/shyakdas.github.io, which also holds the list of
+# people allowed to deploy (.github/deployers.txt). Cut Release and Play Release stay as they were;
+# use one or the other for a given version. See docs/releasing.md.
+on:
+  workflow_dispatch:
+    inputs:
+      track:
+        description: Where to deploy
+        type: choice
+        options:
+          - closed-testing
+          - production
+        default: closed-testing
+      version:
+        description: Version for closed testing, like 1.2.0 (blank = next minor). Production ignores it.
+        type: string
+        default: ""
+
+concurrency:
+  group: deploy-to-play
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    uses: shyakdas/shyakdas.github.io/.github/workflows/android-release.yml@main
+    permissions:
+      contents: write
+      pull-requests: write
+      actions: write
+    with:
+      track: ${{ inputs.track }}
+      version: ${{ inputs.version }}
+      app-name: Picmorrow
+      package-name: com.picmorrow
+      gradle-task: ":androidApp:bundleRelease"
+      bundle-path: androidApp/build/outputs/bundle/release/androidApp-release.aab
+      mapping-path: androidApp/build/outputs/mapping/release/mapping.txt
+      bump-command: |
+        sed -i -E "s/^MARKETING_VERSION=.*/MARKETING_VERSION=$VERSION/" iosApp/Configuration/Config.xcconfig
+    secrets: inherit
