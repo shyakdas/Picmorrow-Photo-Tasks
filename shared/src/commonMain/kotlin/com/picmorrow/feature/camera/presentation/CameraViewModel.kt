@@ -4,6 +4,8 @@ import androidx.lifecycle.ViewModel
 import com.picmorrow.core.analytics.AnalyticsEvent
 import com.picmorrow.core.analytics.AnalyticsTracker
 import com.picmorrow.core.analytics.NoOpAnalyticsTracker
+import com.picmorrow.core.crash.CrashReporter
+import com.picmorrow.core.crash.NoOpCrashReporter
 import com.picmorrow.feature.camera.presentation.model.CameraUiState
 import com.picmorrow.feature.phototasks.presentation.common.model.PhotoTaskCategory
 import com.picmorrow.resources.Res
@@ -14,7 +16,10 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 
-class CameraViewModel(private val analytics: AnalyticsTracker = NoOpAnalyticsTracker) : ViewModel() {
+class CameraViewModel(
+    private val analytics: AnalyticsTracker = NoOpAnalyticsTracker,
+    private val crashReporter: CrashReporter = NoOpCrashReporter,
+) : ViewModel() {
     private val _uiState = MutableStateFlow(CameraUiState())
     val uiState: StateFlow<CameraUiState> = _uiState.asStateFlow()
 
@@ -52,8 +57,9 @@ class CameraViewModel(private val analytics: AnalyticsTracker = NoOpAnalyticsTra
         }
     }
 
-    fun onPhotoCaptureFailed() {
+    fun onPhotoCaptureFailed(error: Throwable) {
         analytics.logEvent(AnalyticsEvent.PhotoCaptureFailed)
+        crashReporter.recordNonFatal(error)
         _uiState.update { state ->
             state.copy(captureStatusRes = Res.string.camera_photo_failed)
         }

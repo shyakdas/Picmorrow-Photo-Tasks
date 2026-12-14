@@ -7,10 +7,10 @@ import androidx.compose.ui.Modifier
 /** Takes photos for the live [CameraPreview] it is attached to. */
 @Stable
 interface CameraCaptureController {
-    /** Saves a JPEG in the app's private photos folder and reports its absolute path. */
+    /** Saves a JPEG in the app's private photos folder and reports its absolute path, or why it failed. */
     fun capturePhoto(
         onSaved: (photoPath: String) -> Unit,
-        onError: () -> Unit,
+        onError: (Throwable) -> Unit,
     )
 }
 

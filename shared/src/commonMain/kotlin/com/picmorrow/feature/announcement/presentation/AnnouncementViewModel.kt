@@ -7,6 +7,8 @@ import com.picmorrow.core.analytics.AnalyticsEvent
 import com.picmorrow.core.analytics.AnalyticsTracker
 import com.picmorrow.core.analytics.NoOpAnalyticsTracker
 import com.picmorrow.core.config.FeatureFlags
+import com.picmorrow.core.crash.CrashReporter
+import com.picmorrow.core.crash.NoOpCrashReporter
 import com.picmorrow.feature.announcement.domain.Announcement
 import com.picmorrow.feature.announcement.domain.DismissedAnnouncementRepository
 import com.picmorrow.feature.announcement.domain.ReadAnnouncementUseCase
@@ -27,6 +29,7 @@ class AnnouncementViewModel(
     private val featureFlags: FeatureFlags,
     private val repository: DismissedAnnouncementRepository,
     private val analytics: AnalyticsTracker = NoOpAnalyticsTracker,
+    private val crashReporter: CrashReporter = NoOpCrashReporter,
 ) : ViewModel() {
     private val current = MutableStateFlow(readAnnouncement())
     private var shownId: String? = null
@@ -64,6 +67,7 @@ class AnnouncementViewModel(
                 throw exception
             } catch (exception: Exception) {
                 Logger.withTag(LogTag).w(exception) { "Could not save the dismissed announcement" }
+                crashReporter.recordNonFatal(exception)
             }
         }
     }

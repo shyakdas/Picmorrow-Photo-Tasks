@@ -44,6 +44,8 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.lerp
+import com.picmorrow.core.analytics.AnalyticsEvent
+import com.picmorrow.core.analytics.LocalAnalyticsTracker
 import com.picmorrow.feature.completed.presentation.screen.CompletedScreen
 import com.picmorrow.feature.home.presentation.components.ActiveFilters
 import com.picmorrow.feature.home.presentation.components.HomeBottomBar
@@ -98,9 +100,11 @@ fun HomeScreen(
     val completeWithConfetti = celebration.celebrating(onCompleteClick) { mascot.cheer(KaiClip.Wow) }
     val header = rememberCollapsingHeaderState()
     var layout by rememberSaveable { mutableStateOf(TaskListLayout.Cards) }
+    val analytics = LocalAnalyticsTracker.current
     // A new tab or layout starts its list at the top, so the header opens with it.
     val selectTab: (HomeTab) -> Unit = {
         header.reset()
+        if (it != selectedTab) analytics.logScreen(it.screenName)
         selectedTab = it
     }
 
@@ -124,7 +128,10 @@ fun HomeScreen(
                     colors = colors,
                     contentState = contentState,
                     selectedCategory = selectedCategory,
-                    onCategorySelected = { selectedCategory = it },
+                    onCategorySelected = {
+                        if (it != selectedCategory) analytics.logEvent(AnalyticsEvent.TaskFilterChanged(it?.name))
+                        selectedCategory = it
+                    },
                     darkTheme = darkTheme,
                     onCompleteClick = completeWithConfetti,
                     onTaskClick = onTaskClick,
@@ -137,6 +144,7 @@ fun HomeScreen(
                     onLayoutToggle = {
                         header.reset()
                         layout = layout.toggled()
+                        analytics.logEvent(AnalyticsEvent.TaskLayoutChanged(layout.name.lowercase()))
                     },
                     modifier = Modifier
                         .align(Alignment.TopCenter)

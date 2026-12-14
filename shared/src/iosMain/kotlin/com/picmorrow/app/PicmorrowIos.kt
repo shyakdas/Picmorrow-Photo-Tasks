@@ -5,11 +5,13 @@ import co.touchlab.kermit.Logger
 import com.picmorrow.PicmorrowApp
 import com.picmorrow.core.analytics.AnalyticsEvent
 import com.picmorrow.core.analytics.AnalyticsTracker
+import com.picmorrow.core.analytics.BreadcrumbAnalyticsTracker
 import com.picmorrow.core.analytics.NoOpAnalyticsTracker
 import com.picmorrow.core.common.AppVersion
 import com.picmorrow.core.common.excludeAppDataFromBackup
 import com.picmorrow.core.config.DefaultFeatureFlags
 import com.picmorrow.core.config.FeatureFlags
+import com.picmorrow.core.crash.CrashKeys
 import com.picmorrow.core.crash.CrashReporter
 import com.picmorrow.core.crash.NoOpCrashReporter
 import com.picmorrow.core.firebase.IosFeatureFlags
@@ -44,6 +46,7 @@ import org.koin.mp.KoinPlatform
 import platform.Foundation.NSBundle
 import platform.UIKit.UIViewController
 import kotlin.experimental.ExperimentalNativeApi
+import kotlin.native.Platform
 import kotlin.native.setUnhandledExceptionHook
 import kotlin.time.Clock
 import kotlin.time.ExperimentalTime
@@ -92,14 +95,24 @@ object PicmorrowIos {
         flagReader: IosRemoteFlagReader,
     ) {
         reportUncaughtKotlinExceptions(crashReporter)
+        setVersionKeys(crashReporter)
         startWith(
             module {
-                single<AnalyticsTracker> { analytics }
+                single<AnalyticsTracker> { BreadcrumbAnalyticsTracker(analytics, crashReporter) }
                 single<CrashReporter> { crashReporter }
                 single<PerformanceMonitor> { performanceMonitor }
                 single<FeatureFlags> { IosFeatureFlags(flagReader) }
             },
         )
+    }
+
+    /** Every Crashlytics report says which build it came from, as on Android. */
+    @OptIn(ExperimentalNativeApi::class)
+    private fun setVersionKeys(crashReporter: CrashReporter) {
+        val version = bundleVersion()
+        crashReporter.setCustomKey(CrashKeys.VersionName, version.name)
+        crashReporter.setCustomKey(CrashKeys.VersionCode, version.code.toString())
+        crashReporter.setCustomKey(CrashKeys.BuildType, if (Platform.isDebugBinary) "debug" else "release")
     }
 
     /**

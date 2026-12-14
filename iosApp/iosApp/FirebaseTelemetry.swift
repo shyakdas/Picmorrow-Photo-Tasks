@@ -89,6 +89,11 @@ final class FirebaseCrashReporter: CrashReporter {
         Crashlytics.crashlytics().record(exceptionModel: model)
     }
 
+    /// The current screen, the last event and the like, attached to every later report.
+    func setCustomKey(key: String, value: String) {
+        Crashlytics.crashlytics().setCustomValue(value, forKey: key)
+    }
+
     func setCollectionEnabled(enabled: Bool) {
         Crashlytics.crashlytics().setCrashlyticsCollectionEnabled(enabled)
     }

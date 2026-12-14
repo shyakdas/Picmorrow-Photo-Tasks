@@ -1,6 +1,8 @@
 package com.picmorrow.feature.phototasks.data.reminder
 
 import co.touchlab.kermit.Logger
+import com.picmorrow.core.crash.CrashReporter
+import com.picmorrow.core.crash.NoOpCrashReporter
 import com.picmorrow.feature.phototasks.data.local.PhotoTaskDao
 import com.picmorrow.feature.phototasks.domain.reminder.TaskReminderScheduler
 import kotlinx.coroutines.CancellationException
@@ -16,6 +18,7 @@ import kotlinx.coroutines.launch
 class TaskReminderRescheduler(
     private val dao: PhotoTaskDao,
     private val scheduler: TaskReminderScheduler,
+    private val crashReporter: CrashReporter = NoOpCrashReporter,
     private val nowMillis: () -> Long,
 ) {
     suspend fun rescheduleAll() {
@@ -33,6 +36,7 @@ class TaskReminderRescheduler(
             throw exception
         } catch (exception: Exception) {
             Logger.withTag("TaskReminderRescheduler").e(exception) { "Could not set reminders again" }
+            crashReporter.recordNonFatal(exception)
         } finally {
             onDone()
         }

@@ -8,6 +8,7 @@ import com.google.firebase.perf.FirebasePerformance
 import com.google.firebase.remoteconfig.FirebaseRemoteConfig
 import com.picmorrow.BuildConfig
 import com.picmorrow.core.analytics.AnalyticsTracker
+import com.picmorrow.core.analytics.BreadcrumbAnalyticsTracker
 import com.picmorrow.core.config.FeatureFlags
 import com.picmorrow.core.crash.CrashReporter
 import com.picmorrow.core.firebase.FirebaseAnalyticsTracker
@@ -56,7 +57,14 @@ private const val ReleaseRemoteConfigFetchIntervalSeconds = 12L * 60 * 60
  * picmorrow-prod, through the google-services.json in `src/debug` and `src/release`.
  */
 internal val firebaseModule = module {
-    single<AnalyticsTracker> { FirebaseAnalyticsTracker(FirebaseAnalytics.getInstance(androidContext())) }
+    // Every event and screen view goes through BreadcrumbAnalyticsTracker, which also gives Crashlytics
+    // the current screen and last event.
+    single<AnalyticsTracker> {
+        BreadcrumbAnalyticsTracker(
+            delegate = FirebaseAnalyticsTracker(FirebaseAnalytics.getInstance(androidContext())),
+            crashReporter = get(),
+        )
+    }
     single<CrashReporter> { FirebaseCrashReporter(FirebaseCrashlytics.getInstance()) }
     single<PerformanceMonitor> { FirebasePerformanceMonitor(FirebasePerformance.getInstance()) }
     single<FeatureFlags> {
@@ -82,6 +90,7 @@ internal val reminderNotificationModule = module {
             scope = CoroutineScope(SupervisorJob() + Dispatchers.IO),
             nowMillis = System::currentTimeMillis,
             analytics = get(),
+            crashReporter = get(),
         )
     }
 }
@@ -99,8 +108,17 @@ val appModule = module {
     single(ReminderScopeQualifier) { CoroutineScope(SupervisorJob() + Dispatchers.IO) }
     single<TaskReminderScheduler> { AndroidTaskReminderScheduler(androidContext()) }
     singleOf(::TaskReminderDelivery)
-    single { TaskReminderAlarmHandler(delivery = get(), scope = get(ReminderScopeQualifier)) }
-    single { TaskReminderRescheduler(dao = get(), scheduler = get(), nowMillis = System::currentTimeMillis) }
+    single {
+        TaskReminderAlarmHandler(delivery = get(), scope = get(ReminderScopeQualifier), crashReporter = get())
+    }
+    single {
+        TaskReminderRescheduler(
+            dao = get(),
+            scheduler = get(),
+            crashReporter = get(),
+            nowMillis = System::currentTimeMillis,
+        )
+    }
 
     single<TaskPhotoStorage> { AndroidTaskPhotoStorage(androidContext()) }
     single<PhotoTextReader> { MlKitPhotoTextReader(androidContext()) }

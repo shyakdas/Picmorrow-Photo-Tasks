@@ -3,6 +3,8 @@ package com.picmorrow.feature.settings.presentation
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import co.touchlab.kermit.Logger
+import com.picmorrow.core.crash.CrashReporter
+import com.picmorrow.core.crash.NoOpCrashReporter
 import com.picmorrow.core.privacy.TelemetryConsent
 import com.picmorrow.feature.settings.domain.model.DataSharing
 import com.picmorrow.feature.settings.domain.repository.DataSharingRepository
@@ -17,6 +19,7 @@ import kotlinx.coroutines.launch
 class PrivacySettingsViewModel(
     private val repository: DataSharingRepository,
     private val consent: TelemetryConsent,
+    private val crashReporter: CrashReporter = NoOpCrashReporter,
 ) : ViewModel() {
     val dataSharing: StateFlow<DataSharing> =
         repository.dataSharing.stateIn(
@@ -40,6 +43,7 @@ class PrivacySettingsViewModel(
             } catch (exception: Exception) {
                 // The switch flips back on its own, because it shows the stored value.
                 Logger.withTag(LogTag).e(exception) { "Could not save the data sharing choice" }
+                crashReporter.recordNonFatal(exception)
             }
         }
     }

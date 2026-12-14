@@ -10,5 +10,11 @@ interface CrashReporter {
 
     fun recordNonFatal(throwable: Throwable)
 
+    /**
+     * Attaches a key and value to every later crash and non-fatal report, such as the screen that was
+     * open. Values are fixed words or versions, never photo text, titles or notes.
+     */
+    fun setCustomKey(key: String, value: String) = Unit
+
     fun setCollectionEnabled(enabled: Boolean)
 }

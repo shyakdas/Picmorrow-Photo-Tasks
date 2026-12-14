@@ -3,6 +3,7 @@ package com.picmorrow.feature.widget
 import android.content.Context
 import android.util.Log
 import androidx.glance.appwidget.updateAll
+import com.picmorrow.core.crash.CrashReporter
 import com.picmorrow.feature.widget.domain.ObserveNextReminderUseCase
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -16,6 +17,7 @@ internal class NextReminderWidgetUpdater(
     private val context: Context,
     private val observeNextReminder: ObserveNextReminderUseCase,
     private val scope: CoroutineScope,
+    private val crashReporter: CrashReporter,
 ) {
     @Suppress("TooGenericExceptionCaught")
     fun start() {
@@ -28,6 +30,7 @@ internal class NextReminderWidgetUpdater(
                     throw exception
                 } catch (exception: Exception) {
                     Log.w(LogTag, "Could not update the next reminder widget", exception)
+                    crashReporter.recordNonFatal(exception)
                 }
             }
         }

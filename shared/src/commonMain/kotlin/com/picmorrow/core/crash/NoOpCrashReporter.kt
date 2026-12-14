@@ -6,5 +6,7 @@ object NoOpCrashReporter : CrashReporter {
 
     override fun recordNonFatal(throwable: Throwable) = Unit
 
+    override fun setCustomKey(key: String, value: String) = Unit
+
     override fun setCollectionEnabled(enabled: Boolean) = Unit
 }

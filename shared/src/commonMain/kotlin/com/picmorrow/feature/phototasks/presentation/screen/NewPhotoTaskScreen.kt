@@ -30,6 +30,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.picmorrow.core.analytics.AnalyticsEvent
+import com.picmorrow.core.analytics.LocalAnalyticsTracker
+import com.picmorrow.core.analytics.LogSheetOpened
 import com.picmorrow.feature.phototasks.domain.model.PhotoTaskDraft
 import com.picmorrow.feature.phototasks.domain.reading.PhotoDeadline
 import com.picmorrow.feature.phototasks.domain.reading.reminderAtMillis
@@ -91,6 +94,7 @@ fun NewPhotoTaskScreen(
     var readingRevealed by rememberSaveable { mutableStateOf(false) }
     var suggestionApplied by rememberSaveable { mutableStateOf(false) }
     var spotLabel by rememberSaveable { mutableStateOf<String?>(null) }
+    val analytics = LocalAnalyticsTracker.current
     val animateTyping = motionEnabled()
 
     // Once the overlay has shown where the text came from, the suggestion types itself into any
@@ -174,6 +178,7 @@ fun NewPhotoTaskScreen(
                         selectedCategory = currentCategory,
                         colors = colors,
                         onCategorySelected = {
+                            analytics.logEvent(AnalyticsEvent.TaskCategoryChanged(it.name))
                             currentCategory = it
                             onFormChanged()
                         },
@@ -200,6 +205,7 @@ fun NewPhotoTaskScreen(
                         spotLabel = spotLabelFor(spotLabel, currentCategory),
                         colors = colors,
                         onRemove = {
+                            analytics.logEvent(AnalyticsEvent.ParkingSpotRemoved)
                             spotLabel = null
                             onFormChanged()
                         },
@@ -220,6 +226,7 @@ fun NewPhotoTaskScreen(
                         reminderAt = deadlineReminderAt,
                         colors = colors,
                         onPick = { pickedAt ->
+                            analytics.logEvent(AnalyticsEvent.ReminderSet(AnalyticsEvent.ReminderChoice.Deadline))
                             haptics.tick()
                             reminderAtMillis = pickedAt
                             onFormChanged()
@@ -274,6 +281,7 @@ fun NewPhotoTaskScreen(
                 showDateTimePicker = true
             },
             onRemove = {
+                analytics.logEvent(AnalyticsEvent.ReminderRemoved)
                 reminderAtMillis = null
                 onFormChanged()
                 showReminderSheet = false
@@ -282,9 +290,11 @@ fun NewPhotoTaskScreen(
     }
 
     if (showDateTimePicker) {
+        LogSheetOpened(AnalyticsEvent.Sheet.ReminderDateTime)
         ReminderDateTimePicker(
             currentReminderMillis = reminderAtMillis,
             onSelected = {
+                analytics.logEvent(AnalyticsEvent.ReminderSet(AnalyticsEvent.ReminderChoice.Custom))
                 reminderAtMillis = it
                 onFormChanged()
                 showDateTimePicker = false

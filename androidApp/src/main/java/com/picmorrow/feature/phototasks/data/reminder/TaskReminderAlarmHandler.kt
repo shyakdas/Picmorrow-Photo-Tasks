@@ -1,6 +1,8 @@
 package com.picmorrow.feature.phototasks.data.reminder
 
 import android.util.Log
+import com.picmorrow.core.crash.CrashReporter
+import com.picmorrow.core.crash.NoOpCrashReporter
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
@@ -13,6 +15,7 @@ import kotlinx.coroutines.launch
 class TaskReminderAlarmHandler(
     private val delivery: TaskReminderDelivery,
     private val scope: CoroutineScope,
+    private val crashReporter: CrashReporter = NoOpCrashReporter,
 ) {
     @Suppress("TooGenericExceptionCaught")
     fun handle(action: String?, taskId: Long, reminderAtMillis: Long, onDone: () -> Unit) {
@@ -28,6 +31,7 @@ class TaskReminderAlarmHandler(
                 throw exception
             } catch (exception: Exception) {
                 Log.e(TAG, "Could not show the reminder for task $taskId", exception)
+                crashReporter.recordNonFatal(exception)
             } finally {
                 onDone()
             }

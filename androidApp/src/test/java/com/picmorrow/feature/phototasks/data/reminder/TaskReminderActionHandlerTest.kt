@@ -3,6 +3,7 @@ package com.picmorrow.feature.phototasks.data.reminder
 import android.util.Log
 import com.picmorrow.core.analytics.AnalyticsEvent
 import com.picmorrow.core.analytics.AnalyticsTracker
+import com.picmorrow.core.crash.CrashReporter
 import com.picmorrow.feature.phototasks.domain.model.PhotoTask
 import com.picmorrow.feature.phototasks.domain.repository.PhotoTaskListingRepository
 import kotlinx.coroutines.flow.Flow
@@ -30,12 +31,23 @@ class TaskReminderActionHandlerTest {
 
         override fun setCollectionEnabled(enabled: Boolean) = Unit
     }
+    private val nonFatals = mutableListOf<Throwable>()
+    private val crashReporter = object : CrashReporter {
+        override fun log(message: String) = Unit
+
+        override fun recordNonFatal(throwable: Throwable) {
+            nonFatals += throwable
+        }
+
+        override fun setCollectionEnabled(enabled: Boolean) = Unit
+    }
     private val handler = TaskReminderActionHandler(
         repository = repository,
         notificationCanceller = { taskId -> cancelled += taskId },
         scope = scope,
         nowMillis = { Now },
         analytics = analytics,
+        crashReporter = crashReporter,
     )
 
     @Test
@@ -74,7 +86,8 @@ class TaskReminderActionHandlerTest {
     @Test
     fun aFailedCompletionKeepsTheNotificationAndStillFinishes() = scope.runTest {
         Mockito.mockStatic(Log::class.java).use {
-            repository.failure = IllegalStateException("Database closed")
+            val error = IllegalStateException("Database closed")
+            repository.failure = error
             var done = 0
 
             handler.handle(TaskReminderActionHandler.ActionComplete, TaskId) { done++ }
@@ -82,7 +95,8 @@ class TaskReminderActionHandlerTest {
 
             assertTrue(cancelled.isEmpty())
             assertEquals(1, done)
-            assertTrue(events.isEmpty())
+            assertEquals(listOf<AnalyticsEvent>(AnalyticsEvent.TaskCompleteFailed(reason = "failed")), events)
+            assertEquals(listOf<Throwable>(error), nonFatals)
         }
     }
 

@@ -7,7 +7,7 @@ package com.picmorrow.core.analytics
  *
  * The onboarding funnel, in order: [OnboardingStarted], [OnboardingChapterViewed],
  * [OnboardingStoryCompleted], [OnboardingChoice], [CameraOpened], [PhotoCaptured], [TaskCreated].
- * Screen views come on top of these from the navigation host.
+ * Screen views come on top of these from the navigation host, plus one for each Home tab.
  */
 sealed class AnalyticsEvent(val name: String, val params: Map<String, String> = emptyMap()) {
     // Onboarding
@@ -98,6 +98,19 @@ sealed class AnalyticsEvent(val name: String, val params: Map<String, String> = 
         ),
     )
 
+    /** The category was changed on the New task form. */
+    data class TaskCategoryChanged(val category: String) :
+        AnalyticsEvent("task_category_changed", mapOf("category" to category))
+
+    /** A reminder time was picked on the New task form. [choice] says how (see [ReminderChoice]). */
+    data class ReminderSet(val choice: ReminderChoice) :
+        AnalyticsEvent("reminder_set", mapOf("choice" to choice.value))
+
+    data object ReminderRemoved : AnalyticsEvent("reminder_removed")
+
+    /** The parking spot read from the photo was removed from the New task form. */
+    data object ParkingSpotRemoved : AnalyticsEvent("parking_spot_removed")
+
     data object TaskTitleMissing : AnalyticsEvent("task_title_missing")
 
     data object TaskSaveFailed : AnalyticsEvent("task_save_failed")
@@ -135,6 +148,19 @@ sealed class AnalyticsEvent(val name: String, val params: Map<String, String> = 
 
     data object SettingsOpened : AnalyticsEvent("settings_opened")
 
+    /** The category filter above the active list changed; `all` when it was cleared. */
+    data class TaskFilterChanged(val category: String?) :
+        AnalyticsEvent("task_filter_changed", mapOf("category" to (category ?: AllCategories)))
+
+    /** The list layout toggle in the Home header: `cards` or `wall`. */
+    data class TaskLayoutChanged(val layout: String) :
+        AnalyticsEvent("task_layout_changed", mapOf("layout" to layout))
+
+    // Sheets
+
+    /** A bottom sheet or picker opened. Sheets with their own event (AI intro) are not repeated here. */
+    data class SheetOpened(val sheet: Sheet) : AnalyticsEvent("sheet_opened", mapOf("sheet" to sheet.value))
+
     // Reminders and notifications
 
     data class NotificationPermissionResult(val granted: Boolean) :
@@ -155,6 +181,16 @@ sealed class AnalyticsEvent(val name: String, val params: Map<String, String> = 
     data object NotificationSettingsOpened : AnalyticsEvent("notification_settings_opened")
 
     data object CameraShortcutRequested : AnalyticsEvent("camera_shortcut_requested")
+
+    data object AboutOpened : AnalyticsEvent("about_opened")
+
+    /** The in-app privacy policy opened, from Settings or About. */
+    data class PrivacyPolicyOpened(val source: Source) :
+        AnalyticsEvent("privacy_policy_opened", mapOf("source" to source.value))
+
+    /** A web page outside the app opened from [source] (About or the privacy policy). */
+    data class ExternalLinkOpened(val link: Link, val source: Source) :
+        AnalyticsEvent("external_link_opened", mapOf("link" to link.value, "source" to source.value))
 
     // App updates
 
@@ -200,6 +236,35 @@ sealed class AnalyticsEvent(val name: String, val params: Map<String, String> = 
         Home("home"),
         Details("details"),
         Notification("notification"),
+        Settings("settings"),
+        About("about"),
+        PrivacyPolicy("privacy_policy"),
+    }
+
+    /** Bottom sheets and pickers, for [SheetOpened]. */
+    enum class Sheet(val value: String) {
+        Reminder("reminder"),
+        ReminderDateTime("reminder_date_time"),
+        Theme("theme"),
+        TaskCompletion("task_completion"),
+        TaskShare("task_share"),
+    }
+
+    /** How a reminder time was picked: a preset, the date and time picker, or the photo's deadline. */
+    enum class ReminderChoice(val value: String) {
+        InOneHour("in_one_hour"),
+        ThisEvening("this_evening"),
+        TomorrowMorning("tomorrow_morning"),
+        Custom("custom"),
+        Deadline("deadline"),
+    }
+
+    /** Pages outside the app, for [ExternalLinkOpened]. */
+    enum class Link(val value: String) {
+        Support("support"),
+        SourceCode("source_code"),
+        License("license"),
+        PrivacyPolicyWeb("privacy_policy_web"),
     }
 
     enum class SuggestionSource(val value: String) {
@@ -215,6 +280,7 @@ sealed class AnalyticsEvent(val name: String, val params: Map<String, String> = 
 
     private companion object {
         const val NoCategory = "none"
+        const val AllCategories = "all"
         const val FewLines = 5
         const val SomeLines = 20
 

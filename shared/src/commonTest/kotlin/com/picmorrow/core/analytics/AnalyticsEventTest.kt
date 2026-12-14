@@ -1,6 +1,9 @@
 package com.picmorrow.core.analytics
 
 import com.picmorrow.feature.camera.presentation.model.CameraPermissionState
+import com.picmorrow.feature.home.presentation.model.HomeTab
+import com.picmorrow.feature.phototasks.presentation.model.ReminderPreset
+import com.picmorrow.feature.phototasks.presentation.model.analyticsChoice
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -50,6 +53,18 @@ class AnalyticsEventTest {
             AnalyticsEvent.AnnouncementLinkOpened("outage-2027-01"),
             AnalyticsEvent.AnnouncementDismissed("x".repeat(200)),
             AnalyticsEvent.ExperimentExposure("home_empty_state", "control"),
+            AnalyticsEvent.ReviewPromptRequested(3),
+            AnalyticsEvent.TaskShared("Buy"),
+            AnalyticsEvent.TaskCategoryChanged("Parking"),
+            AnalyticsEvent.ReminderSet(AnalyticsEvent.ReminderChoice.Custom),
+            AnalyticsEvent.ReminderRemoved,
+            AnalyticsEvent.ParkingSpotRemoved,
+            AnalyticsEvent.TaskFilterChanged(null),
+            AnalyticsEvent.TaskLayoutChanged("wall"),
+            AnalyticsEvent.SheetOpened(AnalyticsEvent.Sheet.Theme),
+            AnalyticsEvent.AboutOpened,
+            AnalyticsEvent.PrivacyPolicyOpened(AnalyticsEvent.Source.Settings),
+            AnalyticsEvent.ExternalLinkOpened(AnalyticsEvent.Link.SourceCode, AnalyticsEvent.Source.About),
         )
 
     @Test
@@ -123,6 +138,48 @@ class AnalyticsEventTest {
             listOf("granted", "requestable", "denied", "permanently_denied"),
             CameraPermissionState.entries.map { it.analyticsValue },
         )
+    }
+
+    @Test
+    fun fixedWordsAreSnakeCase() {
+        val words = AnalyticsEvent.Source.entries.map { it.value } +
+            AnalyticsEvent.Sheet.entries.map { it.value } +
+            AnalyticsEvent.ReminderChoice.entries.map { it.value } +
+            AnalyticsEvent.Link.entries.map { it.value }
+
+        words.forEach { assertTrue(it.matches(FirebaseNamePattern), "not snake_case: $it") }
+    }
+
+    @Test
+    fun newScreenAndActionEventsCarryTheirDetails() {
+        assertEquals(mapOf("category" to "all"), AnalyticsEvent.TaskFilterChanged(null).params)
+        assertEquals(mapOf("category" to "Buy"), AnalyticsEvent.TaskFilterChanged("Buy").params)
+        assertEquals(mapOf("sheet" to "task_share"), AnalyticsEvent.SheetOpened(AnalyticsEvent.Sheet.TaskShare).params)
+        assertEquals(
+            mapOf("choice" to "deadline"),
+            AnalyticsEvent.ReminderSet(AnalyticsEvent.ReminderChoice.Deadline).params,
+        )
+        assertEquals(
+            mapOf("link" to "license", "source" to "about"),
+            AnalyticsEvent.ExternalLinkOpened(AnalyticsEvent.Link.License, AnalyticsEvent.Source.About).params,
+        )
+        assertEquals(
+            mapOf("source" to "about"),
+            AnalyticsEvent.PrivacyPolicyOpened(AnalyticsEvent.Source.About).params,
+        )
+    }
+
+    @Test
+    fun reminderPresetsMapToTheirChoice() {
+        assertEquals(
+            listOf("in_one_hour", "this_evening", "tomorrow_morning"),
+            ReminderPreset.entries.map { it.analyticsChoice.value },
+        )
+    }
+
+    @Test
+    fun homeTabsHaveScreenNames() {
+        assertEquals(listOf("home", "completed"), HomeTab.entries.map { it.screenName })
     }
 
     @Test

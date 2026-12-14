@@ -72,7 +72,7 @@ val sharedDataModule = module {
     factory { ObserveNextReminderUseCase(get()) }
     factoryOf(::TelemetryConsent)
     // The platform module provides ReviewPrompter (Play in-app review / StoreKit).
-    factory<ReviewMoments> { AskForReviewUseCase(get(), get(), get(), get()) }
+    factory<ReviewMoments> { AskForReviewUseCase(get(), get(), get(), get(), crashReporter = get()) }
 }
 
 /** Database, settings DataStore and [com.picmorrow.feature.phototasks.domain.photo.PhotoFileChecker]. */
