@@ -7,7 +7,13 @@ task titles, notes and file paths are never sent.
 
 Firebase also records `first_open`, `session_start`, `user_engagement` and `app_update` by itself.
 The navigation host adds a `screen_view` for every screen, named by its route (`welcome`, `home`,
-`camera`, `new-photo-task`, `task-detail`, `settings`, `about`, `privacy-policy`).
+`camera`, `new-photo-task`, `task-detail`, `settings`, `about`, `privacy-policy`). Switching tabs on
+Home adds one more: `home` for the active list and `completed` for the done list.
+
+Events from ViewModels go through the `AnalyticsTracker` that Koin provides. Actions whose state
+only lives in a composable (filters, sheets, links) use `LocalAnalyticsTracker`, which the
+navigation host provides with the same tracker (previews and Paparazzi get a no-op one). Turning
+off "Share usage data" in Settings > Privacy stops all of it.
 
 ## Onboarding funnel
 
@@ -41,6 +47,9 @@ Analytics > Custom definitions (event-scoped).
 | | `camera_closed` | |
 | New task | `photo_text_read` | `result`: found / nothing / error, `lines`: 0 / 1-5 / 6-20 / 21+, `suggested_category`, `deadline_found`, `suggestion_source`: text / image / none (where the suggested title came from: the photo's text, what the photo shows, or no suggestion) |
 | | `task_created` | `category`, `ai_suggested`, `ai_title_kept`, `has_reminder`, `has_notes`, `deadline_suggested` |
+| | `task_category_changed` | `category` (picked by hand on the form) |
+| | `reminder_set` | `choice`: in_one_hour / this_evening / tomorrow_morning / custom / deadline |
+| | `reminder_removed`, `parking_spot_removed` | |
 | | `task_title_missing` | |
 | | `task_save_failed` | |
 | | `task_discarded` | `action`: cancel / retake |
@@ -51,12 +60,17 @@ Analytics > Custom definitions (event-scoped).
 | | `task_shared` | `category` (the card was handed to the share sheet) |
 | Home | `ai_intro_shown` | `trigger`: auto / badge |
 | | `ai_intro_dismissed`, `settings_opened` | |
+| | `task_filter_changed` | `category`, or `all` when the filter is cleared |
+| | `task_layout_changed` | `layout`: cards / wall |
+| Sheets | `sheet_opened` | `sheet`: reminder / reminder_date_time / theme / task_completion / task_share |
 | Reminders | `notification_permission_result` | `granted` (only when the system prompt was shown) |
 | | `reminder_shown` | Android only (iOS shows reminders without the app) |
 | | `reminder_done_from_notification` | |
 | | `deep_link_opened` | `screen`: task-detail (reminder tap) / camera (shortcut) |
 | Settings | `theme_changed` | `mode`: system / light / dark |
-| | `notification_settings_opened`, `camera_shortcut_requested` | |
+| | `notification_settings_opened`, `camera_shortcut_requested`, `about_opened` | |
+| | `privacy_policy_opened` | `source`: settings / about |
+| | `external_link_opened` | `link`: support / source_code / license / privacy_policy_web, `source`: about / privacy_policy |
 | Updates | `force_update_shown`, `force_update_tapped` | |
 | | `soft_update_shown`, `soft_update_accepted`, `soft_update_later`, `soft_update_restarted` | |
 | Announcements | `announcement_shown`, `announcement_link_opened`, `announcement_dismissed` | `announcement_id`: the Remote Config `announcement_id` |
@@ -71,3 +85,38 @@ ViewModel where possible so a test can check it with `RecordingAnalyticsTracker`
 
 To watch events live while testing a debug build: `adb shell setprop debug.firebase.analytics.app
 com.picmorrow.debug`, then open Firebase console > Analytics > DebugView.
+
+The privacy switches themselves are not logged, since turning off usage data has to stop analytics
+at once.
+
+## Crashlytics
+
+Crashes are reported on their own. Errors the app catches and recovers from are reported as
+non-fatals through `CrashReporter.recordNonFatal`: saving or completing or deleting a task, reading
+photo text, taking a photo, reminders (showing, rescheduling, marking done), the widget, the review
+prompt, privacy settings and announcement dismissals. Expected outcomes are left out: a refused
+gallery or notification permission, and Remote Config refreshes that fail offline.
+
+Every report carries these custom keys:
+
+| Key | Value |
+| --- | --- |
+| `screen` | the last screen shown (same names as `screen_view`) |
+| `last_event` | the last analytics event logged |
+| `version_name`, `version_code`, `build_type` | set at start-up (Android and iOS) |
+
+Each screen change is also left as a breadcrumb log (`screen: home`). Event parameters never go to
+Crashlytics. Turning off "Share crash reports" in Settings > Privacy stops all of it.
+
+Release builds upload their R8 mapping file when the real Firebase config is present, so stack
+traces are readable.
+
+To check it on a debug build (picmorrow-dev):
+
+```
+adb shell am broadcast -a com.picmorrow.debug.TEST_NON_FATAL -p com.picmorrow.debug
+adb shell am broadcast -a com.picmorrow.debug.TEST_CRASH -p com.picmorrow.debug
+```
+
+Open the app again after the crash so the report uploads, then look in Firebase console >
+Crashlytics. On iOS, run with the launch argument `-PicmorrowTestCrash`.

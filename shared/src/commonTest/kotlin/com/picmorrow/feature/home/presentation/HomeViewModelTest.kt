@@ -2,6 +2,7 @@ package com.picmorrow.feature.home.presentation
 
 import com.picmorrow.core.analytics.AnalyticsEvent
 import com.picmorrow.core.analytics.RecordingAnalyticsTracker
+import com.picmorrow.core.crash.RecordingCrashReporter
 import com.picmorrow.feature.home.domain.repository.AiIntroRepository
 import com.picmorrow.feature.phototasks.domain.model.PhotoTask
 import com.picmorrow.feature.phototasks.domain.model.TaskCategory
@@ -165,15 +166,37 @@ class HomeViewModelTest {
     }
 
     @Test
-    fun failedCompletionIsNotLogged() = runTest(dispatcher) {
+    fun failedCompletionIsLoggedAsFailureAndReportedToCrashlytics() = runTest(dispatcher) {
         val analytics = RecordingAnalyticsTracker()
-        val repository = FakeListingRepository(completionError = IllegalStateException("Database unavailable"))
-        val viewModel = HomeViewModel(repository, FakeAiIntroRepository(seen = true), analytics)
+        val crashReporter = RecordingCrashReporter()
+        val error = IllegalStateException("Database unavailable")
+        val viewModel = HomeViewModel(
+            FakeListingRepository(completionError = error),
+            FakeAiIntroRepository(seen = true),
+            analytics,
+            crashReporter = crashReporter,
+        )
 
         viewModel.complete(7)
         advanceUntilIdle()
 
-        assertTrue(analytics.events.isEmpty())
+        assertEquals(listOf<AnalyticsEvent>(AnalyticsEvent.TaskCompleteFailed(reason = "failed")), analytics.events)
+        assertEquals(listOf<Throwable>(error), crashReporter.nonFatals)
+    }
+
+    @Test
+    fun unreadableAiFlagIsReportedToCrashlytics() = runTest(dispatcher) {
+        val crashReporter = RecordingCrashReporter()
+        val error = IllegalStateException("Corrupt settings")
+        HomeViewModel(
+            FakeListingRepository(),
+            FakeAiIntroRepository(seen = false, readError = error),
+            crashReporter = crashReporter,
+        )
+
+        advanceUntilIdle()
+
+        assertEquals(listOf<Throwable>(error), crashReporter.nonFatals)
     }
 
     @Test

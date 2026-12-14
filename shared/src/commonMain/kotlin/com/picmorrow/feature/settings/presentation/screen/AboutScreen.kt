@@ -40,6 +40,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.picmorrow.core.analytics.AnalyticsEvent
+import com.picmorrow.core.analytics.LocalAnalyticsTracker
 import com.picmorrow.core.common.AppLinks
 import com.picmorrow.core.common.LocalAppVersion
 import com.picmorrow.resources.Res
@@ -65,6 +67,11 @@ fun AboutScreen(
     modifier: Modifier = Modifier,
 ) {
     val uriHandler = LocalUriHandler.current
+    val analytics = LocalAnalyticsTracker.current
+    val openLink: (AnalyticsEvent.Link, String) -> Unit = { link, url ->
+        analytics.logEvent(AnalyticsEvent.ExternalLinkOpened(link, AnalyticsEvent.Source.About))
+        uriHandler.openUri(url)
+    }
 
     Surface(modifier = modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
@@ -138,17 +145,17 @@ fun AboutScreen(
                     AboutLinkRow(
                         title = stringResource(Res.string.about_support),
                         icon = Icons.Outlined.SupportAgent,
-                        onClick = { uriHandler.openUri(AppLinks.Support) },
+                        onClick = { openLink(AnalyticsEvent.Link.Support, AppLinks.Support) },
                     )
                     AboutLinkRow(
                         title = stringResource(Res.string.about_source_code),
                         icon = Icons.Outlined.Code,
-                        onClick = { uriHandler.openUri(AppLinks.SourceCode) },
+                        onClick = { openLink(AnalyticsEvent.Link.SourceCode, AppLinks.SourceCode) },
                     )
                     AboutLinkRow(
                         title = stringResource(Res.string.about_license),
                         icon = Icons.Outlined.Description,
-                        onClick = { uriHandler.openUri(AppLinks.License) },
+                        onClick = { openLink(AnalyticsEvent.Link.License, AppLinks.License) },
                     )
                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                     Spacer(Modifier.height(24.dp))

@@ -3,6 +3,8 @@ package com.picmorrow.di
 import android.content.Context
 import com.picmorrow.core.analytics.AnalyticsTracker
 import com.picmorrow.core.analytics.NoOpAnalyticsTracker
+import com.picmorrow.core.crash.CrashReporter
+import com.picmorrow.core.crash.NoOpCrashReporter
 import com.picmorrow.feature.phototasks.data.reminder.TaskReminderActionHandler
 import com.picmorrow.feature.phototasks.data.reminder.TaskReminderNotificationCanceller
 import com.picmorrow.feature.phototasks.data.reminder.TaskReminderNotificationPublisher
@@ -35,6 +37,7 @@ class ReminderNotificationModuleTest {
                 module {
                     single<PhotoTaskListingRepository> { EmptyListingRepository }
                     single<AnalyticsTracker> { NoOpAnalyticsTracker }
+                    single<CrashReporter> { NoOpCrashReporter }
                 },
             )
         }.koin

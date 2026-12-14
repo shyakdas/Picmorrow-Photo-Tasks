@@ -2,6 +2,8 @@ package com.picmorrow.feature.camera.presentation
 
 import com.picmorrow.core.analytics.AnalyticsEvent
 import com.picmorrow.core.analytics.RecordingAnalyticsTracker
+import com.picmorrow.core.crash.RecordingCrashReporter
+import com.picmorrow.feature.camera.platform.PhotoCaptureException
 import com.picmorrow.feature.phototasks.presentation.common.model.PhotoTaskCategory
 import com.picmorrow.resources.Res
 import com.picmorrow.resources.camera_photo_failed
@@ -24,7 +26,7 @@ class CameraViewModelTest {
         viewModel.selectCategory(PhotoTaskCategory.Buy)
         viewModel.onPhotoCaptured()
         viewModel.selectCategory(PhotoTaskCategory.Buy)
-        viewModel.onPhotoCaptureFailed()
+        viewModel.onPhotoCaptureFailed(PhotoCaptureException("test"))
 
         assertEquals(
             listOf<AnalyticsEvent>(
@@ -73,12 +75,22 @@ class CameraViewModelTest {
     }
 
     @Test
+    fun captureFailure_isReportedToCrashlyticsAsNonFatal() {
+        val crashReporter = RecordingCrashReporter()
+        val error = PhotoCaptureException("camera closed")
+
+        CameraViewModel(crashReporter = crashReporter).onPhotoCaptureFailed(error)
+
+        assertEquals(listOf<Throwable>(error), crashReporter.nonFatals)
+    }
+
+    @Test
     fun captureCallbacks_updateCaptureStatus() {
         viewModel.onPhotoCaptured()
 
         assertEquals(Res.string.camera_photo_saved, viewModel.uiState.value.captureStatusRes)
 
-        viewModel.onPhotoCaptureFailed()
+        viewModel.onPhotoCaptureFailed(PhotoCaptureException("test"))
 
         assertEquals(Res.string.camera_photo_failed, viewModel.uiState.value.captureStatusRes)
     }

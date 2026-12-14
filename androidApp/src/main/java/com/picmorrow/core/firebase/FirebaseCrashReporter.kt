@@ -13,6 +13,10 @@ class FirebaseCrashReporter(private val crashlytics: FirebaseCrashlytics) : Cras
         crashlytics.recordException(throwable)
     }
 
+    override fun setCustomKey(key: String, value: String) {
+        crashlytics.setCustomKey(key, value)
+    }
+
     override fun setCollectionEnabled(enabled: Boolean) {
         crashlytics.isCrashlyticsCollectionEnabled = enabled
     }

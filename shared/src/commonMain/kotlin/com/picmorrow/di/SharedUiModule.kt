@@ -23,5 +23,7 @@ val sharedUiModule = module {
     viewModelOf(::CameraViewModel)
     viewModelOf(::SoftUpdateViewModel)
     viewModelOf(::AnnouncementViewModel)
-    viewModel { (taskId: Long) -> TaskDetailsViewModel(taskId, get(), get(), analytics = get(), reviewMoments = get()) }
+    viewModel { (taskId: Long) ->
+        TaskDetailsViewModel(taskId, get(), get(), analytics = get(), reviewMoments = get(), crashReporter = get())
+    }
 }

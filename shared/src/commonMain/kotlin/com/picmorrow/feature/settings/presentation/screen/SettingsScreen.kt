@@ -66,6 +66,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.lerp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
+import com.picmorrow.core.analytics.AnalyticsEvent
+import com.picmorrow.core.analytics.LogSheetOpened
 import com.picmorrow.feature.phototasks.presentation.common.model.PhotoTaskCategory
 import com.picmorrow.feature.phototasks.presentation.common.model.gradientBrush
 import com.picmorrow.feature.settings.domain.model.AppThemeMode
@@ -263,6 +265,7 @@ fun SettingsScreen(
     }
 
     if (showThemeSheet) {
+        LogSheetOpened(AnalyticsEvent.Sheet.Theme)
         ThemeBottomSheet(
             selectedMode = uiState.selectedThemeMode,
             onDismiss = { showThemeSheet = false },

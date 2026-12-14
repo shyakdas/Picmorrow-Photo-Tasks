@@ -50,6 +50,8 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
+import com.picmorrow.core.analytics.AnalyticsEvent
+import com.picmorrow.core.analytics.LogSheetOpened
 import com.picmorrow.core.common.AppDateFormat
 import com.picmorrow.core.common.formatDate
 import com.picmorrow.feature.phototasks.domain.model.PhotoTask
@@ -138,6 +140,7 @@ fun TaskDetailsScreen(
 
     val content = uiState as? TaskDetailsUiState.Content
     if (showCompletionSheet && content != null && content.task.completedAtMillis == null) {
+        LogSheetOpened(AnalyticsEvent.Sheet.TaskCompletion)
         TaskCompletionBottomSheet(
             isProcessing = content.isCompleting,
             darkTheme = darkTheme,
@@ -148,6 +151,7 @@ fun TaskDetailsScreen(
         )
     }
     if (showShareSheet && content != null && onShareImage != null) {
+        LogSheetOpened(AnalyticsEvent.Sheet.TaskShare)
         TaskShareSheet(
             task = content.task,
             darkTheme = darkTheme,

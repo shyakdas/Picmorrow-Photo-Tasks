@@ -31,6 +31,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.picmorrow.core.analytics.AnalyticsEvent
+import com.picmorrow.core.analytics.LocalAnalyticsTracker
 import com.picmorrow.core.common.AppLinks
 import com.picmorrow.resources.Res
 import com.picmorrow.resources.privacy_changes_body
@@ -68,6 +70,11 @@ fun PrivacyPolicyScreen(
     modifier: Modifier = Modifier,
 ) {
     val uriHandler = LocalUriHandler.current
+    val analytics = LocalAnalyticsTracker.current
+    val openLink: (AnalyticsEvent.Link, String) -> Unit = { link, url ->
+        analytics.logEvent(AnalyticsEvent.ExternalLinkOpened(link, AnalyticsEvent.Source.PrivacyPolicy))
+        uriHandler.openUri(url)
+    }
 
     Surface(modifier = modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
@@ -112,12 +119,12 @@ fun PrivacyPolicyScreen(
                     PrivacyLinkRow(
                         title = stringResource(Res.string.privacy_view_online),
                         icon = Icons.AutoMirrored.Filled.OpenInNew,
-                        onClick = { uriHandler.openUri(AppLinks.PrivacyPolicy) },
+                        onClick = { openLink(AnalyticsEvent.Link.PrivacyPolicyWeb, AppLinks.PrivacyPolicy) },
                     )
                     PrivacyLinkRow(
                         title = stringResource(Res.string.privacy_contact),
                         icon = Icons.Outlined.SupportAgent,
-                        onClick = { uriHandler.openUri(AppLinks.Support) },
+                        onClick = { openLink(AnalyticsEvent.Link.Support, AppLinks.Support) },
                     )
                     Spacer(Modifier.height(32.dp))
                 }

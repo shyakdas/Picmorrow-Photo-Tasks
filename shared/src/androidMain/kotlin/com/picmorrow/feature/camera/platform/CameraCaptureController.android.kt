@@ -42,7 +42,7 @@ private class AndroidCameraCaptureController(
 
     override fun capturePhoto(
         onSaved: (photoPath: String) -> Unit,
-        onError: () -> Unit,
+        onError: (Throwable) -> Unit,
     ) {
         val photoDirectory = File(context.filesDir, PHOTO_DIRECTORY_NAME).apply { mkdirs() }
         val outputFile = File(photoDirectory, "picmorrow-${System.currentTimeMillis()}.jpg")
@@ -57,7 +57,7 @@ private class AndroidCameraCaptureController(
                 }
 
                 override fun onError(exception: ImageCaptureException) {
-                    onError()
+                    onError(exception)
                 }
             },
         )

@@ -45,8 +45,12 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.picmorrow.core.analytics.AnalyticsEvent
+import com.picmorrow.core.analytics.LocalAnalyticsTracker
+import com.picmorrow.core.analytics.LogSheetOpened
 import com.picmorrow.core.common.rememberTimeFormatter
 import com.picmorrow.feature.phototasks.presentation.model.ReminderPreset
+import com.picmorrow.feature.phototasks.presentation.model.analyticsChoice
 import com.picmorrow.feature.phototasks.presentation.model.reminderTime
 import com.picmorrow.resources.Res
 import com.picmorrow.resources.ic_calendar
@@ -82,6 +86,8 @@ fun ReminderBottomSheet(
 ) {
     val openedAt = remember { Clock.System.now() }
     val sheetColor = if (darkTheme) DarkSheetBackground else LightSheetBackground
+    val analytics = LocalAnalyticsTracker.current
+    LogSheetOpened(AnalyticsEvent.Sheet.Reminder)
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -103,6 +109,7 @@ fun ReminderBottomSheet(
             darkTheme = darkTheme,
             now = openedAt,
             onPresetSelected = { preset ->
+                analytics.logEvent(AnalyticsEvent.ReminderSet(preset.analyticsChoice))
                 val timeZone = TimeZone.currentSystemDefault()
                 onPresetSelected(reminderTime(Clock.System.now(), timeZone, preset).toEpochMilliseconds())
             },

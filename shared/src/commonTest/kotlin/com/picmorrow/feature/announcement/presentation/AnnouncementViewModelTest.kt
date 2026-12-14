@@ -3,6 +3,7 @@ package com.picmorrow.feature.announcement.presentation
 import com.picmorrow.core.analytics.AnalyticsEvent
 import com.picmorrow.core.analytics.RecordingAnalyticsTracker
 import com.picmorrow.core.config.RemoteText
+import com.picmorrow.core.crash.RecordingCrashReporter
 import com.picmorrow.feature.announcement.FakeAnnouncementFlags
 import com.picmorrow.feature.announcement.data.AnnouncementPreferencesDataSource
 import com.picmorrow.feature.announcement.domain.Announcement
@@ -84,6 +85,7 @@ class AnnouncementViewModelTest {
     @Test
     fun aDismissThatCannotBeSavedDoesNotCrash() = runTest(dispatcher) {
         val analytics = RecordingAnalyticsTracker()
+        val crashReporter = RecordingCrashReporter()
         val flags = FakeAnnouncementFlags(outage)
         val viewModel =
             AnnouncementViewModel(
@@ -91,6 +93,7 @@ class AnnouncementViewModelTest {
                 featureFlags = flags,
                 repository = FailingDismissRepository,
                 analytics = analytics,
+                crashReporter = crashReporter,
             )
         advanceUntilIdle()
 
@@ -99,6 +102,7 @@ class AnnouncementViewModelTest {
 
         assertEquals(listOf<AnalyticsEvent>(AnalyticsEvent.AnnouncementDismissed("outage-1")), analytics.events)
         assertEquals("outage-1", viewModel.announcement.value?.id)
+        assertEquals(listOf("disk full"), crashReporter.nonFatals.map { it.message })
     }
 
     @Test

@@ -85,18 +85,24 @@ private class IosCameraCaptureController : CameraCaptureController {
 
     override fun capturePhoto(
         onSaved: (photoPath: String) -> Unit,
-        onError: () -> Unit,
+        onError: (Throwable) -> Unit,
     ) {
         dispatch_async(sessionQueue) {
             if (device == null || !session.running) {
-                dispatch_async(dispatch_get_main_queue()) { onError() }
+                dispatch_async(dispatch_get_main_queue()) {
+                    onError(PhotoCaptureException("The camera is not running"))
+                }
                 return@dispatch_async
             }
             val delegate = PhotoCaptureDelegate { data ->
                 val savedPath = data?.let(::writeUprightJpeg)
                 dispatch_async(dispatch_get_main_queue()) {
                     inFlightDelegate = null
-                    if (savedPath != null) onSaved(savedPath) else onError()
+                    if (savedPath != null) {
+                        onSaved(savedPath)
+                    } else {
+                        onError(PhotoCaptureException("The photo could not be saved"))
+                    }
                 }
             }
             inFlightDelegate = delegate

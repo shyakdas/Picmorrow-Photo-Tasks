@@ -6,6 +6,8 @@ import co.touchlab.kermit.Logger
 import com.picmorrow.core.analytics.AnalyticsEvent
 import com.picmorrow.core.analytics.AnalyticsTracker
 import com.picmorrow.core.analytics.NoOpAnalyticsTracker
+import com.picmorrow.core.crash.CrashReporter
+import com.picmorrow.core.crash.NoOpCrashReporter
 import com.picmorrow.feature.home.domain.repository.AiIntroRepository
 import com.picmorrow.feature.home.presentation.model.HomeContentState
 import com.picmorrow.feature.phototasks.domain.repository.PhotoTaskListingRepository
@@ -28,6 +30,7 @@ class HomeViewModel(
     private val aiIntroRepository: AiIntroRepository,
     private val analytics: AnalyticsTracker = NoOpAnalyticsTracker,
     private val reviewMoments: ReviewMoments = NoReviewMoments,
+    private val crashReporter: CrashReporter = NoOpCrashReporter,
 ) : ViewModel() {
     val contentState = combine(repository.observeActive(), repository.observeCompleted()) { active, completed ->
         HomeContentState(activeTasks = active, completedTasks = completed)
@@ -73,6 +76,7 @@ class HomeViewModel(
             } catch (exception: Exception) {
                 // Worst case the introduction shows once more on the next launch.
                 Logger.withTag("HomeViewModel").e(exception) { "Failed to remember the AI introduction" }
+                crashReporter.recordNonFatal(exception)
             }
         }
     }
@@ -90,6 +94,8 @@ class HomeViewModel(
             } catch (exception: Exception) {
                 // The task simply stays in the active list; an uncaught error here would crash the app.
                 Logger.withTag("HomeViewModel").e(exception) { "Failed to complete task $id" }
+                analytics.logEvent(AnalyticsEvent.TaskCompleteFailed(reason = "failed"))
+                crashReporter.recordNonFatal(exception)
             }
         }
     }
@@ -103,6 +109,7 @@ class HomeViewModel(
             throw exception
         } catch (exception: Exception) {
             Logger.withTag("HomeViewModel").e(exception) { "Failed to read the AI introduction flag" }
+            crashReporter.recordNonFatal(exception)
             true
         }
 

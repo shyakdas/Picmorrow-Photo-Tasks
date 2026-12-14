@@ -6,6 +6,8 @@ import co.touchlab.kermit.Logger
 import com.picmorrow.core.analytics.AnalyticsEvent
 import com.picmorrow.core.analytics.AnalyticsTracker
 import com.picmorrow.core.analytics.NoOpAnalyticsTracker
+import com.picmorrow.core.crash.CrashReporter
+import com.picmorrow.core.crash.NoOpCrashReporter
 import com.picmorrow.feature.phototasks.domain.repository.PhotoTaskDetailsRepository
 import com.picmorrow.feature.review.domain.NoReviewMoments
 import com.picmorrow.feature.review.domain.ReviewMoments
@@ -26,6 +28,7 @@ import org.jetbrains.compose.resources.StringResource
 import kotlin.time.Clock
 import kotlin.time.ExperimentalTime
 
+@Suppress("LongParameterList") // Defaults keep the tests short; Koin passes every dependency.
 class TaskDetailsViewModel(
     private val taskId: Long,
     private val repository: PhotoTaskDetailsRepository,
@@ -33,6 +36,7 @@ class TaskDetailsViewModel(
     private val currentTimeMillis: () -> Long = ::nowMillis,
     private val analytics: AnalyticsTracker = NoOpAnalyticsTracker,
     private val reviewMoments: ReviewMoments = NoReviewMoments,
+    private val crashReporter: CrashReporter = NoOpCrashReporter,
 ) : ViewModel() {
     private val _uiState = MutableStateFlow<TaskDetailsUiState>(TaskDetailsUiState.Loading)
     val uiState = _uiState.asStateFlow()
@@ -75,6 +79,7 @@ class TaskDetailsViewModel(
                 throw exception
             } catch (exception: Exception) {
                 logger.e(exception) { "Failed to delete task $taskId" }
+                crashReporter.recordNonFatal(exception)
                 analytics.logEvent(AnalyticsEvent.TaskDeleteFailed)
                 _uiState.value = content.copy(errorMessageRes = Res.string.task_details_delete_failed)
                 return@launch
@@ -86,6 +91,7 @@ class TaskDetailsViewModel(
             } catch (exception: Exception) {
                 // The task is already removed; an orphaned private file must not restore it.
                 logger.w(exception) { "Task $taskId deleted but its photo could not be removed" }
+                crashReporter.recordNonFatal(exception)
             }
             analytics.logEvent(AnalyticsEvent.TaskDeleted)
             _uiState.value = TaskDetailsUiState.Deleted
@@ -113,13 +119,25 @@ class TaskDetailsViewModel(
                 reviewMoments.onTaskCompleted()
             } catch (exception: CancellationException) {
                 throw exception
+            } catch (exception: GalleryAccessDeniedException) {
+                // A refused gallery permission is the user's choice, not a bug, so Crashlytics never hears of it.
+                onCompleteFailed(content, exception, saveToGallery)
             } catch (exception: Exception) {
-                logger.e(exception) { "Failed to complete task $taskId (saveToGallery=$saveToGallery)" }
-                val reason = completionFailureReason(exception, saveToGallery)
-                analytics.logEvent(AnalyticsEvent.TaskCompleteFailed(reason = reason))
-                _uiState.value = content.copy(errorMessageRes = completionErrorMessage(exception, saveToGallery))
+                crashReporter.recordNonFatal(exception)
+                onCompleteFailed(content, exception, saveToGallery)
             }
         }
+    }
+
+    private fun onCompleteFailed(
+        content: TaskDetailsUiState.Content,
+        exception: Exception,
+        saveToGallery: Boolean,
+    ) {
+        logger.e(exception) { "Failed to complete task $taskId (saveToGallery=$saveToGallery)" }
+        val reason = completionFailureReason(exception, saveToGallery)
+        analytics.logEvent(AnalyticsEvent.TaskCompleteFailed(reason = reason))
+        _uiState.value = content.copy(errorMessageRes = completionErrorMessage(exception, saveToGallery))
     }
 
     private fun completionErrorMessage(

@@ -1,5 +1,6 @@
 package com.picmorrow.feature.phototasks.presentation.model
 
+import com.picmorrow.core.analytics.AnalyticsEvent
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
@@ -17,6 +18,14 @@ enum class ReminderPreset {
     ThisEvening,
     TomorrowMorning,
 }
+
+/** How this preset is named in the `reminder_set` analytics event. */
+val ReminderPreset.analyticsChoice: AnalyticsEvent.ReminderChoice
+    get() = when (this) {
+        ReminderPreset.InOneHour -> AnalyticsEvent.ReminderChoice.InOneHour
+        ReminderPreset.ThisEvening -> AnalyticsEvent.ReminderChoice.ThisEvening
+        ReminderPreset.TomorrowMorning -> AnalyticsEvent.ReminderChoice.TomorrowMorning
+    }
 
 @OptIn(ExperimentalTime::class)
 fun reminderTime(

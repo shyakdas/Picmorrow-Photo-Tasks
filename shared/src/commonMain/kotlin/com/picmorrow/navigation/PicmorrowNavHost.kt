@@ -23,6 +23,7 @@ import androidx.navigation.navArgument
 import androidx.savedstate.read
 import com.picmorrow.core.analytics.AnalyticsEvent
 import com.picmorrow.core.analytics.AnalyticsTracker
+import com.picmorrow.core.analytics.LocalAnalyticsTracker
 import com.picmorrow.core.analytics.screenNameForRoute
 import com.picmorrow.feature.camera.presentation.screen.CameraRoute
 import com.picmorrow.feature.home.presentation.screen.HomeRoute
@@ -77,7 +78,7 @@ fun PicmorrowNavHost(
     // Painted behind the screens so one that sinks back during a push fades into the app's own
     // background, not the platform window colour (white on Android, even in dark theme).
     Box(modifier = modifier.background(MaterialTheme.colorScheme.background)) {
-        CompositionLocalProvider(LocalMascot provides mascot) {
+        CompositionLocalProvider(LocalMascot provides mascot, LocalAnalyticsTracker provides analytics) {
             // The shared-transition scope lets a task photo fly from its list card into Task details.
             SharedTransitionLayout {
                 CompositionLocalProvider(LocalSharedTransitionScope provides this) {
@@ -135,7 +136,7 @@ private fun NavGraphBuilder.appDestinations(navController: NavHostController, an
         )
     }
 
-    settingsDestinations(navController)
+    settingsDestinations(navController, analytics)
 
     newPhotoTaskDestination(navController)
     taskDetailsDestination(navController)
@@ -174,18 +175,27 @@ private fun NavGraphBuilder.animatedComposable(
     }
 }
 
-private fun NavGraphBuilder.settingsDestinations(navController: NavHostController) {
+private fun NavGraphBuilder.settingsDestinations(navController: NavHostController, analytics: AnalyticsTracker) {
     animatedComposable(AppDestination.Settings.route) {
         SettingsRoute(
             onBackClick = navController::navigateUp,
-            onAboutClick = { navController.navigate(AppDestination.About.route) },
-            onPrivacyPolicyClick = { navController.navigate(AppDestination.PrivacyPolicy.route) },
+            onAboutClick = {
+                analytics.logEvent(AnalyticsEvent.AboutOpened)
+                navController.navigate(AppDestination.About.route)
+            },
+            onPrivacyPolicyClick = {
+                analytics.logEvent(AnalyticsEvent.PrivacyPolicyOpened(AnalyticsEvent.Source.Settings))
+                navController.navigate(AppDestination.PrivacyPolicy.route)
+            },
         )
     }
     animatedComposable(AppDestination.About.route) {
         AboutScreen(
             onBackClick = navController::navigateUp,
-            onPrivacyPolicyClick = { navController.navigate(AppDestination.PrivacyPolicy.route) },
+            onPrivacyPolicyClick = {
+                analytics.logEvent(AnalyticsEvent.PrivacyPolicyOpened(AnalyticsEvent.Source.About))
+                navController.navigate(AppDestination.PrivacyPolicy.route)
+            },
         )
     }
     animatedComposable(AppDestination.PrivacyPolicy.route) {
