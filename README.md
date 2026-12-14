@@ -274,7 +274,6 @@ GitHub Actions in this repository run:
 | `nightly.yml` | nightly | full CI check |
 | `build-apk-main.yml` | push to `main` | signed Android App Bundle |
 | `firebase-qa.yml` | push, manual | Firebase App Distribution and Test Lab |
-| `cut-release.yml` | manual | release branch, version, Play notes, release PR and regression; tags and ships after approval |
 | `play-release.yml` | `v*` tag, manual | signed bundle uploaded to a Play track |
 | `codeql.yml`, `gitleaks.yml`, `mobsf.yml` | PRs, plus push or schedule | code scanning, secret scanning and a MobSF security scan |
 | `delete-merged-branch.yml` | PR merged | deletes the merged branch, but keeps `release/*` branches for patch releases |
@@ -289,10 +288,11 @@ Play Release also needs `FIREBASE_CONFIG_RELEASE` and `PLAY_SERVICE_ACCOUNT_JSON
 
 ## Releasing
 
-Releases are cut from `main` with **Actions > Cut Release**: it makes the `release/x.y` branch,
+Releases are cut from `main` with **Actions > Deploy to Google Play** or the buttons on the
+[releases dashboard](https://shyakdas.github.io/releases/): it makes the `release/x.y` branch,
 sets the version, drafts the Play "What's new" text from the merged PRs, opens the release PR and
-runs the regression suite. Nothing is tagged or sent to Play until you approve the ship job. See
-[docs/releasing.md](docs/releasing.md).
+runs the regression suite. Nothing is uploaded unless Regression passes, and production waits for
+your approval. See [docs/releasing.md](docs/releasing.md).
 
 The store listing text lives in `fastlane/metadata/android/en-US/`, and the Play checklist in
 [docs/play-store-release-checklist.md](docs/play-store-release-checklist.md).
@@ -303,7 +303,7 @@ How releases and branches are protected:
 - Only the owner has write access. Contributions come in as pull requests from forks.
 - Workflows on pull requests from outside contributors wait for the owner's approval before they run.
 - A ruleset blocks deleting or force-pushing `main` and `release/*`.
-- The `release` environment needs the owner's approval before anything is tagged or sent to Play,
+- The `production` environment needs the owner's approval before anything goes to production,
   and it only deploys from `main`.
 - The Play service account can upload to testing tracks only, not production.
 
