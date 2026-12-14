@@ -25,10 +25,10 @@ buildscript {
             classpath("org.apache.commons:commons-compress:1.28.0")
             classpath("org.apache.commons:commons-lang3:3.22.0")
             classpath("ch.qos.logback:logback-core:1.6.8")
-            classpath("io.netty:netty-codec:4.2.21.Final")
-            classpath("io.netty:netty-codec-http:4.2.21.Final")
-            classpath("io.netty:netty-codec-http2:4.2.21.Final")
-            classpath("io.netty:netty-handler:4.2.21.Final")
+            classpath("io.netty:netty-codec:4.2.22.Final")
+            classpath("io.netty:netty-codec-http:4.2.22.Final")
+            classpath("io.netty:netty-codec-http2:4.2.22.Final")
+            classpath("io.netty:netty-handler:4.2.22.Final")
         }
     }
 }
