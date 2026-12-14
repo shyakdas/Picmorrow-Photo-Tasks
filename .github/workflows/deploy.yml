@@ -13,8 +13,8 @@ run-name: Deploy ${{ inputs.track }} by @${{ github.triggering_actor }}
 #  - production: after shyakdas approves it in the "production" environment, promotes the build that
 #    is in closed testing now to production.
 # The steps live in the shared workflow in shyakdas/shyakdas.github.io, which also holds the list of
-# people allowed to deploy (.github/deployers.txt). Cut Release and Play Release stay as they were;
-# use one or the other for a given version. See docs/releasing.md.
+# people allowed to deploy (.github/deployers.txt). Play Release stays as it was; use one or the
+# other for a given version. See docs/releasing.md.
 on:
   workflow_dispatch:
     inputs:
