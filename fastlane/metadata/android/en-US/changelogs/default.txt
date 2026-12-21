@@ -1,7 +1,1 @@
-New in Picmorrow 1.1
-• A home screen widget shows your next reminder.
-• Share a task as a picture card.
-• Photos with no text now get a title too, and Picmorrow reads Hindi and other scripts.
-• Links to Picmorrow open straight in the app.
-• Optional notifications for update news, and a banner in the app if something is down.
-• Bug fixes and security improvements.
+Bug fixes and improvements.
