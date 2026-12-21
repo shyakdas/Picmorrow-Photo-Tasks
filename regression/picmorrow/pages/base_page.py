@@ -4,11 +4,13 @@ so screens are found by the words the user sees, the same strings the Maestro fl
 from __future__ import annotations
 
 import re
+from collections.abc import Callable
+from typing import Any
 
 from appium.webdriver.common.appiumby import AppiumBy
 from appium.webdriver.webdriver import WebDriver
 from appium.webdriver.webelement import WebElement
-from selenium.common.exceptions import NoSuchElementException, TimeoutException
+from selenium.common.exceptions import NoSuchElementException, TimeoutException, WebDriverException
 from selenium.webdriver.support.ui import WebDriverWait
 
 
@@ -49,6 +51,32 @@ def label(text: str) -> tuple[str, str]:
 
 ANY_TEXT = xpath("//*[string-length(@text) > 0]")
 
+# UiAutomator2 says this when it cannot read the screen because the app's UI thread is busy, for
+# example while a progress animation runs on a slow emulator. It passes on its own a moment later.
+BUSY_SCREEN = "root AccessibilityNodeInfo"
+
+
+def is_busy_screen(error: WebDriverException) -> bool:
+    """Whether [error] only means the screen could not be read yet, not that the app is wrong."""
+    return BUSY_SCREEN in (error.msg or "")
+
+
+def retry_busy_screen(condition: Callable[[WebDriver], Any]) -> Callable[[WebDriver], Any]:
+    """Wraps a wait condition so a busy screen counts as "not yet" and the wait keeps polling,
+    instead of the whole wait failing on one unreadable frame."""
+
+    def check(driver: WebDriver) -> Any:
+        try:
+            return condition(driver)
+        except NoSuchElementException:
+            raise
+        except WebDriverException as error:
+            if is_busy_screen(error):
+                return False
+            raise
+
+    return check
+
 
 class BasePage:
     def __init__(self, driver: WebDriver, wait_seconds: float) -> None:
@@ -60,7 +88,7 @@ class BasePage:
 
     def find(self, locator: tuple[str, str], seconds: float | None = None) -> WebElement:
         try:
-            return self.wait(seconds).until(lambda d: d.find_element(*locator))
+            return self.wait(seconds).until(retry_busy_screen(lambda d: d.find_element(*locator)))
         except TimeoutException as error:
             raise AssertionError(f"Not on screen after {seconds or self.wait_seconds}s: {locator[1]}") from error
 
@@ -86,7 +114,7 @@ class BasePage:
 
     def wait_until_gone(self, locator: tuple[str, str], seconds: float | None = None) -> None:
         try:
-            self.wait(seconds).until(lambda _: not self.is_visible(locator))
+            self.wait(seconds).until(retry_busy_screen(lambda _: not self.is_visible(locator)))
         except TimeoutException as error:
             raise AssertionError(f"Still on screen after {seconds or self.wait_seconds}s: {locator[1]}") from error
 
@@ -98,7 +126,7 @@ class BasePage:
 
     def tap_if_present(self, locator: tuple[str, str], seconds: float = 3) -> bool:
         try:
-            self.wait(seconds).until(lambda d: d.find_element(*locator)).click()
+            self.wait(seconds).until(retry_busy_screen(lambda d: d.find_element(*locator))).click()
             return True
         except TimeoutException:
             return False
